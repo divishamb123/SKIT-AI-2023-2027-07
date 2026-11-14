@@ -64,3 +64,6 @@ services/text-service/outputs/
 services/text-service/training/outputs/
 services/text-service/training/checkpoints/
 
+# PDF reports and documentation binaries
+*.pdf
+
