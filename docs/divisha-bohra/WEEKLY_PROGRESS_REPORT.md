@@ -31,6 +31,7 @@ Every responsibility assigned to Divisha in the college Form-2 (*Roles & Respons
 | **Sprint 3 (W1)** | *Building and tuning a model ensemble for improved reliability.* | `src/image_detector/ensemble.py`, `src/image_detector/model.py` | ResNet-18 + MobileNetV3-Small soft-voting fusion, consensus agreement, and prediction variance telemetry. 11 tests pass. | **COMPLETE** |
 | **Sprint 3 (W2)** | *Testing generalisation on unseen image generators.* | `src/image_detector/generalization.py` | Evaluated across Stable Diffusion 1.5, Midjourney v5, and BigGAN unseen holdout sets. 12 tests pass. | **COMPLETE** |
 | **Sprint 3 (W3)** | *Tuning classification thresholds using sample test sets.* | `src/image_detector/threshold_tuner.py` | 99-point grid sweep across $\tau \in [0.01, 0.99]$, 5 calibrated operational profiles. 15 tests pass. | **COMPLETE** |
+| **Sprint 3 (W4)** | *Integrating model ensemble, temperature calibration & dynamic thresholding into inference API.* | `src/image_detector/service.py`, `api.py`, `tests/test_sprint3_week4_integration.py` | 8/8 verification stages pass; 12 integration tests pass (90/90 full suite). | **COMPLETE** |
 | **Sprint 3 (Core)** | *Actual Model Training, Backbone Fine-Tuning & Calibration.* | `scripts/train_image_model.py`, `checkpoints/*.pth` | Both vision backbones fine-tuned on Apple Silicon MPS GPU. Checkpoints saved and dynamically loaded. | **COMPLETE** |
 
 ---
@@ -192,11 +193,25 @@ Validation sweep across 99 points $\tau \in [0.01, 0.99]$ produced 5 calibrated 
 
 ---
 
-## 5. Live Inference Verification & Frontend Consistency
+## 5. Live Inference Verification, Week 4 Integration & Frontend Consistency
 
-Live inference passes real bytes from the frontend dropzone to the FastAPI backend service:
-- **Authentic Photo Input:** $P(\text{AI}) = 0.0015$ $\to$ Output: **`REAL`** with **$99.85\%$ confidence**.
-- **AI-Generated Photo Input:** $P(\text{AI}) = 0.9999$ $\to$ Output: **`AI_GENERATED`** with **$99.99\%$ confidence**.
+### 5.1 Sprint 3 Week 4 Full-Stack Calibrated Serving Integration
+In Sprint 3 Week 4 (06-Dec-2026), the offline experimental discoveries from Weeks 1–3 were directly bridged into production inference:
+1. **Automated Ensemble Orchestration:** `ImageDetectionService` in `src/image_detector/service.py` was upgraded to auto-detect both fine-tuned checkpoints (`resnet18_cifake.pth` and `mobilenetv3_cifake.pth`). When present, it automatically instantiates `ImageEnsembleDetector` for dual-backbone soft-voting $(w_1 = 0.5, w_2 = 0.5)$ while seamlessly falling back to single-model mode if only one checkpoint exists.
+2. **Production Temperature Scaling:** Integrated $T^* = 0.550$ into `service.py`, producing calibrated posterior probabilities ($ECE = 0.78\%$) and logging exact calibration metadata (`applied: bool`, `temperature: float`, `uncalibrated_prob: float`).
+3. **Dynamic Operational Threshold Profiles:** Standardized five production profiles (`balanced`, `high_precision`, `high_recall`, `max_f1`, `youden_j`) in `src/image_detector/config.py`.
+4. **Decision Boundary Margin & Confidence Tiers:** Margin $\Delta = |P(\text{AI}) - \tau^*|$ is dynamically computed, categorizing detections into confidence tiers:
+   - `HIGH`: $\Delta \ge 0.20$
+   - `MEDIUM`: $0.08 \le \Delta < 0.20$
+   - `LOW`: $\Delta < 0.08$ (flagged for human review or forensic inspection).
+5. **FastAPI Endpoints:**
+   - Exposes `GET /api/detect/image/profiles` returning all 5 profile specifications with optimal thresholds and validation metrics.
+   - Enhanced `POST /api/detect/image`, `/base64`, `/batch`, and `/batch/base64` to accept query parameters `threshold: Optional[float]` and `profile: Optional[str]`, permitting real-time adjustment from frontend controllers.
+6. **Frontend Integration:** Extended `frontend/src/lib/api.ts` with `DetectImageOptions` (`threshold?: number`, `profile?: string`) and `getThresholdProfiles()` to power `DecisionBoundaryController.tsx` sliders.
+
+### 5.2 Verification Evidence
+- **Authentic Photo Input:** $P(\text{AI}) = 0.0015$ $\to$ Output: **`REAL`** with **$99.85\%$ confidence** (Confidence Tier: `HIGH`, $\Delta = 0.4685$).
+- **AI-Generated Photo Input:** $P(\text{AI}) = 0.9999$ $\to$ Output: **`AI_GENERATED`** with **$99.99\%$ confidence** (Confidence Tier: `HIGH`, $\Delta = 0.5299$).
 - **Probability Consistency:** In accordance with the probability axioms:
   $$P(\text{REAL}) + P(\text{AI\_GENERATED}) = 1.0000$$
 - If checkpoints are missing or corrupted, `src/image_detector/config.py` raises `ModelNotReadyError` (HTTP 503) rather than returning mock or dummy predictions.
@@ -210,8 +225,9 @@ To ensure the repository reflects authentic, professional engineering without un
 2. **Authoritative Workflows:**
    - Single authoritative training workflow: `scripts/train_image_model.py`
    - Single authoritative evaluation workflow: `scripts/evaluate_comprehensive_benchmarks.py`
+   - Master Sprint 3 Week 4 verifier: `scripts/verify_sprint3_week4.py` (8/8 stages passing)
    - Centralized configuration: `src/image_detector/config.py`
-3. **Automated Test Suite:** All 78 tests pass in 5.90s.
+3. **Automated Test Suite:** All **90 tests pass** across image detection test suites (`test_image_detection_api.py`, `test_image_batch_processing.py`, `test_image_ensemble.py`, `test_threshold_tuning.py`, `test_generalization_unseen.py`, `test_sprint3_week4_integration.py`).
 4. **Code Quality:** 100% compliant with `black` and `ruff`.
 
 ---
@@ -233,4 +249,4 @@ To ensure the repository reflects authentic, professional engineering without un
 
 ---
 
-*Last updated: 21 November 2026 — Divisha Manak Bohra (23ESKCA038)*
+*Last updated: 06 December 2026 — Divisha Manak Bohra (23ESKCA038)*

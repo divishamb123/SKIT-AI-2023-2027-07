@@ -6,13 +6,18 @@ Production REST API endpoints for single and batched image forensic analysis.
 
 import base64
 import os
+from typing import List, Optional, Tuple
 import uuid
-from typing import List, Tuple
 
-from fastapi import APIRouter, FastAPI, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, FastAPI, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import JSONResponse
 from PIL import Image
 
+from src.image_detector.config import (
+    CALIBRATED_PROFILES,
+    DEFAULT_PROFILE,
+    OPTIMIZED_TEMPERATURE,
+)
 from src.image_detector.preprocessing import (
     CorruptedImageError,
     EmptyImageError,
@@ -26,6 +31,8 @@ from src.image_detector.schemas import (
     ImageBase64Payload,
     ImageDetectionAPIResponse,
     ServiceInfo,
+    ThresholdProfileInfo,
+    ThresholdProfilesResponse,
 )
 from src.image_detector.service import ImageDetectionService
 
@@ -193,7 +200,42 @@ def validate_image_payload(
 
 
 # --------------------------------------------------------------------------
-# API Endpoints
+# Calibrated Threshold Profiles Endpoint
+# --------------------------------------------------------------------------
+@router.get(
+    "/profiles",
+    response_model=ThresholdProfilesResponse,
+    status_code=status.HTTP_200_OK,
+    summary="List Calibrated Threshold Operating Profiles",
+)
+async def get_threshold_profiles() -> JSONResponse:
+    """
+    Retrieves all calibrated operational decision boundary profiles,
+    their optimal thresholds tau*, target optimization objectives,
+    expected error rates, and temperature scaling parameters.
+    """
+    profiles_dict = {}
+    for key, val in CALIBRATED_PROFILES.items():
+        profiles_dict[key] = ThresholdProfileInfo(
+            profile_name=key,
+            name=val["name"],
+            optimal_threshold=val["threshold"],
+            target_objective=val["target"],
+            description=val["description"],
+            expected_fpr=val["expected_fpr"],
+            expected_fnr=val["expected_fnr"],
+        )
+
+    resp = ThresholdProfilesResponse(
+        profiles=profiles_dict,
+        default_profile=DEFAULT_PROFILE,
+        optimal_temperature=OPTIMIZED_TEMPERATURE,
+    )
+    return JSONResponse(status_code=status.HTTP_200_OK, content=resp.model_dump())
+
+
+# --------------------------------------------------------------------------
+# Single Image Detection Endpoints
 # --------------------------------------------------------------------------
 @router.post(
     "",
@@ -213,10 +255,21 @@ async def detect_image(
     file: UploadFile = File(
         ..., description="Multipart image upload (PNG, JPEG, WEBP)"
     ),
+    threshold: Optional[float] = Query(
+        None,
+        ge=0.01,
+        le=0.99,
+        description="Optional custom decision threshold tau in [0.01, 0.99]",
+    ),
+    profile: Optional[str] = Query(
+        None,
+        description="Optional calibrated profile name (balanced, high_precision, high_recall, max_f1, youden_j)",
+    ),
 ) -> JSONResponse:
     """
     Execute image detection inference on a multipart form-data upload.
     Strictly validates MIME type, magic bytes, dimensions, and file size.
+    Supports multi-model ensemble fusion, temperature scaling, and dynamic threshold profiles.
     """
     safe_filename = os.path.basename(file.filename or "uploaded.png")
 
@@ -237,7 +290,9 @@ async def detect_image(
 
     service = get_service()
     try:
-        base_resp = service.predict(content, filename=safe_filename)
+        base_resp = service.predict(
+            content, filename=safe_filename, threshold=threshold, profile=profile
+        )
         api_resp = ImageDetectionAPIResponse(
             filename=base_resp.filename,
             verdict=base_resp.verdict,
@@ -248,6 +303,8 @@ async def detect_image(
             latency_ms=base_resp.latency_ms,
             model_version=base_resp.model_version,
             device=base_resp.device,
+            ensemble_metadata=base_resp.ensemble_metadata,
+            calibration=base_resp.calibration,
             request_id=str(uuid.uuid4()),
         )
         return JSONResponse(
@@ -286,9 +343,22 @@ async def detect_image(
         },
     },
 )
-async def detect_image_base64(payload: ImageBase64Payload) -> JSONResponse:
+async def detect_image_base64(
+    payload: ImageBase64Payload,
+    threshold: Optional[float] = Query(
+        None,
+        ge=0.01,
+        le=0.99,
+        description="Optional custom decision threshold tau in [0.01, 0.99]",
+    ),
+    profile: Optional[str] = Query(
+        None,
+        description="Optional calibrated profile name (balanced, high_precision, high_recall, max_f1, youden_j)",
+    ),
+) -> JSONResponse:
     """
     Execute image detection inference on a Base64-encoded string or RFC 2397 Data URI.
+    Supports multi-model ensemble fusion, temperature scaling, and dynamic threshold profiles.
     """
     raw_str = payload.image_data.strip()
     if not raw_str:
@@ -326,7 +396,9 @@ async def detect_image_base64(payload: ImageBase64Payload) -> JSONResponse:
 
     service = get_service()
     try:
-        base_resp = service.predict(content, filename=safe_filename)
+        base_resp = service.predict(
+            content, filename=safe_filename, threshold=threshold, profile=profile
+        )
         api_resp = ImageDetectionAPIResponse(
             filename=base_resp.filename,
             verdict=base_resp.verdict,
@@ -337,6 +409,8 @@ async def detect_image_base64(payload: ImageBase64Payload) -> JSONResponse:
             latency_ms=base_resp.latency_ms,
             model_version=base_resp.model_version,
             device=base_resp.device,
+            ensemble_metadata=base_resp.ensemble_metadata,
+            calibration=base_resp.calibration,
             request_id=str(uuid.uuid4()),
         )
         return JSONResponse(
@@ -371,10 +445,21 @@ async def detect_image_batch(
         ...,
         description="Multiple multipart image uploads (1 to 32 files) for batched inference",
     ),
+    threshold: Optional[float] = Query(
+        None,
+        ge=0.01,
+        le=0.99,
+        description="Optional custom decision threshold tau in [0.01, 0.99]",
+    ),
+    profile: Optional[str] = Query(
+        None,
+        description="Optional calibrated profile name (balanced, high_precision, high_recall, max_f1, youden_j)",
+    ),
 ) -> JSONResponse:
     """
     Executes high-throughput batch inference across multiple uploaded images.
     Implements tensor collation, dynamic chunking (B <= 32), and resilient per-item failure isolation.
+    Supports multi-model ensemble fusion, temperature scaling, and dynamic threshold profiles.
     """
     if not files or len(files) == 0:
         raise HTTPException(
@@ -419,6 +504,8 @@ async def detect_image_batch(
         filenames=filenames,
         chunk_size=16,
         return_errors=True,
+        threshold=threshold,
+        profile=profile,
     )
 
     api_resp = BatchImageDetectionAPIResponse(
@@ -448,9 +535,20 @@ async def detect_image_batch(
 )
 async def detect_image_batch_base64(
     payload: BatchBase64Payload,
+    threshold: Optional[float] = Query(
+        None,
+        ge=0.01,
+        le=0.99,
+        description="Optional custom decision threshold tau in [0.01, 0.99]",
+    ),
+    profile: Optional[str] = Query(
+        None,
+        description="Optional calibrated profile name (balanced, high_precision, high_recall, max_f1, youden_j)",
+    ),
 ) -> JSONResponse:
     """
     Executes high-throughput batch inference across multiple Base64 encoded images.
+    Supports multi-model ensemble fusion, temperature scaling, and dynamic threshold profiles.
     """
     if not payload.images or len(payload.images) == 0:
         raise HTTPException(
@@ -504,6 +602,8 @@ async def detect_image_batch_base64(
         filenames=filenames,
         chunk_size=16,
         return_errors=True,
+        threshold=threshold,
+        profile=profile,
     )
 
     api_resp = BatchImageDetectionAPIResponse(

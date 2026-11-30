@@ -105,6 +105,10 @@ class ImageInferenceResponse(BaseModel):
         default=None,
         description="Detailed submodel breakdown if generated via multi-model ensemble",
     )
+    calibration: Optional["CalibrationMetadata"] = Field(
+        default=None,
+        description="Calibration and threshold telemetry for probability outputs",
+    )
 
 
 class SubModelPrediction(BaseModel):
@@ -149,6 +153,70 @@ class EnsembleMetadata(BaseModel):
         ...,
         ge=0.0,
         description="Statistical variance of predicted AI probabilities across constituent models",
+    )
+
+
+class CalibrationMetadata(BaseModel):
+    """Forensic probability calibration and decision boundary telemetry."""
+
+    temperature: float = Field(
+        default=0.550,
+        description="Temperature scaling parameter T* used for logit scaling",
+    )
+    calibrated: bool = Field(
+        default=True, description="Whether temperature scaling was applied"
+    )
+    profile: str = Field(
+        default="balanced",
+        description="Operating profile name used for decision boundary",
+    )
+    operating_threshold: float = Field(
+        default=0.4700, description="Operating threshold tau used for classification"
+    )
+    margin_distance: float = Field(
+        default=0.0,
+        description="Absolute distance between predicted AI probability and operating threshold |P(AI) - tau|",
+    )
+    confidence_tier: str = Field(
+        default="HIGH",
+        description="Qualitative confidence tier: HIGH, MEDIUM, or LOW (borderline)",
+    )
+
+
+class ThresholdProfileInfo(BaseModel):
+    """Metadata describing an operational threshold profile."""
+
+    profile_name: str = Field(..., description="Machine-readable profile identifier")
+    name: str = Field(..., description="Human-readable profile title")
+    optimal_threshold: float = Field(
+        ..., description="Optimal decision boundary threshold tau*"
+    )
+    target_objective: str = Field(..., description="Primary metric optimization goal")
+    description: str = Field(..., description="Operating use-case description")
+    expected_fpr: float = Field(
+        ..., description="Expected False Positive Rate on validation partition"
+    )
+    expected_fnr: float = Field(
+        ..., description="Expected False Negative Rate on validation partition"
+    )
+
+
+class ThresholdProfilesResponse(BaseModel):
+    """API response schema for GET /api/detect/image/profiles."""
+
+    profiles: Dict[str, ThresholdProfileInfo] = Field(
+        ..., description="Dictionary of available operational threshold profiles"
+    )
+    default_profile: str = Field(
+        default="balanced",
+        description="Default operational profile for general-purpose inference",
+    )
+    optimal_temperature: float = Field(
+        default=0.550, description="Optimal temperature scaling parameter T*"
+    )
+    timestamp: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat(),
+        description="ISO-8601 UTC timestamp of metadata retrieval",
     )
 
 
@@ -402,3 +470,8 @@ class GroupedEvaluationReport(BaseModel):
     notes: Optional[str] = Field(
         None, description="Qualitative evaluation observations and notes"
     )
+
+
+# Resolve Pydantic forward references
+ImageInferenceResponse.model_rebuild()
+ImageDetectionAPIResponse.model_rebuild()

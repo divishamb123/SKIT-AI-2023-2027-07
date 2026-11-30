@@ -103,6 +103,8 @@ class ImageEnsembleDetector:
         weights: Optional[Dict[str, float]] = None,
         device: Optional[Union[str, torch.device]] = None,
         target_size: tuple[int, int] = DEFAULT_IMAGE_SIZE,
+        resnet_checkpoint: Optional[Union[str, Path]] = None,
+        mobilenet_checkpoint: Optional[Union[str, Path]] = None,
     ):
         if isinstance(device, str):
             device = get_optimal_device(device)
@@ -120,22 +122,20 @@ class ImageEnsembleDetector:
         # Set and normalize ensemble weights
         self.set_weights(weights or DEFAULT_WEIGHTS)
 
-        # Auto-discover and load trained checkpoints if present on disk
-        if (
-            DEFAULT_RESNET_CHECKPOINT.is_file()
-            or DEFAULT_MOBILENET_CHECKPOINT.is_file()
-        ):
+        # Auto-discover or use provided checkpoints
+        res_ckpt = resnet_checkpoint or (
+            DEFAULT_RESNET_CHECKPOINT if DEFAULT_RESNET_CHECKPOINT.is_file() else None
+        )
+        mob_ckpt = mobilenet_checkpoint or (
+            DEFAULT_MOBILENET_CHECKPOINT
+            if DEFAULT_MOBILENET_CHECKPOINT.is_file()
+            else None
+        )
+
+        if res_ckpt or mob_ckpt:
             self.load_checkpoints(
-                resnet_checkpoint=(
-                    DEFAULT_RESNET_CHECKPOINT
-                    if DEFAULT_RESNET_CHECKPOINT.is_file()
-                    else None
-                ),
-                mobilenet_checkpoint=(
-                    DEFAULT_MOBILENET_CHECKPOINT
-                    if DEFAULT_MOBILENET_CHECKPOINT.is_file()
-                    else None
-                ),
+                resnet_checkpoint=res_ckpt,
+                mobilenet_checkpoint=mob_ckpt,
             )
 
     def set_weights(self, weights: Dict[str, float]) -> None:
