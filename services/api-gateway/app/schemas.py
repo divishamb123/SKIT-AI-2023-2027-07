@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
@@ -10,3 +10,20 @@ class TextDetectionResponse(BaseModel):
     label: Literal["ai", "human"]
     confidence: float
     model_version: str
+
+
+AudioThresholdModeName = Literal["balanced", "high_security", "forensic"]
+
+
+class AudioThresholdProfileSchema(BaseModel):
+    mode: AudioThresholdModeName
+    threshold: float
+    description: str
+    target_metric: str
+
+
+class AudioThresholdProfilesResponse(BaseModel):
+    default_mode: AudioThresholdModeName
+    temperature: float
+    eer_reference: dict[str, Any]
+    profiles: dict[str, AudioThresholdProfileSchema]

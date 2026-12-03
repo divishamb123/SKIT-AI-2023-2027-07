@@ -26,22 +26,26 @@ import time
 import torch
 
 from app.models.aasist import Model as AASIST
+from app.services.threshold_calibrator import ThresholdCalibrator, ThresholdMode
 
 logger = logging.getLogger(__name__)
 
 # ------------------------------------------------------------------
-# Path resolution — environment variables take precedence over defaults
+# Path & threshold resolution — env vars take precedence over defaults
 # ------------------------------------------------------------------
 _DEFAULT_WEIGHTS = "/models/aasist_l_v1.0/AASIST-L.pth"
 _DEFAULT_CONFIG = "/models/aasist_l_v1.0/AASIST-L.conf"
 
 WEIGHTS_PATH: str = os.environ.get("AASIST_WEIGHTS_PATH", _DEFAULT_WEIGHTS)
 CONFIG_PATH: str = os.environ.get("AASIST_CONFIG_PATH", _DEFAULT_CONFIG)
+DEFAULT_THRESHOLD_MODE: str = os.environ.get("AUDIO_THRESHOLD_MODE", "balanced")
 
 
 # ------------------------------------------------------------------
 # Score → verdict mapping
 # Thresholds match the project Engineering Blueprint (Section 4.3).
+# Calibrated probabilities are centered at P = 0.50 on the active EER
+# boundary, keeping INCONCLUSIVE ([0.40, 0.60)) aligned with boundary calls.
 # ------------------------------------------------------------------
 def _score_to_verdict(s: float) -> str:
     if s >= 0.80:
@@ -55,6 +59,13 @@ def _score_to_verdict(s: float) -> str:
     return "HUMAN_GENERATED"
 
 
+def _coerce_mode(mode: ThresholdMode | str) -> ThresholdMode:
+    """Normalize a ThresholdMode enum or case-insensitive mode name."""
+    if isinstance(mode, ThresholdMode):
+        return mode
+    return ThresholdMode(str(mode).strip().lower())
+
+
 class AASISTDetector:
     """
     Lifecycle:
@@ -63,11 +74,15 @@ class AASISTDetector:
         result  = detector.predict_sync(waveform)
     """
 
-    def __init__(self) -> None:
+    def __init__(self, threshold_mode: ThresholdMode | str | None = None) -> None:
         self._model: AASIST | None = None
         self._device: torch.device | None = None
         self._model_loaded: bool = False
         self._load_error: str | None = None
+        if threshold_mode is not None:
+            self._calibrator = ThresholdCalibrator(mode=_coerce_mode(threshold_mode))
+        else:
+            self._calibrator = ThresholdCalibrator.from_env("AUDIO_THRESHOLD_MODE")
 
     # ------------------------------------------------------------------
     # Public helpers
@@ -77,6 +92,14 @@ class AASISTDetector:
         """Return True only when model weights are fully loaded."""
         return self._model_loaded
 
+    def set_threshold_mode(self, mode: ThresholdMode | str) -> None:
+        """Switch the default calibration operating mode at runtime."""
+        self._calibrator.set_mode(_coerce_mode(mode))
+
+    def threshold_info(self) -> dict:
+        """Return metadata for the detector's active ThresholdCalibrator."""
+        return self._calibrator.threshold_info()
+
     def health(self) -> dict:
         """Return a structured health dict suitable for /internal/health."""
         if self._model_loaded:
@@ -85,11 +108,15 @@ class AASISTDetector:
                 "model_loaded": True,
                 "weights_path": WEIGHTS_PATH,
                 "device": str(self._device),
+                "threshold_mode": self._calibrator.mode.value,
+                "decision_threshold": self._calibrator.active_threshold,
             }
         return {
             "status": "degraded",
             "model_loaded": False,
             "weights_path": WEIGHTS_PATH,
+            "threshold_mode": self._calibrator.mode.value,
+            "decision_threshold": self._calibrator.active_threshold,
             "error": self._load_error or "Model weights not loaded.",
         }
 
@@ -155,19 +182,28 @@ class AASISTDetector:
     # Inference
     # ------------------------------------------------------------------
 
-    def predict_sync(self, waveform: torch.Tensor) -> dict:
+    def predict_sync(
+        self,
+        waveform: torch.Tensor,
+        threshold_mode: ThresholdMode | str | None = None,
+    ) -> dict:
         """
-        Run synchronous inference.
+        Run synchronous inference with ThresholdCalibrator scoring.
 
         Args:
-            waveform: Tensor of shape [1, 64600] (16 kHz, mono, 4.04 s).
+            waveform:       Tensor of shape [1, 64600] (16 kHz, mono, 4.04 s).
+            threshold_mode: Optional per-request ThresholdMode override
+                            ("balanced", "high_security", or "forensic").
 
         Returns:
             dict with keys: ai_probability, confidence_score, verdict,
-                            processing_time_ms, device_used.
+                            calibrated_verdict, calibrated_probability,
+                            confidence_tier, active_mode, active_threshold,
+                            raw_score, processing_time_ms, device_used.
 
         Raises:
             RuntimeError: if the model is not loaded (degraded mode).
+            ValueError:   if threshold_mode is invalid.
         """
         if not self._model_loaded or self._model is None:
             raise RuntimeError(
@@ -176,6 +212,14 @@ class AASISTDetector:
                 "Mount pretrained weights or set AASIST_WEIGHTS_PATH."
             )
 
+        # Create a temporary calibrator for per-request overrides so shared state
+        # on self._calibrator stays thread-safe across concurrent worker threads.
+        calibrator = (
+            ThresholdCalibrator(mode=_coerce_mode(threshold_mode))
+            if threshold_mode is not None
+            else self._calibrator
+        )
+
         t0 = time.perf_counter()
         waveform = waveform.to(self._device)
 
@@ -183,13 +227,23 @@ class AASISTDetector:
             _, logit = self._model(waveform)
             # logit shape: [batch=1, 2]
             # AASIST convention: index 0 = spoof (AI-generated), index 1 = bonafide (human).
-            probs = torch.softmax(logit[0], dim=-1)
-            spoof_prob = probs[0].item()
+            bonafide_logit = float(logit[0, 1].item())
+
+        cal = calibrator.calibrate(bonafide_logit)
+        bonafide_prob = cal.calibrated_probability
+        spoof_prob = 1.0 - bonafide_prob
+        confidence = max(spoof_prob, bonafide_prob)
 
         return {
             "ai_probability": round(spoof_prob, 4),
-            "confidence_score": round(float(probs.max()), 4),
+            "confidence_score": round(confidence, 4),
             "verdict": _score_to_verdict(spoof_prob),
+            "calibrated_verdict": cal.verdict.value,
+            "calibrated_probability": bonafide_prob,
+            "confidence_tier": cal.confidence_tier.value,
+            "active_mode": cal.active_mode.value,
+            "active_threshold": cal.active_threshold,
+            "raw_score": round(bonafide_logit, 6),
             "processing_time_ms": int((time.perf_counter() - t0) * 1000),
             "device_used": str(self._device),
         }

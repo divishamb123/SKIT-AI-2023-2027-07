@@ -8,7 +8,16 @@ try:
 except ImportError:
     magic = None
 import structlog
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.db.models.job import Job, JobStatus, ModalityType
@@ -18,7 +27,11 @@ from ..core.config import settings
 from ..core.limiter import limiter
 from ..core.queue import queue_service
 from ..core.storage import storage
-from ..schemas import TextDetectionRequest, TextDetectionResponse
+from ..schemas import (
+    AudioThresholdProfilesResponse,
+    TextDetectionRequest,
+    TextDetectionResponse,
+)
 from .deps import get_current_user
 
 router = APIRouter()
@@ -119,15 +132,91 @@ ALLOWED_AUDIO_MIME_TYPES = {
     "audio/mp3",
 }
 
+ALLOWED_AUDIO_THRESHOLD_MODES = {"balanced", "high_security", "forensic"}
+
+AUDIO_THRESHOLD_PROFILES = {
+    "balanced": {
+        "mode": "balanced",
+        "threshold": 1.7633,
+        "description": (
+            "EER operating point — balanced FAR and FRR. "
+            "Use for general-purpose detection."
+        ),
+        "target_metric": (
+            "EER = 0.992% (FAR = 0.991%, FRR = 0.993%, Acc = 99.01%) "
+            "on ASVspoof 2019 LA eval (71,237 samples)"
+        ),
+    },
+    "high_security": {
+        "mode": "high_security",
+        "threshold": 2.4,
+        "description": (
+            "Low FAR — reduced false acceptance of spoofs. "
+            "Use when spoofs must not slip through (e.g. access control)."
+        ),
+        "target_metric": (
+            "Measured FAR = 0.625%, FRR = 1.740%, Spoof F1 = 0.9959 "
+            "on ASVspoof 2019 LA eval"
+        ),
+    },
+    "forensic": {
+        "mode": "forensic",
+        "threshold": 0.8,
+        "description": (
+            "Low FRR (< 0.5%) — preserves genuine human speech and minimizes "
+            "false spoof rejections on authentic recordings."
+        ),
+        "target_metric": (
+            "Measured FRR = 0.462% (< 0.5%), FAR = 2.450%, Acc = 97.76% "
+            "on ASVspoof 2019 LA eval"
+        ),
+    },
+}
+
+
+@router.get("/audio/thresholds", response_model=AudioThresholdProfilesResponse)
+async def get_audio_thresholds():
+    """Return available AASIST-L audio calibration threshold operating profiles."""
+    default_mode = settings.AUDIO_DEFAULT_THRESHOLD_MODE.strip().lower()
+    if default_mode not in ALLOWED_AUDIO_THRESHOLD_MODES:
+        default_mode = "balanced"
+    return {
+        "default_mode": default_mode,
+        "temperature": 1.5,
+        "eer_reference": {
+            "eer_percent": 0.992,
+            "eer_threshold": 1.7633,
+            "total_samples": 71237,
+            "dataset": "ASVspoof 2019 LA eval",
+        },
+        "profiles": AUDIO_THRESHOLD_PROFILES,
+    }
+
 
 @router.post("/audio", status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("20/minute")
 async def detect_audio(
     request: Request,
     file: UploadFile = File(...),
+    threshold_mode: str | None = Query(
+        default=None,
+        description="Calibration operating profile: balanced, high_security, or forensic",
+    ),
     db: AsyncSession = Depends(get_async_session),
     current_user: dict[str, Any] = Depends(get_current_user),
 ):
+    selected_mode = (
+        (threshold_mode or settings.AUDIO_DEFAULT_THRESHOLD_MODE).strip().lower()
+    )
+    if selected_mode not in ALLOWED_AUDIO_THRESHOLD_MODES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Invalid threshold_mode '{selected_mode}'. "
+                f"Allowed values: {sorted(ALLOWED_AUDIO_THRESHOLD_MODES)}"
+            ),
+        )
+
     # 1. Validate file size
     file_bytes = await file.read()
     if len(file_bytes) > MAX_FILE_SIZE:
@@ -174,11 +263,14 @@ async def detect_audio(
     await db.commit()
     await db.refresh(new_job)
 
-    # 6. Publish to RabbitMQ
+    # 6. Publish to RabbitMQ (including selected threshold calibration profile)
     message_payload = {
         "job_id": str(new_job.id),
         "object_key": object_key,
         "modality": "audio",
+        "options": {
+            "threshold_mode": selected_mode,
+        },
     }
 
     try:
@@ -197,6 +289,7 @@ async def detect_audio(
     return {
         "job_id": new_job.id,
         "status": new_job.status,
+        "threshold_mode": selected_mode,
         "message": "Audio successfully uploaded and queued for detection.",
     }
 

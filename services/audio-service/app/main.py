@@ -25,6 +25,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.audio_detector import AASISTDetector
 from app.services.queue_consumer import QueueConsumer
+from app.services.threshold_calibrator import ThresholdCalibrator
 
 logger = logging.getLogger(__name__)
 
@@ -81,3 +82,14 @@ def health() -> Any:
     info = detector.health()
     status_code = 200 if info["status"] == "healthy" else 503
     return JSONResponse(content=info, status_code=status_code)
+
+
+@app.get("/internal/threshold", tags=["internal"])
+def threshold_config() -> Any:
+    """
+    Return the active ThresholdCalibrator configuration and all supported profiles.
+    """
+    return {
+        "active": detector.threshold_info(),
+        "profiles": ThresholdCalibrator.list_profiles(),
+    }

@@ -122,8 +122,19 @@ class QueueConsumer:
             timeout=DOWNLOAD_TIMEOUT_S,
         )
 
-    async def _run_inference(self, waveform: Any) -> dict:
+    async def _run_inference(
+        self, waveform: Any, threshold_mode: str | None = None
+    ) -> dict:
         """Run AASIST-L inference with a configurable per-job timeout."""
+        if threshold_mode is not None:
+            return await asyncio.wait_for(
+                asyncio.to_thread(
+                    self._detector.predict_sync,
+                    waveform,
+                    threshold_mode=threshold_mode,
+                ),
+                timeout=INFERENCE_TIMEOUT_S,
+            )
         return await asyncio.wait_for(
             asyncio.to_thread(self._detector.predict_sync, waveform),
             timeout=INFERENCE_TIMEOUT_S,
@@ -196,10 +207,14 @@ class QueueConsumer:
                 )
 
                 # ----------------------------------------------------------
-                # Run AASIST-L inference (with timeout)
+                # Run AASIST-L inference (with timeout & threshold profile)
                 # ----------------------------------------------------------
+                options = payload.get("options") or {}
+                threshold_mode = options.get("threshold_mode")
                 try:
-                    result = await self._run_inference(waveform)
+                    result = await self._run_inference(
+                        waveform, threshold_mode=threshold_mode
+                    )
                 except asyncio.TimeoutError:
                     raise RuntimeError(
                         f"AASIST-L inference timed out after {INFERENCE_TIMEOUT_S}s "
@@ -213,7 +228,7 @@ class QueueConsumer:
                 # ----------------------------------------------------------
                 spectrogram_key = None
                 flags = []
-                if payload.get("options", {}).get("explain", True):
+                if options.get("explain", True):
                     spec_bytes = await self.visualizer.generate(audio_bytes, ai_prob)
                     spectrogram_key = f"spectrograms/{job_id}/melspec.png"
                     self.s3_client.put_object(
@@ -229,6 +244,14 @@ class QueueConsumer:
                 # ----------------------------------------------------------
                 # Persist detection result + mark job completed
                 # ----------------------------------------------------------
+                calibration_meta = {
+                    "active_mode": result.get("active_mode"),
+                    "active_threshold": result.get("active_threshold"),
+                    "calibrated_verdict": result.get("calibrated_verdict"),
+                    "calibrated_probability": result.get("calibrated_probability"),
+                    "confidence_tier": result.get("confidence_tier"),
+                    "raw_score": result.get("raw_score"),
+                }
                 async with async_session_maker() as session:
                     job = await session.get(Job, job_id)
                     if job:
@@ -245,13 +268,16 @@ class QueueConsumer:
                         session.add(det)
                         await session.flush()
 
-                        if payload.get("options", {}).get("explain", True):
+                        if options.get("explain", True):
                             exp = Explanation(
                                 result_id=det.id,
                                 method="SPECTROGRAM",
                                 artifact_type="image_png",
                                 artifact_object_key=spectrogram_key,
-                                artifact_data={"anomaly_flags": flags},
+                                artifact_data={
+                                    "anomaly_flags": flags,
+                                    "calibration": calibration_meta,
+                                },
                             )
                             session.add(exp)
 
@@ -259,7 +285,12 @@ class QueueConsumer:
                         job.completed_at = datetime.now(timezone.utc)
                         await session.commit()
 
-                logger.info("Audio job %s completed successfully.", job_id)
+                logger.info(
+                    "Audio job %s completed (mode=%s, verdict=%s).",
+                    job_id,
+                    result.get("active_mode", "default"),
+                    result.get("verdict"),
+                )
 
             except Exception as exc:
                 logger.warning(

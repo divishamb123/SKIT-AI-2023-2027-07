@@ -146,6 +146,8 @@ services:
       # Mount pretrained AASIST-L weights at runtime (see docs/dev-khandelwal/MODEL_SETUP.md)
       AASIST_WEIGHTS_PATH: /models/aasist_l_v1.0/AASIST-L.pth
       AASIST_CONFIG_PATH: /models/aasist_l_v1.0/AASIST-L.conf
+      # Decision threshold calibration profile (balanced | high_security | forensic)
+      AUDIO_THRESHOLD_MODE: ${AUDIO_THRESHOLD_MODE:-balanced}
       # Background worker retry / timeout policy
       AUDIO_WORKER_MAX_RETRIES: ${AUDIO_WORKER_MAX_RETRIES:-3}
       AUDIO_WORKER_RETRY_BASE_DELAY_S: ${AUDIO_WORKER_RETRY_BASE_DELAY_S:-1.0}
@@ -199,6 +201,8 @@ services:
       AUTH_SERVICE_URL: http://auth-service:8006/api/v1/auth
       TEXT_SERVICE_URL: http://text-service:8007
       IMAGE_SERVICE_URL: http://image-service:8004
+      AUDIO_SERVICE_URL: http://audio-service:8003
+      AUDIO_DEFAULT_THRESHOLD_MODE: ${AUDIO_THRESHOLD_MODE:-balanced}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-forensics}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
       MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}

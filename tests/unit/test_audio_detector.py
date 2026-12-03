@@ -6,14 +6,23 @@ the actual AASIST-L pretrained weights.
 """
 
 import os
+import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
 import torch
 
+_REPO_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+_AUDIO_SERVICE = os.path.join(_REPO_ROOT, "services", "audio-service")
+if _AUDIO_SERVICE not in sys.path:
+    sys.path.insert(0, _AUDIO_SERVICE)
+
 # Patch the AASIST Model import so tests do not need the full model architecture
 with patch.dict("sys.modules", {"app.models.aasist": MagicMock()}):
     from app.services.audio_detector import AASISTDetector
+    from app.services.threshold_calibrator import ThresholdCalibrator, ThresholdMode
 
 
 class TestAASISTDetectorDegradedMode(unittest.TestCase):
@@ -137,6 +146,99 @@ class TestAASISTDetectorHealthyMode(unittest.TestCase):
             "HUMAN_GENERATED",
         }
         self.assertIn(result["verdict"], valid_verdicts)
+
+
+class TestAASISTDetectorThresholdIntegration(unittest.TestCase):
+    """Sprint 3 Week 2 tests — ThresholdCalibrator wired into AASISTDetector."""
+
+    def _make_detector_with_logit(
+        self, bonafide_logit: float, threshold_mode: str | None = None
+    ) -> AASISTDetector:
+        detector = AASISTDetector(threshold_mode=threshold_mode)
+        mock_model = MagicMock()
+        fake_logit = torch.tensor([[-bonafide_logit, bonafide_logit]])
+        mock_model.return_value = (None, fake_logit)
+        detector._model = mock_model
+        detector._model_loaded = True
+        detector._device = torch.device("cpu")
+        return detector
+
+    def test_default_threshold_mode_is_balanced(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("AUDIO_THRESHOLD_MODE", None)
+            d = AASISTDetector()
+            info = d.threshold_info()
+            self.assertEqual(info["mode"], "balanced")
+            self.assertAlmostEqual(info["threshold"], 1.7633, places=4)
+
+    def test_env_var_configures_threshold_mode(self):
+        with patch.dict(os.environ, {"AUDIO_THRESHOLD_MODE": "high_security"}):
+            d = AASISTDetector()
+            info = d.threshold_info()
+            self.assertEqual(info["mode"], "high_security")
+            self.assertAlmostEqual(info["threshold"], 2.4, places=4)
+
+    def test_invalid_env_mode_raises(self):
+        with patch.dict(os.environ, {"AUDIO_THRESHOLD_MODE": "unknown_profile"}):
+            with self.assertRaises(ValueError):
+                AASISTDetector()
+
+    def test_health_exposes_threshold_metadata(self):
+        detector = self._make_detector_with_logit(2.0, threshold_mode="forensic")
+        health = detector.health()
+        self.assertEqual(health["threshold_mode"], "forensic")
+        self.assertAlmostEqual(health["decision_threshold"], 0.8, places=4)
+
+    def test_predict_sync_includes_calibration_metadata(self):
+        detector = self._make_detector_with_logit(3.0)
+        res = detector.predict_sync(torch.zeros(1, 64600))
+        for key in (
+            "calibrated_verdict",
+            "calibrated_probability",
+            "confidence_tier",
+            "active_mode",
+            "active_threshold",
+            "raw_score",
+        ):
+            self.assertIn(key, res)
+        self.assertEqual(res["calibrated_verdict"], "bonafide")
+        self.assertEqual(res["active_mode"], "balanced")
+        self.assertAlmostEqual(res["raw_score"], 3.0, places=5)
+        self.assertAlmostEqual(
+            res["ai_probability"], 1.0 - res["calibrated_probability"], places=3
+        )
+
+    def test_per_request_mode_override_flips_verdict_without_mutation(self):
+        # Ambiguous score 1.5 sits above forensic (0.8) and below high_security (2.4)
+        detector = self._make_detector_with_logit(1.5, threshold_mode="balanced")
+        waveform = torch.zeros(1, 64600)
+
+        res_forensic = detector.predict_sync(waveform, threshold_mode="forensic")
+        res_high_sec = detector.predict_sync(waveform, threshold_mode="high_security")
+
+        self.assertEqual(res_forensic["calibrated_verdict"], "bonafide")
+        self.assertEqual(res_high_sec["calibrated_verdict"], "spoof")
+        self.assertGreater(
+            res_high_sec["ai_probability"], res_forensic["ai_probability"]
+        )
+        # Default detector mode must remain untouched (thread-safe per-call override)
+        self.assertEqual(detector.threshold_info()["mode"], "balanced")
+
+    def test_set_threshold_mode_updates_default_profile(self):
+        detector = self._make_detector_with_logit(1.5)
+        detector.set_threshold_mode(ThresholdMode.FORENSIC)
+        res = detector.predict_sync(torch.zeros(1, 64600))
+        self.assertEqual(res["active_mode"], "forensic")
+        self.assertEqual(res["calibrated_verdict"], "bonafide")
+
+    def test_from_env_and_list_profiles_helpers(self):
+        with patch.dict(os.environ, {"AUDIO_THRESHOLD_MODE": "forensic"}):
+            cal = ThresholdCalibrator.from_env()
+            self.assertEqual(cal.mode, ThresholdMode.FORENSIC)
+        profiles = ThresholdCalibrator.list_profiles()
+        self.assertEqual(
+            set(profiles.keys()), {"balanced", "high_security", "forensic"}
+        )
 
 
 if __name__ == "__main__":

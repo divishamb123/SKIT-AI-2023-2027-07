@@ -11,6 +11,12 @@ Upload an audio file for deepfake detection.
 
 **Auth:** JWT Bearer token required
 
+**Query Parameter (optional):**
+
+| Parameter | Type | Default | Allowed Values |
+|---|---|---|---|
+| `threshold_mode` | string | `balanced` | `balanced` ($\tau = 1.7633$), `high_security` ($\tau = 2.4$), `forensic` ($\tau = 0.8$) |
+
 **Request:** `multipart/form-data`
 
 | Field | Type | Constraints |
@@ -22,6 +28,7 @@ Upload an audio file for deepfake detection.
 {
   "job_id": "550e8400-e29b-41d4-a716-446655440000",
   "status": "queued",
+  "threshold_mode": "balanced",
   "message": "Audio successfully uploaded and queued for detection."
 }
 ```
@@ -29,8 +36,8 @@ Upload an audio file for deepfake detection.
 **What happens after 202:**
 1. File is stored in MinIO under a UUID-based key
 2. A job record is created in PostgreSQL with status `queued`
-3. A message is published to RabbitMQ queue `forensics.audio.detect`
-4. The audio-service worker picks up the job, runs AASIST-L inference, and updates the job status to `completed` or `failed`
+3. A message is published to RabbitMQ queue `forensics.audio.detect` with `options.threshold_mode`
+4. The audio-service worker picks up the job, runs AASIST-L inference + `ThresholdCalibrator`, and updates the job status to `completed` or `failed`
 
 **Check job result:** `GET /api/v1/jobs/{job_id}`
 
@@ -41,8 +48,19 @@ Upload an audio file for deepfake detection.
 | 401 | Missing or invalid JWT |
 | 413 | File exceeds 20 MB |
 | 415 | Unsupported MIME type |
+| 422 | Invalid `threshold_mode` query parameter |
 | 429 | Rate limit exceeded (20 requests/minute) |
 | 500 | MinIO upload or RabbitMQ publish failed |
+
+---
+
+## GET /api/v1/detect/audio/thresholds
+
+Returns all supported AASIST-L threshold operating profiles, default mode, temperature, and ASVspoof 2019 LA baseline EER reference.
+
+**Audio Service Internal Endpoints:**
+- `GET /internal/health` — includes `threshold_mode` and `decision_threshold`
+- `GET /internal/threshold` — returns active calibrator state and full profile specifications
 
 ---
 

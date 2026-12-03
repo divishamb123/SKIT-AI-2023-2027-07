@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     AUTH_SERVICE_URL: str = "http://localhost:8000/api/v1/auth"
     TEXT_SERVICE_URL: str = "http://localhost:8007"
     IMAGE_SERVICE_URL: str = "http://localhost:8004"
+    AUDIO_SERVICE_URL: str = "http://localhost:8003"
+    AUDIO_DEFAULT_THRESHOLD_MODE: str = "balanced"
 
     # Storage Config
     MINIO_ENDPOINT: str = "localhost:9000"
