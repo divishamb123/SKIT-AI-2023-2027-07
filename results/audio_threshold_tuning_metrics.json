@@ -1,0 +1,374 @@
+{
+  "generated_at": "2026-12-03T05:05:07.638020+00:00",
+  "dataset": "ASVspoof 2019 LA eval",
+  "source_csv": "results/asvspoof_baseline_scores.csv",
+  "total_samples": 71237,
+  "bonafide_samples": 7355,
+  "spoof_samples": 63882,
+  "eer_target_percent": 1.0,
+  "verified_eer_percent": 0.9917,
+  "verified_eer_threshold": 1.763256,
+  "target_met": true,
+  "ranking_metrics": {
+    "eer_percent": 0.9917,
+    "eer_threshold": 1.763579,
+    "roc_auc": 0.999196,
+    "pr_auc_bonafide": 0.99464,
+    "pr_auc_spoof": 0.999904
+  },
+  "uncalibrated_softmax_baseline": {
+    "threshold": null,
+    "total_samples": 71237,
+    "bonafide_samples": 7355,
+    "spoof_samples": 63882,
+    "confusion_matrix": {
+      "spoof_tp": 60907,
+      "spoof_fp": 19,
+      "spoof_tn": 7336,
+      "spoof_fn": 2975
+    },
+    "far_percent": 4.657,
+    "frr_percent": 0.2583,
+    "hter_percent": 2.4577,
+    "accuracy_percent": 95.7971,
+    "balanced_accuracy_percent": 97.5423,
+    "spoof_precision": 0.999688,
+    "spoof_recall": 0.95343,
+    "spoof_f1": 0.976011,
+    "bonafide_precision": 0.711473,
+    "bonafide_recall": 0.997417,
+    "bonafide_f1": 0.830522
+  },
+  "profiles": {
+    "balanced": {
+      "threshold": 1.7633,
+      "total_samples": 71237,
+      "bonafide_samples": 7355,
+      "spoof_samples": 63882,
+      "confusion_matrix": {
+        "spoof_tp": 63249,
+        "spoof_fp": 73,
+        "spoof_tn": 7282,
+        "spoof_fn": 633
+      },
+      "far_percent": 0.9909,
+      "frr_percent": 0.9925,
+      "hter_percent": 0.9917,
+      "accuracy_percent": 99.0089,
+      "balanced_accuracy_percent": 99.0083,
+      "spoof_precision": 0.998847,
+      "spoof_recall": 0.990091,
+      "spoof_f1": 0.99445,
+      "bonafide_precision": 0.920025,
+      "bonafide_recall": 0.990075,
+      "bonafide_f1": 0.953766,
+      "mode": "balanced",
+      "description": "EER operating point \u2014 balanced FAR and FRR. Use for general-purpose detection."
+    },
+    "high_security": {
+      "threshold": 2.4,
+      "total_samples": 71237,
+      "bonafide_samples": 7355,
+      "spoof_samples": 63882,
+      "confusion_matrix": {
+        "spoof_tp": 63483,
+        "spoof_fp": 128,
+        "spoof_tn": 7227,
+        "spoof_fn": 399
+      },
+      "far_percent": 0.6246,
+      "frr_percent": 1.7403,
+      "hter_percent": 1.1825,
+      "accuracy_percent": 99.2602,
+      "balanced_accuracy_percent": 98.8175,
+      "spoof_precision": 0.997988,
+      "spoof_recall": 0.993754,
+      "spoof_f1": 0.995866,
+      "bonafide_precision": 0.947679,
+      "bonafide_recall": 0.982597,
+      "bonafide_f1": 0.964822,
+      "mode": "high_security",
+      "description": "Low FAR \u2014 reduced false acceptance of spoofs. Use when spoofs must not slip through (e.g. access control)."
+    },
+    "forensic": {
+      "threshold": 0.8,
+      "total_samples": 71237,
+      "bonafide_samples": 7355,
+      "spoof_samples": 63882,
+      "confusion_matrix": {
+        "spoof_tp": 62317,
+        "spoof_fp": 34,
+        "spoof_tn": 7321,
+        "spoof_fn": 1565
+      },
+      "far_percent": 2.4498,
+      "frr_percent": 0.4623,
+      "hter_percent": 1.456,
+      "accuracy_percent": 97.7554,
+      "balanced_accuracy_percent": 98.544,
+      "spoof_precision": 0.999455,
+      "spoof_recall": 0.975502,
+      "spoof_f1": 0.987333,
+      "bonafide_precision": 0.82388,
+      "bonafide_recall": 0.995377,
+      "bonafide_f1": 0.901545,
+      "mode": "forensic",
+      "description": "Low FRR (< 0.5%) \u2014 preserves genuine human speech and minimizes false spoof rejections on authentic recordings."
+    }
+  },
+  "calibration_gain_vs_uncalibrated": {
+    "uncalibrated_spoof_false_accepts": 2975,
+    "balanced_spoof_false_accepts": 633,
+    "far_reduction_factor": 4.7,
+    "accuracy_gain_percent": 3.2118
+  },
+  "calibration_quality": {
+    "mode": "balanced",
+    "temperature": 1.5,
+    "brier_score": 0.012888,
+    "ece_10_bins": 0.049209,
+    "confidence_tiers": {
+      "high": {
+        "count": 59731,
+        "share_percent": 83.8483,
+        "accuracy_percent": 99.9548
+      },
+      "medium": {
+        "count": 9429,
+        "share_percent": 13.2361,
+        "accuracy_percent": 97.6244
+      },
+      "low": {
+        "count": 2077,
+        "share_percent": 2.9156,
+        "accuracy_percent": 78.0934
+      }
+    }
+  },
+  "det_roc_curve": [
+    {
+      "threshold": -6.0,
+      "far_percent": 66.2017,
+      "frr_percent": 0.0,
+      "fpr": 0.662017,
+      "tpr": 1.0,
+      "accuracy_percent": 40.6334
+    },
+    {
+      "threshold": -5.5,
+      "far_percent": 61.5244,
+      "frr_percent": 0.0,
+      "fpr": 0.615244,
+      "tpr": 1.0,
+      "accuracy_percent": 44.8278
+    },
+    {
+      "threshold": -5.0,
+      "far_percent": 56.584,
+      "frr_percent": 0.0,
+      "fpr": 0.56584,
+      "tpr": 1.0,
+      "accuracy_percent": 49.2581
+    },
+    {
+      "threshold": -4.5,
+      "far_percent": 51.3118,
+      "frr_percent": 0.0,
+      "fpr": 0.513118,
+      "tpr": 1.0,
+      "accuracy_percent": 53.986
+    },
+    {
+      "threshold": -4.0,
+      "far_percent": 45.9128,
+      "frr_percent": 0.0,
+      "fpr": 0.459128,
+      "tpr": 1.0,
+      "accuracy_percent": 58.8276
+    },
+    {
+      "threshold": -3.5,
+      "far_percent": 40.0817,
+      "frr_percent": 0.0,
+      "fpr": 0.400817,
+      "tpr": 1.0,
+      "accuracy_percent": 64.0566
+    },
+    {
+      "threshold": -3.0,
+      "far_percent": 34.1771,
+      "frr_percent": 0.0,
+      "fpr": 0.341771,
+      "tpr": 1.0,
+      "accuracy_percent": 69.3516
+    },
+    {
+      "threshold": -2.5,
+      "far_percent": 27.6776,
+      "frr_percent": 0.0272,
+      "fpr": 0.276776,
+      "tpr": 0.999728,
+      "accuracy_percent": 75.1772
+    },
+    {
+      "threshold": -2.0,
+      "far_percent": 21.2235,
+      "frr_percent": 0.0544,
+      "fpr": 0.212235,
+      "tpr": 0.999456,
+      "accuracy_percent": 80.9621
+    },
+    {
+      "threshold": -1.5,
+      "far_percent": 15.8636,
+      "frr_percent": 0.0544,
+      "fpr": 0.158636,
+      "tpr": 0.999456,
+      "accuracy_percent": 85.7686
+    },
+    {
+      "threshold": -1.0,
+      "far_percent": 11.5369,
+      "frr_percent": 0.0952,
+      "fpr": 0.115369,
+      "tpr": 0.999048,
+      "accuracy_percent": 89.6444
+    },
+    {
+      "threshold": -0.5,
+      "far_percent": 8.0038,
+      "frr_percent": 0.1496,
+      "fpr": 0.080038,
+      "tpr": 0.998504,
+      "accuracy_percent": 92.8071
+    },
+    {
+      "threshold": 0.0,
+      "far_percent": 5.1705,
+      "frr_percent": 0.2311,
+      "fpr": 0.051705,
+      "tpr": 0.997689,
+      "accuracy_percent": 95.3395
+    },
+    {
+      "threshold": 0.5,
+      "far_percent": 3.2419,
+      "frr_percent": 0.3535,
+      "fpr": 0.032419,
+      "tpr": 0.996465,
+      "accuracy_percent": 97.0563
+    },
+    {
+      "threshold": 0.8,
+      "far_percent": 2.4498,
+      "frr_percent": 0.4623,
+      "fpr": 0.024498,
+      "tpr": 0.995377,
+      "accuracy_percent": 97.7554
+    },
+    {
+      "threshold": 1.0,
+      "far_percent": 2.0021,
+      "frr_percent": 0.5574,
+      "fpr": 0.020021,
+      "tpr": 0.994426,
+      "accuracy_percent": 98.147
+    },
+    {
+      "threshold": 1.5,
+      "far_percent": 1.2476,
+      "frr_percent": 0.8294,
+      "fpr": 0.012476,
+      "tpr": 0.991706,
+      "accuracy_percent": 98.7956
+    },
+    {
+      "threshold": 1.7633,
+      "far_percent": 0.9909,
+      "frr_percent": 0.9925,
+      "fpr": 0.009909,
+      "tpr": 0.990075,
+      "accuracy_percent": 99.0089
+    },
+    {
+      "threshold": 2.0,
+      "far_percent": 0.8203,
+      "frr_percent": 1.1693,
+      "fpr": 0.008203,
+      "tpr": 0.988307,
+      "accuracy_percent": 99.1437
+    },
+    {
+      "threshold": 2.4,
+      "far_percent": 0.6246,
+      "frr_percent": 1.7403,
+      "fpr": 0.006246,
+      "tpr": 0.982597,
+      "accuracy_percent": 99.2602
+    },
+    {
+      "threshold": 2.5,
+      "far_percent": 0.5776,
+      "frr_percent": 2.0258,
+      "fpr": 0.005776,
+      "tpr": 0.979742,
+      "accuracy_percent": 99.2728
+    },
+    {
+      "threshold": 3.0,
+      "far_percent": 0.3616,
+      "frr_percent": 3.1407,
+      "fpr": 0.003616,
+      "tpr": 0.968593,
+      "accuracy_percent": 99.3515
+    },
+    {
+      "threshold": 3.5,
+      "far_percent": 0.2223,
+      "frr_percent": 4.7315,
+      "fpr": 0.002223,
+      "tpr": 0.952685,
+      "accuracy_percent": 99.3122
+    },
+    {
+      "threshold": 4.0,
+      "far_percent": 0.1487,
+      "frr_percent": 7.07,
+      "fpr": 0.001487,
+      "tpr": 0.9293,
+      "accuracy_percent": 99.1367
+    },
+    {
+      "threshold": 4.5,
+      "far_percent": 0.0924,
+      "frr_percent": 10.3875,
+      "fpr": 0.000924,
+      "tpr": 0.896125,
+      "accuracy_percent": 98.8447
+    },
+    {
+      "threshold": 5.0,
+      "far_percent": 0.0391,
+      "frr_percent": 15.5676,
+      "fpr": 0.000391,
+      "tpr": 0.844324,
+      "accuracy_percent": 98.3576
+    },
+    {
+      "threshold": 5.5,
+      "far_percent": 0.0219,
+      "frr_percent": 23.3311,
+      "fpr": 0.000219,
+      "tpr": 0.766689,
+      "accuracy_percent": 97.5715
+    },
+    {
+      "threshold": 6.0,
+      "far_percent": 0.0047,
+      "frr_percent": 34.1264,
+      "fpr": 4.7e-05,
+      "tpr": 0.658736,
+      "accuracy_percent": 96.4723
+    }
+  ]
+}

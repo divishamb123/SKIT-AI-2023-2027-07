@@ -202,10 +202,63 @@ Sprint 3: **14%**
 
 ---
 
+### Week 2 — 22 November 2026 (Integrated 03 December 2026)
+
+**Form-2 task:** Tuned audio decision threshold.
+
+Work done:
+- Integrated `ThresholdCalibrator` into `AASISTDetector` (`services/audio-service/app/services/audio_detector.py`): env-driven `AUDIO_THRESHOLD_MODE` (default `balanced`), thread-safe per-call `threshold_mode` override in `predict_sync()`, and calibrated fields (`calibrated_verdict`, `calibrated_probability`, `confidence_tier`, `active_mode`, `active_threshold`, `raw_score`)
+- Exposed `GET /internal/threshold` and active threshold metadata in `/internal/health` (`services/audio-service/app/main.py`)
+- Updated `QueueConsumer` (`services/audio-service/app/services/queue_consumer.py`) to forward RabbitMQ `options.threshold_mode` and log/store calibration telemetry inside `Explanation.artifact_data`
+- Exposed `POST /api/v1/detect/audio?threshold_mode=` (with HTTP 422 validation) and `GET /api/v1/detect/audio/thresholds` in `services/api-gateway/app/api/detect.py`
+- Updated `docker-compose.yml` env vars and `docs/dev-khandelwal/AUDIO_API_CONTRACT.md`
+- Tests & verifier: 18 tests in `tests/unit/test_audio_detector.py` + 6 tests in `tests/unit/test_api_gateway_audio.py` + `scripts/verify_sprint3_week2_audio.py` (10/10 checks PASS)
+
+| File | Description |
+|---|---|
+| [`services/audio-service/app/services/audio_detector.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/audio-service/app/services/audio_detector.py) | Integrated `ThresholdCalibrator` + per-request `threshold_mode` |
+| [`services/api-gateway/app/api/detect.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/api/detect.py) | `threshold_mode` query param forwarding + `GET /audio/thresholds` |
+| [`tests/unit/test_api_gateway_audio.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/unit/test_api_gateway_audio.py) | 6 gateway threshold integration tests |
+| [`scripts/verify_sprint3_week2_audio.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/verify_sprint3_week2_audio.py) | Week 2 verifier — 10/10 checks PASS |
+
+Sprint 3: **28%** (+14%)
+
+---
+
+### Week 3 — 29 November 2026 (Evaluated 03 December 2026)
+
+**Form-2 task:** Measured EER on ASVspoof 2019 LA against 1.0% target.
+
+Work done:
+- Built `scripts/evaluate_audio_thresholds.py` evaluating all **71,237** ASVspoof 2019 LA eval utterances (`results/asvspoof_baseline_scores.csv`)
+- Verified EER = **0.9917%** (strictly below the **≤ 1.0%** Form-2 target), ROC-AUC = **0.999196**, PR-AUC (spoof) = **0.999904**, PR-AUC (bonafide) = **0.994640**
+- Benchmarked uncalibrated softmax argmax vs all 3 calibrated profiles:
+  - Uncalibrated argmax: `FAR = 4.6570%`, `FRR = 0.2583%`, `Acc = 95.7971%`, `Spoof F1 = 0.9760`
+  - `balanced` ($\tau = 1.7633$): `FAR = 0.9909%` (**4.7× FAR reduction**, 2,342 fewer missed spoofs), `FRR = 0.9925%`, `HTER = 0.9917%`, `Acc = 99.0089%`, `Spoof F1 = 0.9944`
+  - `high_security` ($\tau = 2.4$): `FAR = 0.6246%`, `FRR = 1.7403%`, `Acc = 99.2602%`, `Spoof F1 = 0.9959`
+  - `forensic` ($\tau = 0.8$): `FRR = 0.4623%` (**< 0.5%**), `FAR = 2.4498%`, `Acc = 97.7554%`, `Spoof F1 = 0.9873`
+- Replaced `"to be measured"` estimates in `ThresholdCalibrator.PROFILES` and gateway metadata with real measured ASVspoof metrics
+- Saved 28-point DET/ROC sweep, confusion matrices, and calibration quality (`HIGH` tier = 99.95% acc, Brier = `0.012888`, 10-bin ECE = `0.049209`) in `results/audio_threshold_tuning_metrics.json`
+- Documented full results in `docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`
+- Tests & verifier: 8 tests in `tests/unit/test_audio_threshold_metrics.py` + `scripts/verify_sprint3_week3_audio.py` (9/9 checks PASS)
+
+| File | Description |
+|---|---|
+| [`scripts/evaluate_audio_thresholds.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/evaluate_audio_thresholds.py) | Pure-Python ASVspoof DET/ROC & multi-profile benchmark evaluator |
+| [`results/audio_threshold_tuning_metrics.json`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/results/audio_threshold_tuning_metrics.json) | Complete 71,237-sample metrics, confusion matrices & DET/ROC curve |
+| [`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md) | Week 3 accuracy optimization benchmark report |
+| [`tests/unit/test_audio_threshold_metrics.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/unit/test_audio_threshold_metrics.py) | 8 unit tests for evaluation math & benchmark invariants |
+| [`scripts/verify_sprint3_week3_audio.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/verify_sprint3_week3_audio.py) | Week 3 verifier — 9/9 checks PASS |
+
+Sprint 3: **42%** (+14%)
+
+---
+
 ## Verification Links
 
 - Repository: https://github.com/divishamb123/SKIT-AI-2023-2027-07
 - Audit report: [`DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md)
 - Audio API contract: [`docs/dev-khandelwal/AUDIO_API_CONTRACT.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_API_CONTRACT.md)
+- Audio accuracy optimization: [`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md)
 
-*Last updated: 11 November 2026 — Dev Khandelwal (23ESKCA035)*
+*Last updated: 03 December 2026 — Dev Khandelwal (23ESKCA035)*

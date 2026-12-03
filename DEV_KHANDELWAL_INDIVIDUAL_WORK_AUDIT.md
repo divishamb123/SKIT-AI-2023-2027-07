@@ -5,7 +5,7 @@
 **GitHub:** Dev-learner-17 (`devkhandelwal61@gmail.com`)
 **Role:** Team Lead — backend engineering, audio detection service, fusion layer
 **Repository:** https://github.com/divishamb123/SKIT-AI-2023-2027-07
-**Last updated:** 05 November 2026
+**Last updated:** 03 December 2026
 
 ---
 
@@ -78,21 +78,27 @@ All my commits are under:
 
 ---
 
-## Sprint 3 — IN PROGRESS (14%)
+## Sprint 3 — IN PROGRESS (42%)
 
 **Form-2 deliverable:** Tuned audio decision threshold. Measured EER on ASVspoof 2019 LA against 1.0% target. Tested generalisation on In-the-Wild dataset. Added retry and timeout handling.
 
 | Week | Deliverable | File(s) | Status |
 |---|---|---|---|
-| Week 1 | Audio decision threshold calibration engine — 3 operating modes (balanced τ=1.7633, high_security τ=2.4, forensic τ=0.8), temperature-scaled sigmoid probability calibration, confidence tier output | `services/audio-service/app/services/threshold_calibrator.py` | Done |
+| Week 1 | Audio decision threshold calibration engine — 3 operating modes (balanced τ=1.7633, high_security τ=2.4, forensic τ=0.8), temperature-scaled sigmoid probability calibration, confidence tier output | `services/audio-service/app/services/threshold_calibrator.py` | Done (`757379f`) |
 | Week 1 | 33 unit tests for calibrator (profiles, verdicts, math, tiers, batch, metadata) | `tests/unit/test_threshold_calibration.py` | Done — 33/33 pass |
 | Week 1 | Standalone verifier script | `scripts/verify_sprint3_week1_audio.py` | Done — 22/22 checks PASS |
-| Week 2–7 | Remaining Sprint 3 deliverables | — | Upcoming |
+| Week 2 | Wired `ThresholdCalibrator` into `AASISTDetector`, `QueueConsumer`, `/internal/threshold`, API Gateway (`POST /api/v1/detect/audio?threshold_mode=`, `GET /api/v1/detect/audio/thresholds`), Docker env vars & contract docs | `services/audio-service/app/services/audio_detector.py`, `queue_consumer.py`, `main.py`, `services/api-gateway/app/api/detect.py`, `docker-compose.yml` | Done |
+| Week 2 | Detector + API Gateway threshold integration tests & verifier | `tests/unit/test_audio_detector.py`, `tests/unit/test_api_gateway_audio.py`, `scripts/verify_sprint3_week2_audio.py` | Done — 18 + 6 pass; 10/10 verifier PASS |
+| Week 3 | Evaluated ASVspoof 2019 LA (71,237 utterances) across uncalibrated argmax vs 3 calibrated profiles; verified EER=0.9917% (≤1.0% target), ROC-AUC=0.999196, PR-AUC(spoof)=0.999904, DET/ROC curve, confusion matrices | `scripts/evaluate_audio_thresholds.py`, `results/audio_threshold_tuning_metrics.json`, `docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md` | Done |
+| Week 3 | Threshold evaluation metric tests & verifier | `tests/unit/test_audio_threshold_metrics.py`, `scripts/verify_sprint3_week3_audio.py` | Done — 8/8 pass; 9/9 verifier PASS |
+| Week 4–7 | Remaining Sprint 3 deliverables (In-the-Wild generalisation, worker resilience, final audit) | — | Upcoming |
 
-**Key design decisions:**
-- EER threshold τ = 1.7633 sourced directly from `results/asvspoof_baseline_metrics.json` (actual evaluation run, 71,237 utterances)
-- Temperature T = 1.5 logit units — calibrated so a ±1.5 logit shift from boundary maps to P ≈ 0.73 (MEDIUM confidence), consistent with observed score distribution spread
-- Pure Python stdlib + `math` module only — no torch dependency in calibrator itself
+**Key results & design decisions:**
+- EER threshold τ = 1.7633 sourced directly from `results/asvspoof_baseline_metrics.json` (71,237 utterances); verified EER = **0.9917%** (≤ 1.0% Form-2 target)
+- Threshold calibration vs uncalibrated softmax argmax cuts spoof false acceptance rate **4.7×** (`4.657% → 0.991%`, eliminating 2,342 missed spoofs) and lifts accuracy from `95.80%` to **`99.01%`**
+- `high_security` (`τ=2.4`): FAR = `0.625%`, FRR = `1.740%`, Spoof F1 = `0.9959`; `forensic` (`τ=0.8`): FRR = `0.462%` (< 0.5%), FAR = `2.450%`
+- Confidence tiering (`balanced`, `T=1.5`): `HIGH` tier covers 83.85% of utterances at **99.95% accuracy**; Brier = `0.012888`, 10-bin ECE = `0.049209`
+- Pure Python stdlib + `math` module in calibrator and evaluator — zero heavy dependencies required for verification
 
 ---
 
