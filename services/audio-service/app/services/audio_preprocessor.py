@@ -33,6 +33,8 @@ class AudioPreprocessor:
 
     @classmethod
     def process_bytes(cls, audio_bytes: bytes) -> torch.Tensor:
+        if not audio_bytes:
+            raise ValueError("Empty audio input: received 0 bytes")
         try:
             waveform, sr = torchaudio.load(io.BytesIO(audio_bytes))
         except Exception as e:
@@ -42,6 +44,11 @@ class AudioPreprocessor:
 
     @classmethod
     def _process_tensor(cls, waveform: torch.Tensor, sr: int) -> torch.Tensor:
+        if sr <= 0:
+            raise ValueError(f"Invalid audio sample rate: {sr}")
+        if waveform.numel() == 0 or waveform.shape[-1] == 0:
+            raise ValueError("Audio waveform contains zero samples")
+
         # Convert to mono if stereo
         if waveform.shape[0] > 1:
             waveform = waveform.mean(dim=0, keepdim=True)

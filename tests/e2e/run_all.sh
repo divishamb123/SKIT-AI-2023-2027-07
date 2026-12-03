@@ -18,9 +18,10 @@ echo "Waiting for services to become healthy..."
 sleep 15
 
 # 2. Run Verification Scripts
-echo "Running E2E Phase D Verification..."
+echo "Running E2E Phase D & Audio Pipeline Verification..."
 export PYTHONPATH="$ROOT_DIR"
 python3 "$SCRIPT_DIR/verify_phase_d.py"
+python3 "$SCRIPT_DIR/verify_audio_pipeline.py"
 
 echo "All E2E tests completed successfully!"
 

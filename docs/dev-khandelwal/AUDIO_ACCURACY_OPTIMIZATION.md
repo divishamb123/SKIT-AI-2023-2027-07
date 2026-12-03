@@ -69,7 +69,15 @@ Borderline utterances (`LOW` confidence tier, 2.92% of traffic) isolate nearly a
 
 ---
 
-## 5. Selected DET / ROC Operating Points
+## 5. Evaluation Visualizations (ROC, DET & Confusion Matrices)
+
+![ASVspoof 2019 LA ROC and DET Curves](../figures/audio_det_roc_curves.png)
+
+![ASVspoof 2019 LA Confusion Matrices Across Threshold Profiles](../figures/audio_confusion_matrices.png)
+
+---
+
+## 6. Selected DET / ROC Operating Points
 
 | Logit Threshold ($\tau$) | FAR (%) | FRR (%) | TPR (Bonafide) | Accuracy (%) |
 |---:|---:|---:|---:|---:|
@@ -83,7 +91,7 @@ Borderline utterances (`LOW` confidence tier, 2.92% of traffic) isolate nearly a
 
 ---
 
-## 6. Reproducibility
+## 7. Reproducibility
 
 ```bash
 python scripts/evaluate_audio_thresholds.py

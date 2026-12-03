@@ -69,3 +69,15 @@ jobs:
       - name: Run Sprint 1 Dataset Partition Tests
         run: |
           pytest tests/test_dataset_splits.py
+
+      - name: Run Audio Gateway, Calibration, Retry & Generalization Tests
+        run: |
+          pytest tests/unit/test_api_gateway_audio.py tests/unit/test_api_gateway_text.py tests/unit/test_threshold_calibration.py tests/unit/test_audio_threshold_metrics.py tests/unit/test_audio_worker_retry.py tests/unit/test_audio_generalization.py tests/unit/test_audio_pipeline_e2e.py
+
+      - name: Run Sprint 3 Audio Pipeline Verifiers
+        run: |
+          python scripts/verify_sprint2_week5_audio.py
+          python scripts/verify_sprint3_week1_audio.py
+          python scripts/verify_sprint3_week2_audio.py
+          python scripts/verify_sprint3_week3_audio.py
+          python tests/e2e/verify_audio_pipeline.py --in-process

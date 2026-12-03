@@ -304,8 +304,8 @@ def compute_calibration_quality(
 def build_det_roc_curve(
     labels: list[int], bonafide_scores: list[float]
 ) -> list[dict[str, Any]]:
-    """Compute a clean multi-point DET/ROC sweep across logit thresholds."""
-    thresholds = sorted(set([-6.0 + 0.5 * i for i in range(25)] + [0.8, 1.7633, 2.4]))
+    """Compute a multi-point DET/ROC sweep across logit thresholds."""
+    thresholds = sorted(set([-12.0 + 0.5 * i for i in range(45)] + [0.8, 1.7633, 2.4]))
     curve: list[dict[str, Any]] = []
     for tau in thresholds:
         m = compute_confusion_metrics(labels, bonafide_scores, threshold=round(tau, 4))
@@ -322,6 +322,176 @@ def build_det_roc_curve(
             }
         )
     return curve
+
+
+def generate_figures(report: dict[str, Any], figures_dir: Path) -> list[Path]:
+    """
+    Generate publication-quality DET/ROC curve and confusion matrix plots.
+
+    Returns list of saved PNG paths (empty if matplotlib is unavailable).
+    """
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return []
+
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    saved: list[Path] = []
+    curve = report["det_roc_curve"]
+    profiles = report["profiles"]
+    baseline = report["uncalibrated_softmax_baseline"]
+    auc = report["ranking_metrics"]["roc_auc"]
+    eer_pct = report["verified_eer_percent"]
+
+    roc_pts = sorted(curve, key=lambda pt: (pt["fpr"], pt["tpr"]))
+    fprs = [0.0] + [pt["fpr"] for pt in roc_pts] + [1.0]
+    tprs = [0.0] + [pt["tpr"] for pt in roc_pts] + [1.0]
+
+    # Figure 1: ROC & DET Curves
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.5))
+
+    ax1.plot(fprs, tprs, color="#2563eb", lw=2.5, label=f"AASIST-L (AUC = {auc:.4f})")
+    ax1.plot([0, 1], [0, 1], "k--", lw=1.2, alpha=0.6, label="Random Baseline (0.50)")
+
+    markers = [
+        ("uncalibrated", baseline, "#ef4444", "X", "Uncalibrated Argmax"),
+        ("forensic", profiles["forensic"], "#f59e0b", "o", "Forensic (τ=0.8)"),
+        ("balanced", profiles["balanced"], "#10b981", "D", "Balanced / EER (τ=1.7633)"),
+        (
+            "high_security",
+            profiles["high_security"],
+            "#7c3aed",
+            "^",
+            "High Security (τ=2.4)",
+        ),
+    ]
+    for _, pt, col, mk, lbl in markers:
+        x_fpr = pt["far_percent"] / 100.0
+        y_tpr = 1.0 - (pt["frr_percent"] / 100.0)
+        ax1.scatter([x_fpr], [y_tpr], color=col, marker=mk, s=90, zorder=5, label=lbl)
+
+    ax1.set_title(
+        "ASVspoof 2019 LA — ROC Curve (N = 71,237)", fontsize=12, fontweight="bold"
+    )
+    ax1.set_xlabel("False Acceptance Rate (FPR = Spoof Accepted / Spoof)")
+    ax1.set_ylabel("True Positive Rate (Bonafide Recall = 1 - FRR)")
+    ax1.set_xlim([-0.02, 1.02])
+    ax1.set_ylim([0.0, 1.03])
+    ax1.grid(True, linestyle="--", alpha=0.5)
+    ax1.legend(loc="lower right", fontsize=8.5)
+
+    det_pts = [
+        pt for pt in curve if pt["far_percent"] > 0.05 and pt["frr_percent"] > 0.01
+    ]
+    det_pts.sort(key=lambda pt: pt["far_percent"])
+    ax2.plot(
+        [pt["far_percent"] for pt in det_pts],
+        [pt["frr_percent"] for pt in det_pts],
+        color="#1d4ed8",
+        lw=2.5,
+        label="AASIST-L DET Trajectory",
+    )
+    ax2.plot(
+        [0.05, 10.0],
+        [0.05, 10.0],
+        "k:",
+        lw=1.2,
+        alpha=0.6,
+        label="EER Line (FAR = FRR)",
+    )
+    ax2.axhline(
+        1.0,
+        color="#dc2626",
+        linestyle="--",
+        lw=1.1,
+        alpha=0.7,
+        label="Form-2 EER Target (1.0%)",
+    )
+    for _, pt, col, mk, lbl in markers:
+        ax2.scatter(
+            [pt["far_percent"]],
+            [pt["frr_percent"]],
+            color=col,
+            marker=mk,
+            s=90,
+            zorder=5,
+            label=f"{lbl} ({pt['far_percent']:.2f}%, {pt['frr_percent']:.2f}%)",
+        )
+    ax2.set_xscale("log")
+    ax2.set_yscale("log")
+    ax2.set_xlim([0.1, 20.0])
+    ax2.set_ylim([0.1, 20.0])
+    ax2.set_title(
+        f"Detection Error Tradeoff (EER = {eer_pct:.3f}% <= 1.0%)",
+        fontsize=12,
+        fontweight="bold",
+    )
+    ax2.set_xlabel("False Acceptance Rate — FAR (%) [Spoof Slip-Through]")
+    ax2.set_ylabel("False Rejection Rate — FRR (%) [False Alarms]")
+    ax2.grid(True, which="both", linestyle="--", alpha=0.4)
+    ax2.legend(loc="upper right", fontsize=7.8)
+
+    plt.tight_layout()
+    det_roc_path = figures_dir / "audio_det_roc_curves.png"
+    plt.savefig(det_roc_path, dpi=300)
+    plt.close(fig)
+    saved.append(det_roc_path)
+
+    # Figure 2: 4-Panel Confusion Matrix Grid
+    fig, axes = plt.subplots(1, 4, figsize=(18, 4.4))
+    panels = [
+        ("Uncalibrated Argmax", baseline),
+        ("Forensic (τ = 0.8)", profiles["forensic"]),
+        ("Balanced / EER (τ = 1.7633)", profiles["balanced"]),
+        ("High Security (τ = 2.4)", profiles["high_security"]),
+    ]
+    for ax, (title, metrics) in zip(axes, panels):
+        cm = metrics["confusion_matrix"]
+        mat = [
+            [cm["spoof_tn"], cm["spoof_fp"]],
+            [cm["spoof_fn"], cm["spoof_tp"]],
+        ]
+        max_val = max(max(row) for row in mat)
+        ax.imshow(mat, interpolation="nearest", cmap=plt.cm.Blues)
+        ax.set_title(
+            f"{title}\nAcc: {metrics['accuracy_percent']:.2f}% | FAR: {metrics['far_percent']:.2f}%",
+            fontsize=10.5,
+            fontweight="bold",
+        )
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["Pred Real", "Pred Spoof"], fontsize=9)
+        ax.set_yticks([0, 1])
+        ax.set_yticklabels(["Actual Real", "Actual Spoof"], fontsize=9)
+        for r_idx in range(2):
+            for c_idx in range(2):
+                val = mat[r_idx][c_idx]
+                ax.text(
+                    c_idx,
+                    r_idx,
+                    f"{val:,}",
+                    ha="center",
+                    va="center",
+                    color="white" if val > max_val * 0.5 else "black",
+                    fontsize=11,
+                    fontweight="bold",
+                )
+
+    plt.suptitle(
+        "AASIST-L Confusion Matrices Across Operating Thresholds (ASVspoof 2019 LA, N = 71,237)",
+        fontsize=12.5,
+        fontweight="bold",
+        y=1.02,
+    )
+    plt.tight_layout()
+    cm_path = figures_dir / "audio_confusion_matrices.png"
+    plt.savefig(cm_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    saved.append(cm_path)
+
+    return saved
 
 
 def evaluate_all(
@@ -415,11 +585,23 @@ def main() -> None:
         type=Path,
         default=REPO_ROOT / "results" / "audio_threshold_tuning_metrics.json",
     )
+    parser.add_argument(
+        "--figures_dir",
+        type=Path,
+        default=REPO_ROOT / "docs" / "figures",
+    )
+    parser.add_argument(
+        "--skip_figures",
+        action="store_true",
+        help="Skip generating PNG plots (useful in headless CI without matplotlib).",
+    )
     args = parser.parse_args()
 
     report = evaluate_all(args.scores_csv, args.baseline_json)
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    saved_figs = [] if args.skip_figures else generate_figures(report, args.figures_dir)
 
     print("=" * 72)
     print("ASVspoof 2019 LA Threshold Optimization & DET/ROC Summary")
@@ -445,6 +627,8 @@ def main() -> None:
             f"Acc={p['accuracy_percent']:.3f}%  F1={p['spoof_f1']:.4f}"
         )
     print(f"\n  Saved report -> {args.output_json}")
+    for fig_path in saved_figs:
+        print(f"  Saved figure -> {fig_path}")
 
 
 if __name__ == "__main__":

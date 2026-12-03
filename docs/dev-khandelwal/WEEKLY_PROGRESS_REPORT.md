@@ -239,18 +239,51 @@ Work done:
   - `forensic` ($\tau = 0.8$): `FRR = 0.4623%` (**< 0.5%**), `FAR = 2.4498%`, `Acc = 97.7554%`, `Spoof F1 = 0.9873`
 - Replaced `"to be measured"` estimates in `ThresholdCalibrator.PROFILES` and gateway metadata with real measured ASVspoof metrics
 - Saved 28-point DET/ROC sweep, confusion matrices, and calibration quality (`HIGH` tier = 99.95% acc, Brier = `0.012888`, 10-bin ECE = `0.049209`) in `results/audio_threshold_tuning_metrics.json`
+- Exported 48-point DET/ROC (`docs/figures/audio_det_roc_curves.png`) & confusion matrix (`docs/figures/audio_confusion_matrices.png`) plots embedded in `AUDIO_ACCURACY_OPTIMIZATION.md`
 - Documented full results in `docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`
-- Tests & verifier: 8 tests in `tests/unit/test_audio_threshold_metrics.py` + `scripts/verify_sprint3_week3_audio.py` (9/9 checks PASS)
+- Tests & verifier: 8 tests in `tests/unit/test_audio_threshold_metrics.py` + `scripts/verify_sprint3_week3_audio.py` (11/11 checks PASS)
 
 | File | Description |
 |---|---|
-| [`scripts/evaluate_audio_thresholds.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/evaluate_audio_thresholds.py) | Pure-Python ASVspoof DET/ROC & multi-profile benchmark evaluator |
-| [`results/audio_threshold_tuning_metrics.json`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/results/audio_threshold_tuning_metrics.json) | Complete 71,237-sample metrics, confusion matrices & DET/ROC curve |
+| [`scripts/evaluate_audio_thresholds.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/evaluate_audio_thresholds.py) | Pure-Python ASVspoof DET/ROC & multi-profile benchmark + figure exporter |
+| [`results/audio_threshold_tuning_metrics.json`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/results/audio_threshold_tuning_metrics.json) | Complete 71,237-sample metrics, confusion matrices & 48-point DET/ROC sweep |
+| [`docs/figures/audio_det_roc_curves.png`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/figures/audio_det_roc_curves.png) | Audio ROC (AUC=0.9992) & log-log DET (EER=0.992%) curves |
+| [`docs/figures/audio_confusion_matrices.png`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/figures/audio_confusion_matrices.png) | 4-panel uncalibrated vs calibrated confusion matrix heatmaps |
 | [`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md) | Week 3 accuracy optimization benchmark report |
 | [`tests/unit/test_audio_threshold_metrics.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/unit/test_audio_threshold_metrics.py) | 8 unit tests for evaluation math & benchmark invariants |
-| [`scripts/verify_sprint3_week3_audio.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/verify_sprint3_week3_audio.py) | Week 3 verifier — 9/9 checks PASS |
+| [`scripts/verify_sprint3_week3_audio.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/verify_sprint3_week3_audio.py) | Week 3 verifier — 11/11 checks PASS |
 
 Sprint 3: **42%** (+14%)
+
+---
+
+### Week 4 — 03 December 2026
+
+**Form-2 task:** Tested generalisation on In-the-Wild dataset. Added retry and timeout handling.
+
+Work done:
+- Built [`scripts/evaluate_audio_in_the_wild.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/evaluate_audio_in_the_wild.py) mirroring the repository's cross-generator evaluation structure:
+  - Per-generator analysis across all **13 unseen ASVspoof 2019 LA eval attacks (`A07–A19`, `N = 71,237`)**: `TTS` EER = **0.6519%**, `TTS_VC` EER = **0.3395%**, `VC` EER = **2.0949%** (`A18` hardest at `7.0208%` Balanced FAR → `4.7416%` High Security)
+  - Real `AASIST-L.pth` acoustic-channel stress benchmark (`seed = 42`, `900` CPU forward passes across `LA_dev` seen clean `A01–A06` and `LA_eval` unseen `A07–A19` over 6 channels): MP3 & OGG hold **100.0%** acc, 8 kHz telephony holds **99.23%**, consumer gain clipping shifts to **94.62%** (`high_security` cuts FAR `6.15% → 1.54%`), additive noise (`SNR 15 dB`) keeps **0.9853** ROC-AUC while raising FRR (`forensic` lowers FRR `83.08% → 67.69%`)
+  - Honest `--in_the_wild_dir` loader ready for external *Release-in-the-Wild* (`status: "not_mounted"` when absent locally)
+- Generated `docs/figures/audio_generalization_gap.png`, documented results in `docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`, and added 5 pure-Python tests in `tests/unit/test_audio_generalization.py`
+- Hardened `queue_consumer.py` & `audio_preprocessor.py`: declared & bound `forensics.dlx` / `forensics.audio.dlx` DLQ, replaced exception-swallowing `message.process()` with explicit `ack` vs `nack(requeue=False)` via `_dead_letter()`, added empty/zero-sample tensor `ValueError` guards, UUID-safe poison handling; expanded `tests/unit/test_audio_worker_retry.py` (`18/18` pass with PyTorch)
+- Added cross-service E2E verifier `tests/e2e/verify_audio_pipeline.py` (`--in-process` & `--live`) + `tests/unit/test_audio_pipeline_e2e.py` + real 2-second WAV integration test in `services/audio-service/tests/test_audio_service.py` (`4/4` pass)
+- Wired all audio tests (`test_api_gateway_audio.py`, `test_audio_threshold_metrics.py`, `test_threshold_calibration.py`, `test_audio_worker_retry.py`, `test_audio_generalization.py`, `test_audio_pipeline_e2e.py`) and Sprint verifiers into `.github/workflows/ci.yml` (+ `slowapi>=0.1.9` in `services/api-gateway/requirements.txt`)
+
+| File | Description |
+|---|---|
+| [`scripts/evaluate_audio_in_the_wild.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/scripts/evaluate_audio_in_the_wild.py) | Unseen attack family (`A07–A19`) & real acoustic-channel generalisation suite |
+| [`results/audio_in_the_wild_metrics.json`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/results/audio_in_the_wild_metrics.json) | Complete generalisation & channel-shift metrics JSON |
+| [`docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) | Audio generalisation & domain-shift report |
+| [`docs/figures/audio_generalization_gap.png`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/figures/audio_generalization_gap.png) | Unseen attack FAR & acoustic channel stress 2-panel plot |
+| [`tests/unit/test_audio_generalization.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/unit/test_audio_generalization.py) | 5 unit & JSON-invariant tests for audio generalisation |
+| [`services/audio-service/app/services/queue_consumer.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/audio-service/app/services/queue_consumer.py) | Hardened retry backoff, timeout, & bound `forensics.dlx` NACK routing |
+| [`tests/unit/test_audio_worker_retry.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/unit/test_audio_worker_retry.py) | 18 resilience tests covering DLX, timeout, malformed JSON, corrupt audio |
+| [`tests/e2e/verify_audio_pipeline.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/e2e/verify_audio_pipeline.py) | 2-second WAV Gateway -> RabbitMQ -> Audio-Service E2E pipeline verifier |
+| [`.github/workflows/ci.yml`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/.github/workflows/ci.yml) | Enforces audio unit suite, E2E verifier & Sprint verifiers on every push |
+
+Sprint 3: **85%** (+43%)
 
 ---
 
@@ -260,5 +293,6 @@ Sprint 3: **42%** (+14%)
 - Audit report: [`DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md)
 - Audio API contract: [`docs/dev-khandelwal/AUDIO_API_CONTRACT.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_API_CONTRACT.md)
 - Audio accuracy optimization: [`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md)
+- Audio generalisation study: [`docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md)
 
 *Last updated: 03 December 2026 — Dev Khandelwal (23ESKCA035)*

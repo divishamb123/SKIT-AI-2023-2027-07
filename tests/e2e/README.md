@@ -22,6 +22,7 @@ All services must show `Up` or `healthy` before running any phase script.
 | `verify_phase_b.py` | Auth register/login + image job submit + job status GET | All services |
 | `verify_phase_c.py` | Full job state machine (queued → processing → completed) | All services + stub-consumer |
 | `verify_phase_d.py` | Browser-based UI test via Playwright | All services + frontend on port 3000 |
+| `verify_audio_pipeline.py` | Real 2s `.wav` → `POST /detect/audio?threshold_mode=high_security` → RabbitMQ → `audio-service` → job result | All services (or `--in-process` without Docker) |
 
 ## Running
 
@@ -30,6 +31,8 @@ All services must show `Up` or `healthy` before running any phase script.
 python tests/e2e/verify_phase_a.py
 python tests/e2e/verify_phase_b.py
 python tests/e2e/verify_phase_c.py
+python tests/e2e/verify_audio_pipeline.py
+python tests/e2e/verify_audio_pipeline.py --in-process  # runs offline boundary test without Docker
 
 # Phase D also needs Playwright browsers installed
 pip install playwright

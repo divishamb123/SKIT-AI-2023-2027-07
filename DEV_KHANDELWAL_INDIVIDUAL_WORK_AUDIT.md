@@ -78,7 +78,7 @@ All my commits are under:
 
 ---
 
-## Sprint 3 — IN PROGRESS (42%)
+## Sprint 3 — IN PROGRESS (85%)
 
 **Form-2 deliverable:** Tuned audio decision threshold. Measured EER on ASVspoof 2019 LA against 1.0% target. Tested generalisation on In-the-Wild dataset. Added retry and timeout handling.
 
@@ -87,18 +87,22 @@ All my commits are under:
 | Week 1 | Audio decision threshold calibration engine — 3 operating modes (balanced τ=1.7633, high_security τ=2.4, forensic τ=0.8), temperature-scaled sigmoid probability calibration, confidence tier output | `services/audio-service/app/services/threshold_calibrator.py` | Done (`757379f`) |
 | Week 1 | 33 unit tests for calibrator (profiles, verdicts, math, tiers, batch, metadata) | `tests/unit/test_threshold_calibration.py` | Done — 33/33 pass |
 | Week 1 | Standalone verifier script | `scripts/verify_sprint3_week1_audio.py` | Done — 22/22 checks PASS |
-| Week 2 | Wired `ThresholdCalibrator` into `AASISTDetector`, `QueueConsumer`, `/internal/threshold`, API Gateway (`POST /api/v1/detect/audio?threshold_mode=`, `GET /api/v1/detect/audio/thresholds`), Docker env vars & contract docs | `services/audio-service/app/services/audio_detector.py`, `queue_consumer.py`, `main.py`, `services/api-gateway/app/api/detect.py`, `docker-compose.yml` | Done |
+| Week 2 | Wired `ThresholdCalibrator` into `AASISTDetector`, `QueueConsumer`, `/internal/threshold`, API Gateway (`POST /api/v1/detect/audio?threshold_mode=`, `GET /api/v1/detect/audio/thresholds`), Docker env vars & contract docs | `services/audio-service/app/services/audio_detector.py`, `queue_consumer.py`, `main.py`, `services/api-gateway/app/api/detect.py`, `docker-compose.yml` | Done (`c8d26e6`) |
 | Week 2 | Detector + API Gateway threshold integration tests & verifier | `tests/unit/test_audio_detector.py`, `tests/unit/test_api_gateway_audio.py`, `scripts/verify_sprint3_week2_audio.py` | Done — 18 + 6 pass; 10/10 verifier PASS |
-| Week 3 | Evaluated ASVspoof 2019 LA (71,237 utterances) across uncalibrated argmax vs 3 calibrated profiles; verified EER=0.9917% (≤1.0% target), ROC-AUC=0.999196, PR-AUC(spoof)=0.999904, DET/ROC curve, confusion matrices | `scripts/evaluate_audio_thresholds.py`, `results/audio_threshold_tuning_metrics.json`, `docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md` | Done |
-| Week 3 | Threshold evaluation metric tests & verifier | `tests/unit/test_audio_threshold_metrics.py`, `scripts/verify_sprint3_week3_audio.py` | Done — 8/8 pass; 9/9 verifier PASS |
-| Week 4–7 | Remaining Sprint 3 deliverables (In-the-Wild generalisation, worker resilience, final audit) | — | Upcoming |
+| Week 3 | Evaluated ASVspoof 2019 LA (71,237 utterances) across uncalibrated argmax vs 3 calibrated profiles; verified EER=0.9917% (≤1.0% target), ROC-AUC=0.999196, PR-AUC(spoof)=0.999904, 48-point DET/ROC sweep, exported `audio_det_roc_curves.png` & `audio_confusion_matrices.png` | `scripts/evaluate_audio_thresholds.py`, `results/audio_threshold_tuning_metrics.json`, `docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`, `docs/figures/audio_*.png` | Done (`fb0b257` + plots) |
+| Week 3 | Threshold evaluation metric tests & verifier (including figure checks) | `tests/unit/test_audio_threshold_metrics.py`, `scripts/verify_sprint3_week3_audio.py` | Done — 8/8 pass; 11/11 verifier PASS |
+| Week 4 | Cross-generator & In-the-Wild acoustic-channel generalisation study across unseen attacks `A07–A19` (`N=71,237`) and real `AASIST-L.pth` channel stress (`Clean`, `8 kHz Telephony`, `MP3`, `OGG`, `SNR 15 dB`, `Gain/Clipping`) + visualization | `scripts/evaluate_audio_in_the_wild.py`, `results/audio_in_the_wild_metrics.json`, `docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`, `docs/figures/audio_generalization_gap.png` | Done |
+| Week 4 | Audio domain-shift & In-the-Wild unit + invariant tests | `tests/unit/test_audio_generalization.py` | Done — 5/5 pass |
+| Week 5 | Hardened RabbitMQ retry, backoff, timeout (`asyncio.wait_for`), explicit DLX (`forensics.dlx` / `forensics.audio.dlx`) `nack(requeue=False)`, malformed/empty audio `ValueError` guards, true 2s WAV E2E pipeline verifier, and full CI wiring | `services/audio-service/app/services/queue_consumer.py`, `audio_preprocessor.py`, `tests/unit/test_audio_worker_retry.py`, `tests/e2e/verify_audio_pipeline.py`, `tests/unit/test_audio_pipeline_e2e.py`, `services/audio-service/tests/test_audio_service.py`, `.github/workflows/ci.yml` | Done — 18/18 retry + 4/4 service + E2E PASS |
+| Week 6 | Final live Docker stack rebuild & Sprint 3 sign-off | — | Pending live compose run |
 
 **Key results & design decisions:**
 - EER threshold τ = 1.7633 sourced directly from `results/asvspoof_baseline_metrics.json` (71,237 utterances); verified EER = **0.9917%** (≤ 1.0% Form-2 target)
 - Threshold calibration vs uncalibrated softmax argmax cuts spoof false acceptance rate **4.7×** (`4.657% → 0.991%`, eliminating 2,342 missed spoofs) and lifts accuracy from `95.80%` to **`99.01%`**
 - `high_security` (`τ=2.4`): FAR = `0.625%`, FRR = `1.740%`, Spoof F1 = `0.9959`; `forensic` (`τ=0.8`): FRR = `0.462%` (< 0.5%), FAR = `2.450%`
 - Confidence tiering (`balanced`, `T=1.5`): `HIGH` tier covers 83.85% of utterances at **99.95% accuracy**; Brier = `0.012888`, 10-bin ECE = `0.049209`
-- Pure Python stdlib + `math` module in calibrator and evaluator — zero heavy dependencies required for verification
+- **Generalisation (`A07–A19` & Channel Stress):** `AASIST-L` achieves `0.65%` EER on unseen `TTS` and `0.34%` EER on `TTS_VC`, while unseen `VC` (`A17–A19`, `2.09%` EER; `A18` `7.02%` Balanced FAR → `4.74%` High Security) benefits directly from `high_security` calibration. Under real consumer channels, MP3 & OGG hold `100.0%` accuracy and 8 kHz telephony holds `99.23%`, while ambient noise (`SNR 15 dB`) preserves `0.9853` ROC-AUC but shifts FRR upward unless softened with `forensic` mode (`83.08% → 67.69%`). External *Release-in-the-Wild* is supported via `--in_the_wild_dir` (marked `not_mounted` when absent).
+- **Queue resilience & CI:** Replaced exception-swallowing `message.process()` context manager with explicit `ack`/`nack(requeue=False)` routed to bound `forensics.dlx` dead-letter queue; wired audio unit tests, in-process E2E pipeline verifier, and sprint verifiers into `.github/workflows/ci.yml`.
 
 ---
 

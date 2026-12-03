@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T05:05:07.638020+00:00",
+  "generated_at": "2026-12-03T06:23:26.296589+00:00",
   "dataset": "ASVspoof 2019 LA eval",
   "source_csv": "results/asvspoof_baseline_scores.csv",
   "total_samples": 71237,
@@ -146,6 +146,102 @@
     }
   },
   "det_roc_curve": [
+    {
+      "threshold": -12.0,
+      "far_percent": 99.6963,
+      "frr_percent": 0.0,
+      "fpr": 0.996963,
+      "tpr": 1.0,
+      "accuracy_percent": 10.597
+    },
+    {
+      "threshold": -11.5,
+      "far_percent": 99.2846,
+      "frr_percent": 0.0,
+      "fpr": 0.992846,
+      "tpr": 1.0,
+      "accuracy_percent": 10.9662
+    },
+    {
+      "threshold": -11.0,
+      "far_percent": 98.4518,
+      "frr_percent": 0.0,
+      "fpr": 0.984518,
+      "tpr": 1.0,
+      "accuracy_percent": 11.713
+    },
+    {
+      "threshold": -10.5,
+      "far_percent": 97.0477,
+      "frr_percent": 0.0,
+      "fpr": 0.970477,
+      "tpr": 1.0,
+      "accuracy_percent": 12.9722
+    },
+    {
+      "threshold": -10.0,
+      "far_percent": 94.9501,
+      "frr_percent": 0.0,
+      "fpr": 0.949501,
+      "tpr": 1.0,
+      "accuracy_percent": 14.8532
+    },
+    {
+      "threshold": -9.5,
+      "far_percent": 92.5002,
+      "frr_percent": 0.0,
+      "fpr": 0.925002,
+      "tpr": 1.0,
+      "accuracy_percent": 17.0501
+    },
+    {
+      "threshold": -9.0,
+      "far_percent": 89.5479,
+      "frr_percent": 0.0,
+      "fpr": 0.895479,
+      "tpr": 1.0,
+      "accuracy_percent": 19.6976
+    },
+    {
+      "threshold": -8.5,
+      "far_percent": 86.0994,
+      "frr_percent": 0.0,
+      "fpr": 0.860994,
+      "tpr": 1.0,
+      "accuracy_percent": 22.7901
+    },
+    {
+      "threshold": -8.0,
+      "far_percent": 82.1687,
+      "frr_percent": 0.0,
+      "fpr": 0.821687,
+      "tpr": 1.0,
+      "accuracy_percent": 26.315
+    },
+    {
+      "threshold": -7.5,
+      "far_percent": 78.4055,
+      "frr_percent": 0.0,
+      "fpr": 0.784055,
+      "tpr": 1.0,
+      "accuracy_percent": 29.6896
+    },
+    {
+      "threshold": -7.0,
+      "far_percent": 74.5265,
+      "frr_percent": 0.0,
+      "fpr": 0.745265,
+      "tpr": 1.0,
+      "accuracy_percent": 33.1682
+    },
+    {
+      "threshold": -6.5,
+      "far_percent": 70.5253,
+      "frr_percent": 0.0,
+      "fpr": 0.705253,
+      "tpr": 1.0,
+      "accuracy_percent": 36.7562
+    },
     {
       "threshold": -6.0,
       "far_percent": 66.2017,
@@ -369,6 +465,70 @@
       "fpr": 4.7e-05,
       "tpr": 0.658736,
       "accuracy_percent": 96.4723
+    },
+    {
+      "threshold": 6.5,
+      "far_percent": 0.0031,
+      "frr_percent": 48.5384,
+      "fpr": 3.1e-05,
+      "tpr": 0.514616,
+      "accuracy_percent": 94.9858
+    },
+    {
+      "threshold": 7.0,
+      "far_percent": 0.0,
+      "frr_percent": 65.2617,
+      "fpr": 0.0,
+      "tpr": 0.347383,
+      "accuracy_percent": 93.2619
+    },
+    {
+      "threshold": 7.5,
+      "far_percent": 0.0,
+      "frr_percent": 81.6587,
+      "fpr": 0.0,
+      "tpr": 0.183413,
+      "accuracy_percent": 91.569
+    },
+    {
+      "threshold": 8.0,
+      "far_percent": 0.0,
+      "frr_percent": 93.0659,
+      "fpr": 0.0,
+      "tpr": 0.069341,
+      "accuracy_percent": 90.3912
+    },
+    {
+      "threshold": 8.5,
+      "far_percent": 0.0,
+      "frr_percent": 98.3549,
+      "fpr": 0.0,
+      "tpr": 0.016451,
+      "accuracy_percent": 89.8452
+    },
+    {
+      "threshold": 9.0,
+      "far_percent": 0.0,
+      "frr_percent": 99.8504,
+      "fpr": 0.0,
+      "tpr": 0.001496,
+      "accuracy_percent": 89.6908
+    },
+    {
+      "threshold": 9.5,
+      "far_percent": 0.0,
+      "frr_percent": 100.0,
+      "fpr": 0.0,
+      "tpr": 0.0,
+      "accuracy_percent": 89.6753
+    },
+    {
+      "threshold": 10.0,
+      "far_percent": 0.0,
+      "frr_percent": 100.0,
+      "fpr": 0.0,
+      "tpr": 0.0,
+      "accuracy_percent": 89.6753
     }
   ]
 }

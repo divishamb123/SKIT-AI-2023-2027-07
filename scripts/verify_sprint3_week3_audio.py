@@ -49,6 +49,8 @@ metrics_json = os.path.join(REPO_ROOT, "results", "audio_threshold_tuning_metric
 report_doc = os.path.join(
     REPO_ROOT, "docs", "dev-khandelwal", "AUDIO_ACCURACY_OPTIMIZATION.md"
 )
+det_roc_png = os.path.join(REPO_ROOT, "docs", "figures", "audio_det_roc_curves.png")
+cm_png = os.path.join(REPO_ROOT, "docs", "figures", "audio_confusion_matrices.png")
 
 check(
     "evaluate_audio_thresholds.py exists",
@@ -64,6 +66,20 @@ check(
     "AUDIO_ACCURACY_OPTIMIZATION.md exists",
     PASS if os.path.isfile(report_doc) else FAIL,
     report_doc,
+)
+check(
+    "audio_det_roc_curves.png figure exists",
+    (
+        PASS
+        if os.path.isfile(det_roc_png) and os.path.getsize(det_roc_png) > 10000
+        else FAIL
+    ),
+    det_roc_png,
+)
+check(
+    "audio_confusion_matrices.png figure exists",
+    PASS if os.path.isfile(cm_png) and os.path.getsize(cm_png) > 10000 else FAIL,
+    cm_png,
 )
 
 if os.path.isfile(metrics_json):
