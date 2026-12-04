@@ -367,6 +367,32 @@ class TestAudioPreprocessorMalformedInputs(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.AudioPreprocessor._process_tensor(empty_tensor, 16000)
 
+    def test_container_fallback_uses_ffmpeg_when_in_memory_decode_fails(self):
+        import app.services.audio_preprocessor as pp_mod
+
+        fake_wave = torch.ones(1, 16000)
+        with (
+            patch.object(
+                pp_mod.torchaudio,
+                "load",
+                side_effect=[
+                    RuntimeError("BytesIO MP4 unsupported"),
+                    RuntimeError("Tempfile MP4 unsupported"),
+                    (fake_wave, 16000),
+                ],
+            ),
+            patch.object(pp_mod.shutil, "which", return_value="/usr/bin/ffmpeg"),
+            patch.object(
+                pp_mod.subprocess,
+                "run",
+                return_value=types.SimpleNamespace(returncode=0),
+            ) as mock_ffmpeg,
+        ):
+            out = self.AudioPreprocessor.process_bytes(b"ftypM4A-container-bytes")
+
+        self.assertEqual(tuple(out.shape), (1, 64600))
+        mock_ffmpeg.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

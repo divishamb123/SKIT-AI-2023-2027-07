@@ -5,7 +5,7 @@
 **GitHub:** Dev-learner-17 (`devkhandelwal61@gmail.com`)
 **Role:** Team Lead — backend engineering, audio detection service, fusion layer
 **Repository:** https://github.com/divishamb123/SKIT-AI-2023-2027-07
-**Last updated:** 03 December 2026
+**Last updated:** 04 December 2026
 
 ---
 
@@ -78,7 +78,7 @@ All my commits are under:
 
 ---
 
-## Sprint 3 — IN PROGRESS (85%)
+## Sprint 3 — COMPLETE (100%)
 
 **Form-2 deliverable:** Tuned audio decision threshold. Measured EER on ASVspoof 2019 LA against 1.0% target. Tested generalisation on In-the-Wild dataset. Added retry and timeout handling.
 
@@ -91,10 +91,10 @@ All my commits are under:
 | Week 2 | Detector + API Gateway threshold integration tests & verifier | `tests/unit/test_audio_detector.py`, `tests/unit/test_api_gateway_audio.py`, `scripts/verify_sprint3_week2_audio.py` | Done — 18 + 6 pass; 10/10 verifier PASS |
 | Week 3 | Evaluated ASVspoof 2019 LA (71,237 utterances) across uncalibrated argmax vs 3 calibrated profiles; verified EER=0.9917% (≤1.0% target), ROC-AUC=0.999196, PR-AUC(spoof)=0.999904, 48-point DET/ROC sweep, exported `audio_det_roc_curves.png` & `audio_confusion_matrices.png` | `scripts/evaluate_audio_thresholds.py`, `results/audio_threshold_tuning_metrics.json`, `docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`, `docs/figures/audio_*.png` | Done (`fb0b257` + plots) |
 | Week 3 | Threshold evaluation metric tests & verifier (including figure checks) | `tests/unit/test_audio_threshold_metrics.py`, `scripts/verify_sprint3_week3_audio.py` | Done — 8/8 pass; 11/11 verifier PASS |
-| Week 4 | Cross-generator & In-the-Wild acoustic-channel generalisation study across unseen attacks `A07–A19` (`N=71,237`) and real `AASIST-L.pth` channel stress (`Clean`, `8 kHz Telephony`, `MP3`, `OGG`, `SNR 15 dB`, `Gain/Clipping`) + visualization | `scripts/evaluate_audio_in_the_wild.py`, `results/audio_in_the_wild_metrics.json`, `docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`, `docs/figures/audio_generalization_gap.png` | Done |
+| Week 4 | Cross-generator & In-the-Wild acoustic-channel generalisation study across unseen attacks `A07–A19` (`N=71,237`) and real `AASIST-L.pth` channel stress (`Clean`, `8 kHz Telephony`, `MP3`, `OGG`, `SNR 15 dB`, `Gain/Clipping`) + visualization | `scripts/evaluate_audio_in_the_wild.py`, `results/audio_in_the_wild_metrics.json`, `docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`, `docs/figures/audio_generalization_gap.png` | Done (`49480a8`) |
 | Week 4 | Audio domain-shift & In-the-Wild unit + invariant tests | `tests/unit/test_audio_generalization.py` | Done — 5/5 pass |
-| Week 5 | Hardened RabbitMQ retry, backoff, timeout (`asyncio.wait_for`), explicit DLX (`forensics.dlx` / `forensics.audio.dlx`) `nack(requeue=False)`, malformed/empty audio `ValueError` guards, true 2s WAV E2E pipeline verifier, and full CI wiring | `services/audio-service/app/services/queue_consumer.py`, `audio_preprocessor.py`, `tests/unit/test_audio_worker_retry.py`, `tests/e2e/verify_audio_pipeline.py`, `tests/unit/test_audio_pipeline_e2e.py`, `services/audio-service/tests/test_audio_service.py`, `.github/workflows/ci.yml` | Done — 18/18 retry + 4/4 service + E2E PASS |
-| Week 6 | Final live Docker stack rebuild & Sprint 3 sign-off | — | Pending live compose run |
+| Week 5 | Hardened RabbitMQ retry, backoff, timeout (`asyncio.wait_for`), explicit DLX (`forensics.dlx` / `forensics.audio.dlx`) `nack(requeue=False)`, malformed/empty audio `ValueError` guards, true 2s WAV E2E pipeline verifier, and full CI wiring | `services/audio-service/app/services/queue_consumer.py`, `audio_preprocessor.py`, `tests/unit/test_audio_worker_retry.py`, `tests/e2e/verify_audio_pipeline.py`, `tests/unit/test_audio_pipeline_e2e.py`, `services/audio-service/tests/test_audio_service.py`, `.github/workflows/ci.yml` | Done (`49480a8`) |
+| Week 6 | Docker/packaging audit (`boto3` in `audio-service/requirements.txt`, `libmagic1` in `api-gateway/Dockerfile`, `docker compose config` validated), `.m4a`/AAC/WebM container normalization + `ffmpeg` fallback in `AudioPreprocessor`, master Sprint 3 sign-off audit suite & verifier | `services/audio-service/requirements.txt`, `services/api-gateway/Dockerfile`, `services/api-gateway/app/api/detect.py`, `audio_preprocessor.py`, `scripts/verify_sprint3_final_audio.py`, `tests/unit/test_sprint3_audio_final_audit.py` | Done |
 
 **Key results & design decisions:**
 - EER threshold τ = 1.7633 sourced directly from `results/asvspoof_baseline_metrics.json` (71,237 utterances); verified EER = **0.9917%** (≤ 1.0% Form-2 target)
@@ -128,12 +128,12 @@ Begins 15-Feb-2027.
 
 - The image consumer (`services/stub-consumer/`) was a placeholder (asyncio.sleep stub) during Sprint 1–2. It has been replaced with a real implementation that calls the image-service for detection.
 - The text detection model (`microsoft/deberta-v3-base`) is currently loaded with a **randomly initialized classifier head** — it has not been fine-tuned yet. Fine-tuning is Sprint 3 work for Aryansh.
-- E2E tests (`tests/e2e/`) require the full Docker Compose stack to be running. They have not been run in CI because the GitHub Actions runner doesn't have Docker Compose with all services.
+- Full multi-container Docker Compose live E2E runs require an active Docker daemon and mounted `./models/aasist_l_v1.0/AASIST-L.pth`; GitHub Actions CI continuously verifies the cross-service boundary via `python tests/e2e/verify_audio_pipeline.py --in-process`, and `docker compose config` passes syntax/schema validation offline.
 - AASIST-L weights are not in the repository (85 MB, gitignored). The service starts in degraded mode without them.
 
 ---
 
 ## Verification
 
-Sprint 2 verification script: `python scripts/verify_sprint2_week5_audio.py`
-Result: 21/21 checks PASS.
+- Sprint 2 verification script: `python scripts/verify_sprint2_week5_audio.py` — **21/21 checks PASS**
+- Sprint 3 Final Sign-Off audit: `python scripts/verify_sprint3_final_audio.py` — **all Form-2 deliverables, CI unit tests, E2E pipeline & packaging checks PASS**

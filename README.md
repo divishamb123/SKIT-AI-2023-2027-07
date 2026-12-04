@@ -398,11 +398,22 @@ In Sprint 2, we built the actual image detection machine learning engine, wrappe
 Detailed Sprint 1 documentation and architecture available in [`docs/dev-khandelwal/SPRINT_1_STATUS.md`](docs/dev-khandelwal/SPRINT_1_STATUS.md).
 
 ### 📁 Backend Microservices & Infrastructure
-- **API Gateway:** [`services/api-gateway/`](services/api-gateway/) (FastAPI, reverse proxy, upload pipeline, MinIO, RabbitMQ dispatch).
+- **API Gateway:** [`services/api-gateway/`](services/api-gateway/) (FastAPI, reverse proxy, upload pipeline, MinIO, RabbitMQ dispatch, `/api/v1/detect/audio`).
 - **Auth Service:** [`services/auth-service/`](services/auth-service/) (FastAPI, JWT authentication, Argon2 hashing, Redis rate limiter).
 - **Stub Consumer:** [`services/stub-consumer/`](services/stub-consumer/) (Asynchronous RabbitMQ message processing worker).
 - **Database & Migrations:** [`shared/db/`](shared/db/) (PostgreSQL models, Alembic migrations for Users, Jobs, Reports).
 - **Orchestration:** [`docker-compose.yml`](docker-compose.yml) (PostgreSQL, RabbitMQ, Redis, MinIO, microservices).
+
+## Sprint 2 — AASIST-L Audio Detection & Worker (`COMPLETE — 100%`)
+- **Audio Preprocessing:** [`services/audio-service/app/services/audio_preprocessor.py`](services/audio-service/app/services/audio_preprocessor.py) (16 kHz mono standardization, 64,600-sample tiling/cropping, container decode fallback).
+- **Model Integration:** [`services/audio-service/app/services/audio_detector.py`](services/audio-service/app/services/audio_detector.py) (Pretrained `AASIST-L` with env-var paths and graceful degraded HTTP 503 mode).
+- **Baseline ASVspoof 2019 LA Benchmark:** Verified **EER = 0.992%** across 71,237 evaluation utterances ([`results/asvspoof_baseline_metrics.json`](results/asvspoof_baseline_metrics.json)).
+
+## Sprint 3 — Threshold Calibration, Generalisation & Resilience (`COMPLETE — 100%`)
+- **Decision Threshold Calibrator:** [`services/audio-service/app/services/threshold_calibrator.py`](services/audio-service/app/services/threshold_calibrator.py) — 3 operating profiles (`balanced` τ=1.7633, `high_security` τ=2.4, `forensic` τ=0.8) + temperature-scaled probabilities (`T = 1.5`), wired across `audio-service` (`/internal/threshold`) and API Gateway (`POST /api/v1/detect/audio?threshold_mode=`, `GET /api/v1/detect/audio/thresholds`).
+- **ASVspoof 2019 LA Optimization & Plots:** Verified **EER = 0.9917%** (≤ 1.0% target) & `ROC-AUC = 0.999196` on 71,237 samples, cutting spoof FAR **4.7×** over uncalibrated argmax ([`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md), [`docs/figures/audio_det_roc_curves.png`](docs/figures/audio_det_roc_curves.png)).
+- **Generalisation & In-the-Wild Stress Study:** Evaluated all 13 unseen `A07–A19` systems + 6 real `AASIST-L.pth` acoustic channels (`Clean`, `8 kHz Telephony`, `MP3`, `OGG`, `SNR 15 dB Noise`, `Consumer Gain/Clipping`) in [`docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`](docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) and [`results/audio_in_the_wild_metrics.json`](results/audio_in_the_wild_metrics.json).
+- **Resilience & E2E Verification:** Hardened retry exponential back-off, `asyncio.wait_for` timeouts, and explicit bound `forensics.dlx` / `forensics.audio.dlx` dead-letter routing in [`services/audio-service/app/services/queue_consumer.py`](services/audio-service/app/services/queue_consumer.py), with full verification via [`scripts/verify_sprint3_final_audio.py`](scripts/verify_sprint3_final_audio.py) and [`tests/e2e/verify_audio_pipeline.py`](tests/e2e/verify_audio_pipeline.py).
 
 ---
 

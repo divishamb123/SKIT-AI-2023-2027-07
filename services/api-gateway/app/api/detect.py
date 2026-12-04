@@ -130,6 +130,11 @@ ALLOWED_AUDIO_MIME_TYPES = {
     "audio/ogg",
     "audio/mpeg",
     "audio/mp3",
+    "audio/mp4",
+    "audio/x-m4a",
+    "audio/m4a",
+    "audio/aac",
+    "audio/webm",
 }
 
 ALLOWED_AUDIO_THRESHOLD_MODES = {"balanced", "high_security", "forensic"}
@@ -225,11 +230,18 @@ async def detect_audio(
             detail=f"File too large. Max size is {MAX_FILE_SIZE / 1024 / 1024} MB.",
         )
 
-    # 2. Validate MIME type using python-magic with content-type fallback
+    # 2. Validate MIME type using python-magic with M4A ISO-BMFF container normalization
     if magic is not None:
         mime_type = magic.from_buffer(file_bytes, mime=True)
     else:
         mime_type = file.content_type or "audio/wav"
+
+    ext = ""
+    if file.filename and "." in file.filename:
+        ext = "." + file.filename.rsplit(".", 1)[-1].lower()
+    if mime_type == "video/mp4" and ext == ".m4a":
+        mime_type = "audio/mp4"
+
     if mime_type not in ALLOWED_AUDIO_MIME_TYPES and not mime_type.startswith("audio/"):
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,

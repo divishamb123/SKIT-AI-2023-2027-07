@@ -72,7 +72,7 @@ jobs:
 
       - name: Run Audio Gateway, Calibration, Retry & Generalization Tests
         run: |
-          pytest tests/unit/test_api_gateway_audio.py tests/unit/test_api_gateway_text.py tests/unit/test_threshold_calibration.py tests/unit/test_audio_threshold_metrics.py tests/unit/test_audio_worker_retry.py tests/unit/test_audio_generalization.py tests/unit/test_audio_pipeline_e2e.py
+          pytest tests/unit/test_api_gateway_audio.py tests/unit/test_api_gateway_text.py tests/unit/test_threshold_calibration.py tests/unit/test_audio_threshold_metrics.py tests/unit/test_audio_worker_retry.py tests/unit/test_audio_generalization.py tests/unit/test_audio_pipeline_e2e.py tests/unit/test_sprint3_audio_final_audit.py
 
       - name: Run Sprint 3 Audio Pipeline Verifiers
         run: |
@@ -81,3 +81,4 @@ jobs:
           python scripts/verify_sprint3_week2_audio.py
           python scripts/verify_sprint3_week3_audio.py
           python tests/e2e/verify_audio_pipeline.py --in-process
+          python scripts/verify_sprint3_final_audio.py

@@ -1,8 +1,13 @@
+import io
+import os
+import shutil
+import subprocess
+import tempfile
+import warnings
+
 import torch
 import torchaudio
 import torchaudio.transforms as AT
-import io
-import warnings
 
 
 class AudioPreprocessor:
@@ -37,10 +42,59 @@ class AudioPreprocessor:
             raise ValueError("Empty audio input: received 0 bytes")
         try:
             waveform, sr = torchaudio.load(io.BytesIO(audio_bytes))
-        except Exception as e:
-            raise ValueError(f"Failed to load audio bytes: {e}")
+            return cls._process_tensor(waveform, sr)
+        except Exception as mem_exc:
+            # Fallback for non-streamable container formats (e.g., .m4a / .mp4)
+            # that require seekable file handles or ffmpeg transcoding.
+            tmp_in = None
+            tmp_wav = None
+            try:
+                with tempfile.NamedTemporaryFile(suffix=".audio", delete=False) as tf:
+                    tf.write(audio_bytes)
+                    tmp_in = tf.name
 
-        return cls._process_tensor(waveform, sr)
+                try:
+                    waveform, sr = torchaudio.load(tmp_in)
+                    return cls._process_tensor(waveform, sr)
+                except Exception:
+                    ffmpeg_bin = shutil.which("ffmpeg")
+                    if ffmpeg_bin is None:
+                        raise ValueError(f"Failed to load audio bytes: {mem_exc}")
+
+                    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as wf:
+                        tmp_wav = wf.name
+
+                    proc = subprocess.run(
+                        [
+                            ffmpeg_bin,
+                            "-y",
+                            "-v",
+                            "error",
+                            "-i",
+                            tmp_in,
+                            "-ac",
+                            "1",
+                            "-ar",
+                            str(cls.EXPECTED_SR),
+                            tmp_wav,
+                        ],
+                        capture_output=True,
+                        check=False,
+                    )
+                    if proc.returncode != 0:
+                        raise ValueError(f"Failed to load audio bytes: {mem_exc}")
+                    waveform, sr = torchaudio.load(tmp_wav)
+                    return cls._process_tensor(waveform, sr)
+            except ValueError:
+                raise
+            except Exception as fallback_exc:
+                raise ValueError(
+                    f"Failed to load audio bytes: {fallback_exc}"
+                ) from fallback_exc
+            finally:
+                for p in (tmp_in, tmp_wav):
+                    if p and os.path.exists(p):
+                        os.unlink(p)
 
     @classmethod
     def _process_tensor(cls, waveform: torch.Tensor, sr: int) -> torch.Tensor:

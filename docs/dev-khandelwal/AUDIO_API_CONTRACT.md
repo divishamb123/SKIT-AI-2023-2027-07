@@ -21,7 +21,7 @@ Upload an audio file for deepfake detection.
 
 | Field | Type | Constraints |
 |---|---|---|
-| `file` | binary | Max 20 MB. Allowed types: `audio/wav`, `audio/x-wav`, `audio/flac`, `audio/ogg`, `audio/mpeg`, `audio/mp3` |
+| `file` | binary | Max 20 MB. Allowed types: `audio/wav`, `audio/x-wav`, `audio/flac`, `audio/ogg`, `audio/mpeg`, `audio/mp3`, `audio/mp4` / `audio/x-m4a` (`.m4a`), `audio/aac`, `audio/webm` |
 
 **Response 202 Accepted:**
 ```json

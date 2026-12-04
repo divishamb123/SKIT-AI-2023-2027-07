@@ -154,3 +154,52 @@ def test_detect_audio_invalid_threshold_mode_rejected(client: TestClient):
         assert "Invalid threshold_mode" in resp.json()["detail"]
         mock_upload.assert_not_called()
         mock_publish.assert_not_called()
+
+
+def test_detect_audio_accepts_m4a_voice_recording_with_mp4_container_mime(
+    client: TestClient,
+):
+    """M4A mobile voice recordings detected as video/mp4 are normalized to audio/mp4."""
+    fake_m4a = b"\x00\x00\x00\x1cftypM4A \x00\x00\x00\x00M4A mp42isom" + b"\x00" * 32
+    mock_magic = MagicMock()
+    mock_magic.from_buffer.return_value = "video/mp4"
+    with (
+        patch.object(
+            detect_module.storage, "upload_file", new_callable=AsyncMock
+        ) as mock_upload,
+        patch.object(
+            detect_module.queue_service, "publish_message", new_callable=AsyncMock
+        ) as mock_publish,
+        patch.object(detect_module, "magic", mock_magic),
+    ):
+        mock_upload.return_value = "obj-m4a-key"
+        resp = client.post(
+            "/api/v1/detect/audio",
+            files={"file": ("voice_memo.m4a", io.BytesIO(fake_m4a), "audio/mp4")},
+        )
+        assert resp.status_code == status.HTTP_202_ACCEPTED
+        assert resp.json()["status"] == "queued"
+        mock_publish.assert_awaited_once()
+
+
+def test_detect_audio_rejects_non_audio_video_mp4(client: TestClient):
+    """Real video/mp4 without an audio extension still fails with HTTP 415."""
+    fake_mp4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 32
+    mock_magic = MagicMock()
+    mock_magic.from_buffer.return_value = "video/mp4"
+    with (
+        patch.object(
+            detect_module.storage, "upload_file", new_callable=AsyncMock
+        ) as mock_upload,
+        patch.object(
+            detect_module.queue_service, "publish_message", new_callable=AsyncMock
+        ) as mock_publish,
+        patch.object(detect_module, "magic", mock_magic),
+    ):
+        resp = client.post(
+            "/api/v1/detect/audio",
+            files={"file": ("movie.avi", io.BytesIO(fake_mp4), "video/mp4")},
+        )
+        assert resp.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+        mock_upload.assert_not_called()
+        mock_publish.assert_not_called()
