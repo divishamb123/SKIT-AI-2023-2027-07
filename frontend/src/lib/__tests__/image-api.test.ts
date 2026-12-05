@@ -1,6 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { detectImage, detectImageBase64, detectImageBatch, imageApiClient } from '../api';
-import { ImageDetectionResponse, BatchImageDetectionResponse } from '@/types/image-detection';
+import {
+  detectImage,
+  detectImageBase64,
+  detectImageBatch,
+  getThresholdProfiles,
+  imageApiClient,
+} from '../api';
+import {
+  ImageDetectionResponse,
+  BatchImageDetectionResponse,
+  ThresholdProfilesResponse,
+} from '@/types/image-detection';
 
 describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
   beforeEach(() => {
@@ -138,5 +148,61 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
     expect(result.results).toHaveLength(2);
     expect(result.errors).toHaveLength(0);
     expect(result.throughput_fps).toBe(151.5);
+  });
+
+  it('getThresholdProfiles fetches calibrated Sprint 3 operating profiles and temperature', async () => {
+    const mockProfiles: ThresholdProfilesResponse = {
+      default_profile: 'balanced',
+      optimal_temperature: 0.55,
+      profiles: {
+        balanced: {
+          profile_name: 'balanced',
+          name: 'Balanced (Equal Error Rate)',
+          optimal_threshold: 0.47,
+          target_objective: 'Min |FPR - FNR|',
+          description: 'Balanced general-purpose threshold',
+          expected_fpr: 0.025,
+          expected_fnr: 0.039,
+        },
+      },
+    };
+
+    const mockGet = vi.spyOn(imageApiClient, 'get').mockResolvedValueOnce({
+      data: mockProfiles,
+    });
+
+    const result = await getThresholdProfiles();
+    expect(mockGet).toHaveBeenCalledWith('/api/detect/image/profiles');
+    expect(result.default_profile).toBe('balanced');
+    expect(result.optimal_temperature).toBe(0.55);
+    expect(result.profiles.balanced.optimal_threshold).toBe(0.47);
+  });
+
+  it('detectImage forwards calibrated profile and threshold query options', async () => {
+    const mockPost = vi.spyOn(imageApiClient, 'post').mockResolvedValueOnce({
+      data: {
+        filename: 'probe.png',
+        verdict: 'AI_GENERATED',
+        is_ai: true,
+        confidence: 0.99,
+        probabilities: { real: 0.01, ai_generated: 0.99 },
+        image_metadata: { width: 224, height: 224, channels: 3, format: 'PNG' },
+        latency_ms: 12.1,
+        device: 'mps',
+        model_version: 'ensemble-resnet18-mobilenetv3-v1.0',
+        request_id: 'req-w5',
+      },
+    });
+
+    const file = new File(['bytes'], 'probe.png', { type: 'image/png' });
+    await detectImage(file, { profile: 'high_precision', threshold: 0.85 });
+
+    expect(mockPost).toHaveBeenCalledWith(
+      '/api/detect/image',
+      expect.any(FormData),
+      expect.objectContaining({
+        params: { profile: 'high_precision', threshold: 0.85 },
+      })
+    );
   });
 });

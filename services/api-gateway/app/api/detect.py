@@ -354,19 +354,39 @@ async def detect_text(
             )
 
 
-@router.post("/image/direct")
-@limiter.limit("30/minute")
-async def detect_image_direct(
-    request: Request,
-    file: UploadFile = File(...),
-):
-    target_url = f"{settings.IMAGE_SERVICE_URL.rstrip('/')}/api/detect/image"
-    content = await file.read()
-    files = {"file": (file.filename, content, file.content_type or "image/png")}
+def _build_image_query_params(
+    threshold: float | None, profile: str | None
+) -> dict[str, Any]:
+    """Build non-null threshold and profile query params for image-service forwarding."""
+    params: dict[str, Any] = {}
+    if threshold is not None:
+        params["threshold"] = threshold
+    if profile is not None:
+        params["profile"] = profile
+    return params
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
+
+async def _proxy_image_service(
+    method: str,
+    path: str,
+    *,
+    timeout_s: float = 30.0,
+    params: dict[str, Any] | None = None,
+    files: Any = None,
+    json_payload: dict[str, Any] | None = None,
+    log_event: str = "image_detection_proxy_error",
+) -> Any:
+    """Forward a request to the image-service microservice with uniform error mapping."""
+    target_url = f"{settings.IMAGE_SERVICE_URL.rstrip('/')}{path}"
+    async with httpx.AsyncClient(timeout=timeout_s) as client:
         try:
-            resp = await client.post(target_url, files=files)
+            resp = await client.request(
+                method,
+                target_url,
+                params=params or None,
+                files=files,
+                json=json_payload,
+            )
             if resp.status_code >= 400:
                 try:
                     error_detail = resp.json().get("detail", resp.text)
@@ -383,11 +403,44 @@ async def detect_image_direct(
                 detail=f"Image detection service unavailable: {exc}",
             )
         except Exception as exc:
-            logger.error("image_detection_proxy_error", error=str(exc))
+            logger.error(log_event, error=str(exc))
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Failed to process image detection: {exc}",
             )
+
+
+@router.get("/image/profiles")
+@limiter.limit("60/minute")
+async def get_image_threshold_profiles(request: Request):
+    """Proxy calibrated operational threshold profiles from the image microservice."""
+    return await _proxy_image_service(
+        "GET",
+        "/api/detect/image/profiles",
+        timeout_s=15.0,
+        log_event="image_profiles_proxy_error",
+    )
+
+
+@router.post("/image/direct")
+@limiter.limit("30/minute")
+async def detect_image_direct(
+    request: Request,
+    file: UploadFile = File(...),
+    threshold: float | None = Query(default=None, ge=0.01, le=0.99),
+    profile: str | None = Query(default=None),
+):
+    content = await file.read()
+    files = {"file": (file.filename, content, file.content_type or "image/png")}
+    params = _build_image_query_params(threshold, profile)
+    return await _proxy_image_service(
+        "POST",
+        "/api/detect/image",
+        timeout_s=30.0,
+        params=params,
+        files=files,
+        log_event="image_detection_proxy_error",
+    )
 
 
 @router.post("/image/direct-batch")
@@ -395,39 +448,24 @@ async def detect_image_direct(
 async def detect_image_batch_direct(
     request: Request,
     files: list[UploadFile] = File(...),
+    threshold: float | None = Query(default=None, ge=0.01, le=0.99),
+    profile: str | None = Query(default=None),
 ):
-    target_url = f"{settings.IMAGE_SERVICE_URL.rstrip('/')}/api/detect/image/batch"
     multipart_files = []
     for f in files:
         data = await f.read()
         multipart_files.append(
             ("files", (f.filename, data, f.content_type or "image/png"))
         )
-
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        try:
-            resp = await client.post(target_url, files=multipart_files)
-            if resp.status_code >= 400:
-                try:
-                    error_detail = resp.json().get("detail", resp.text)
-                except Exception:
-                    error_detail = resp.text
-                raise HTTPException(status_code=resp.status_code, detail=error_detail)
-            return resp.json()
-        except HTTPException:
-            raise
-        except httpx.RequestError as exc:
-            logger.error("image_service_unavailable", error=str(exc), url=target_url)
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Image detection service unavailable: {exc}",
-            )
-        except Exception as exc:
-            logger.error("image_batch_proxy_error", error=str(exc))
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to process batch image detection: {exc}",
-            )
+    params = _build_image_query_params(threshold, profile)
+    return await _proxy_image_service(
+        "POST",
+        "/api/detect/image/batch",
+        timeout_s=60.0,
+        params=params,
+        files=multipart_files,
+        log_event="image_batch_proxy_error",
+    )
 
 
 @router.post("/image/direct-base64")
@@ -435,29 +473,15 @@ async def detect_image_batch_direct(
 async def detect_image_base64_direct(
     request: Request,
     payload: dict[str, Any],
+    threshold: float | None = Query(default=None, ge=0.01, le=0.99),
+    profile: str | None = Query(default=None),
 ):
-    target_url = f"{settings.IMAGE_SERVICE_URL.rstrip('/')}/api/detect/image/base64"
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        try:
-            resp = await client.post(target_url, json=payload)
-            if resp.status_code >= 400:
-                try:
-                    error_detail = resp.json().get("detail", resp.text)
-                except Exception:
-                    error_detail = resp.text
-                raise HTTPException(status_code=resp.status_code, detail=error_detail)
-            return resp.json()
-        except HTTPException:
-            raise
-        except httpx.RequestError as exc:
-            logger.error("image_service_unavailable", error=str(exc), url=target_url)
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Image detection service unavailable: {exc}",
-            )
-        except Exception as exc:
-            logger.error("image_base64_proxy_error", error=str(exc))
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to process base64 image detection: {exc}",
-            )
+    params = _build_image_query_params(threshold, profile)
+    return await _proxy_image_service(
+        "POST",
+        "/api/detect/image/base64",
+        timeout_s=30.0,
+        params=params,
+        json_payload=payload,
+        log_event="image_base64_proxy_error",
+    )

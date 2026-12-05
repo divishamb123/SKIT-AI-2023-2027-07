@@ -9,19 +9,21 @@ import {
 
 interface BatchResultsGalleryProps {
   data: BatchImageDetectionResponse;
+  initialThreshold?: number;
   onReset?: () => void;
   onInspectItem?: (item: BatchImageItem) => void;
 }
 
 export function BatchResultsGallery({
   data,
+  initialThreshold = 0.47,
   onReset,
   onInspectItem,
 }: BatchResultsGalleryProps) {
   const [filter, setFilter] = useState<'all' | 'ai' | 'real' | 'errors'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'index' | 'conf_desc' | 'conf_asc' | 'latency'>('index');
-  const [batchThreshold, setBatchThreshold] = useState<number>(0.5);
+  const [batchThreshold, setBatchThreshold] = useState<number>(initialThreshold);
   const [selectedItem, setSelectedItem] = useState<BatchImageItem | null>(null);
 
   // Compute counts under active batchThreshold
@@ -175,7 +177,7 @@ export function BatchResultsGallery({
           <span className="text-[10px] font-bold uppercase text-rose-500">AI Flagged</span>
           <p className="text-xl font-extrabold text-rose-700 mt-1">{aiCount}</p>
           <span className="text-[10px] text-rose-600">
-            {((aiCount / (data.successful_count || 1)) * 100).toFixed(0)}% at $\tau={batchThreshold}$
+            {((aiCount / (data.successful_count || 1)) * 100).toFixed(0)}% at τ={batchThreshold.toFixed(2)}
           </span>
         </div>
 
@@ -183,7 +185,7 @@ export function BatchResultsGallery({
           <span className="text-[10px] font-bold uppercase text-emerald-500">Authentic Real</span>
           <p className="text-xl font-extrabold text-emerald-700 mt-1">{realCount}</p>
           <span className="text-[10px] text-emerald-600">
-            {((realCount / (data.successful_count || 1)) * 100).toFixed(0)}% at $\tau={batchThreshold}$
+            {((realCount / (data.successful_count || 1)) * 100).toFixed(0)}% at τ={batchThreshold.toFixed(2)}
           </span>
         </div>
 
@@ -224,7 +226,7 @@ export function BatchResultsGallery({
         {/* Dynamic Threshold Slider */}
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-gray-600 font-medium whitespace-nowrap">
-            Threshold $\tau$: <strong className="font-mono text-blue-600">{batchThreshold.toFixed(2)}</strong>
+            Threshold τ: <strong className="font-mono text-blue-600">{batchThreshold.toFixed(2)}</strong>
           </span>
           <input
             type="range"
@@ -242,7 +244,9 @@ export function BatchResultsGallery({
           <span className="text-gray-600 font-medium">Sort:</span>
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
+            onChange={(e) =>
+              setSortBy(e.target.value as 'index' | 'conf_desc' | 'conf_asc' | 'latency')
+            }
             className="px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs"
           >
             <option value="index">Input Order (#)</option>
@@ -357,7 +361,11 @@ export function BatchResultsGallery({
                     />
                   </div>
                   <div className="flex justify-between text-[10px] text-gray-600 pt-0.5">
-                    <span>Latency</span>
+                    <span>
+                      {item.ensemble_metadata
+                        ? `Consensus ${(item.ensemble_metadata.consensus_score * 100).toFixed(0)}%`
+                        : 'Latency'}
+                    </span>
                     <span>{item.latency_ms.toFixed(1)} ms</span>
                   </div>
                 </div>

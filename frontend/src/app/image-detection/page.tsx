@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { ImageUploadDropzone } from '@/components/image-detection/ImageUploadDropzone';
 import { VerdictGauge } from '@/components/image-detection/VerdictGauge';
 import { ImageMetadataCard } from '@/components/image-detection/ImageMetadataCard';
 import { BatchResultsGallery } from '@/components/image-detection/BatchResultsGallery';
 import { DecisionBoundaryController } from '@/components/image-detection/DecisionBoundaryController';
+import { EnsembleCalibrationCard } from '@/components/image-detection/EnsembleCalibrationCard';
 import { ForensicEvidenceViewer } from '@/components/image-detection/ForensicEvidenceViewer';
 import { ForensicReportModal } from '@/components/image-detection/ForensicReportModal';
 import { FormAlert } from '@/components/ui/FormAlert';
@@ -14,8 +15,62 @@ import {
   SelectedImageFile,
   ImageDetectionResponse,
   BatchImageDetectionResponse,
+  ThresholdProfileInfo,
 } from '@/types/image-detection';
-import { detectImage, detectImageBatch } from '@/lib/api';
+import {
+  detectImage,
+  detectImageBatch,
+  getThresholdProfiles,
+  DetectImageOptions,
+} from '@/lib/api';
+
+const DEFAULT_FALLBACK_PROFILES: Record<string, ThresholdProfileInfo> = {
+  balanced: {
+    profile_name: 'balanced',
+    name: 'Balanced (Equal Error Rate)',
+    optimal_threshold: 0.47,
+    target_objective: 'Min |FPR - FNR| (1.4% parity)',
+    description: 'General-purpose scanning with optimal balance between false alarms and missed fakes',
+    expected_fpr: 0.025,
+    expected_fnr: 0.039,
+  },
+  high_precision: {
+    profile_name: 'high_precision',
+    name: 'High Precision (Conservative)',
+    optimal_threshold: 0.85,
+    target_objective: 'FPR <= 1.0%, Maximize Precision',
+    description: 'Conservative profile preventing false accusations of authentic photos',
+    expected_fpr: 0.01,
+    expected_fnr: 0.071,
+  },
+  high_recall: {
+    profile_name: 'high_recall',
+    name: 'High Recall (Forensic Sweep)',
+    optimal_threshold: 0.15,
+    target_objective: 'Recall >= 97.8%, Catch All Fakes',
+    description: 'Forensic sweep maximizing detection of synthetic images',
+    expected_fpr: 0.047,
+    expected_fnr: 0.022,
+  },
+  max_f1: {
+    profile_name: 'max_f1',
+    name: 'Maximum F1-Score',
+    optimal_threshold: 0.47,
+    target_objective: 'Max Harmonic Mean (F1 = 0.9678)',
+    description: 'Optimal harmonic balance between precision and recall',
+    expected_fpr: 0.025,
+    expected_fnr: 0.039,
+  },
+  youden_j: {
+    profile_name: 'youden_j',
+    name: "Youden's J Informedness",
+    optimal_threshold: 0.47,
+    target_objective: 'Max Sensitivity + Specificity - 1 (J = 0.9360)',
+    description: 'Optimal informedness maximizing true detection while penalizing errors',
+    expected_fpr: 0.025,
+    expected_fnr: 0.039,
+  },
+};
 
 /**
  * Generates an in-memory test image File (PNG data URL converted to File).
@@ -78,14 +133,58 @@ function createSampleImageFile(isSynthetic: boolean): File {
 
 export default function ImageDetectionPage() {
   const [mode, setMode] = useState<'single' | 'batch'>('single');
-  const [singleTab, setSingleTab] = useState<'overview' | 'channels'>('overview');
   const [selectedFiles, setSelectedFiles] = useState<SelectedImageFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fallbackWarning, setFallbackWarning] = useState<string | null>(null);
 
-  // Threshold calibration state
-  const [threshold, setThreshold] = useState<number>(0.5);
+  // Threshold calibration & operational profile state (Sprint 3 Week 5)
+  const [profiles, setProfiles] = useState<Record<string, ThresholdProfileInfo>>(
+    DEFAULT_FALLBACK_PROFILES
+  );
+  const [activeProfile, setActiveProfile] = useState<string>('balanced');
+  const [threshold, setThreshold] = useState<number>(0.47);
+  const [optimalTemp, setOptimalTemp] = useState<number>(0.55);
+
+  useEffect(() => {
+    let active = true;
+    getThresholdProfiles()
+      .then((res) => {
+        if (!active || !res?.profiles) return;
+        setProfiles(res.profiles);
+        if (typeof res.optimal_temperature === 'number') {
+          setOptimalTemp(res.optimal_temperature);
+        }
+        const defProf = res.default_profile || 'balanced';
+        if (res.profiles[defProf]) {
+          setActiveProfile(defProf);
+          setThreshold(res.profiles[defProf].optimal_threshold);
+        }
+      })
+      .catch(() => {
+        // Keep built-in calibrated defaults when backend profiles endpoint is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleThresholdUpdate = (newThreshold: number, newProfile?: string) => {
+    setThreshold(newThreshold);
+    if (newProfile) {
+      setActiveProfile(newProfile);
+    } else {
+      setActiveProfile('custom');
+    }
+  };
+
+  const handleProfileSelect = (profKey: string) => {
+    setActiveProfile(profKey);
+    const info = profiles[profKey];
+    if (info) {
+      setThreshold(info.optimal_threshold);
+    }
+  };
 
   // Forensic Audit Certificate Modal state
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -149,27 +248,40 @@ export default function ImageDetectionPage() {
     setError(null);
     setFallbackWarning(null);
 
+    const inferOptions: DetectImageOptions =
+      activeProfile && activeProfile !== 'custom'
+        ? { profile: activeProfile }
+        : { threshold };
+
     try {
       if (mode === 'single') {
         const file = selectedFiles[0].file;
         try {
-          const resp = await detectImage(file);
+          const resp = await detectImage(file, inferOptions);
           setSingleResult(resp);
+          if (resp.calibration?.operating_threshold !== undefined) {
+            setThreshold(resp.calibration.operating_threshold);
+            setActiveProfile(resp.calibration.profile || activeProfile);
+          }
         } catch (apiErr: unknown) {
           // If backend image microservice is not reachable locally, handle graceful fallback simulation
           if (axios.isAxiosError(apiErr) && !apiErr.response) {
             setFallbackWarning(
-              'Notice: Backend microservice port 8004 is offline. Displaying local high-fidelity simulated inference.'
+              'Notice: Backend microservice port 8004 is offline. Displaying local simulated inference preview.'
             );
             const isSynthetic = file.name.includes('synthetic') || file.name.includes('ai');
+            const pAi = isSynthetic ? 0.9942 : 0.0113;
+            const pReal = 1 - pAi;
+            const simVerdict = pAi >= threshold ? 'AI_GENERATED' : 'REAL';
+            const margin = Math.abs(pAi - threshold);
             const simResult: ImageDetectionResponse = {
               filename: file.name,
-              verdict: isSynthetic ? 'AI_GENERATED' : 'REAL',
-              is_ai: isSynthetic,
-              confidence: isSynthetic ? 0.9942 : 0.9887,
+              verdict: simVerdict,
+              is_ai: simVerdict === 'AI_GENERATED',
+              confidence: simVerdict === 'AI_GENERATED' ? pAi : pReal,
               probabilities: {
-                real: isSynthetic ? 0.0058 : 0.9887,
-                ai_generated: isSynthetic ? 0.9942 : 0.0113,
+                real: pReal,
+                ai_generated: pAi,
               },
               image_metadata: {
                 width: selectedFiles[0].dimensions?.width || 224,
@@ -178,9 +290,17 @@ export default function ImageDetectionPage() {
                 format: 'PNG',
               },
               latency_ms: 18.4,
-              model_version: 'baseline-resnet18-v1.0',
+              model_version: 'ensemble-resnet18-mobilenetv3-v1.0',
               device: 'mps (simulated)',
               request_id: `sim-${Date.now()}`,
+              calibration: {
+                temperature: optimalTemp,
+                calibrated: true,
+                profile: activeProfile,
+                operating_threshold: threshold,
+                margin_distance: margin,
+                confidence_tier: margin >= 0.25 ? 'HIGH' : margin >= 0.1 ? 'MEDIUM' : 'LOW',
+              },
             };
             setSingleResult(simResult);
           } else {
@@ -191,12 +311,12 @@ export default function ImageDetectionPage() {
         // Batch Mode
         const files = selectedFiles.map((f) => f.file);
         try {
-          const resp = await detectImageBatch(files);
+          const resp = await detectImageBatch(files, inferOptions);
           setBatchResult(resp);
         } catch (apiErr: unknown) {
           if (axios.isAxiosError(apiErr) && !apiErr.response) {
             setFallbackWarning(
-              'Notice: Backend microservice port 8004 is offline. Displaying local high-fidelity simulated batch inference.'
+              'Notice: Backend microservice port 8004 is offline. Displaying local simulated batch inference preview.'
             );
             const simResults = files.map((file, idx) => {
               const isSynthetic =
@@ -271,18 +391,18 @@ export default function ImageDetectionPage() {
       {/* Header Banner */}
       <div className="rounded-2xl bg-white border border-gray-200/90 p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="text-xl">🖼️</span>
             <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-              Sprint 2 • Task 4: Image Upload & Result Interaction (Weeks 5 & 6)
+              Sprint 3 • Week 5: Calibrated Ensemble Workbench (Sprint 2 • Task 4 UI)
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
             Image Detection Forensic Workbench
           </h1>
           <p className="text-sm text-gray-500 mt-1 max-w-2xl">
-            Inspect images for synthetic latent artifacts, frequency spectrum anomalies, and
-            generative diffusion signatures (ResNet-18 forensic classifier).
+            Calibrated multi-model ensemble (ResNet-18 + MobileNetV3-Small, T*={optimalTemp.toFixed(2)})
+            inspecting synthetic diffusion signatures, latent artifacts, and channel spectra.
           </p>
           <p className="text-xs text-gray-600 mt-1">
             Member: <strong className="text-gray-700">Divisha Manak Bohra (23ESKCA038)</strong> •
@@ -375,6 +495,38 @@ export default function ImageDetectionPage() {
               onSampleLoad={handleSampleLoad}
             />
 
+            {/* Pre-Scan Operational Profile Selector (Sprint 3 Week 5) */}
+            <div className="bg-gray-50/90 rounded-xl border border-gray-200 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-gray-700 uppercase tracking-wider text-[11px]">
+                  Operating Threshold Profile
+                </span>
+                <span className="font-mono text-[11px] text-blue-700 font-bold">
+                  τ* = {threshold.toFixed(2)} • T* = {optimalTemp.toFixed(3)}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.values(profiles).map((prof) => {
+                  const selected = activeProfile === prof.profile_name;
+                  return (
+                    <button
+                      key={prof.profile_name}
+                      type="button"
+                      onClick={() => handleProfileSelect(prof.profile_name)}
+                      title={prof.description}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                          : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'
+                      }`}
+                    >
+                      {prof.profile_name.replace('_', ' ')} ({prof.optimal_threshold.toFixed(2)})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Execute Button */}
             <div className="pt-2">
               <button
@@ -441,21 +593,30 @@ export default function ImageDetectionPage() {
                       : 'REAL'
                   }
                   confidence={
-                    Math.abs(singleResult.probabilities.ai_generated - threshold) + 0.5 > 1
-                      ? singleResult.confidence
-                      : singleResult.confidence
+                    singleResult.probabilities.ai_generated >= threshold
+                      ? singleResult.probabilities.ai_generated
+                      : singleResult.probabilities.real
                   }
                   probabilities={singleResult.probabilities}
                   latencyMs={singleResult.latency_ms}
                   device={singleResult.device}
                 />
 
-                {/* Week 6: Interactive Decision Boundary & Threshold Controller */}
+                {/* Sprint 3 Week 5: Ensemble Consensus & Calibration Telemetry */}
+                <EnsembleCalibrationCard
+                  modelVersion={singleResult.model_version}
+                  ensemble={singleResult.ensemble_metadata}
+                  calibration={singleResult.calibration}
+                />
+
+                {/* Interactive Decision Boundary & Threshold Controller */}
                 <DecisionBoundaryController
                   probabilities={singleResult.probabilities}
                   currentThreshold={threshold}
-                  onThresholdChange={(t) => setThreshold(t)}
-                  onResetThreshold={() => setThreshold(0.5)}
+                  activeProfile={activeProfile}
+                  profiles={profiles}
+                  onThresholdChange={handleThresholdUpdate}
+                  onResetThreshold={() => handleProfileSelect('balanced')}
                 />
 
                 {/* Technical Forensic Attributes Card */}
@@ -499,7 +660,11 @@ export default function ImageDetectionPage() {
       {/* Batch Gallery Section (Full Width) */}
       {mode === 'batch' && batchResult && (
         <div className="pt-4 animate-in fade-in duration-300">
-          <BatchResultsGallery data={batchResult} onReset={handleClearAll} />
+          <BatchResultsGallery
+            data={batchResult}
+            initialThreshold={threshold}
+            onReset={handleClearAll}
+          />
         </div>
       )}
 

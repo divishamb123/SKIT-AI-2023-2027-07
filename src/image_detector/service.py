@@ -139,6 +139,98 @@ class ImageDetectionService:
 
         return DEFAULT_OPERATING_THRESHOLD, "balanced"
 
+    def _build_ensemble_telemetry(
+        self,
+        p_res_ai: float,
+        p_mob_ai: float,
+        eff_tau: float,
+        lat_res_ms: float,
+        lat_mob_ms: float,
+    ) -> Tuple[float, float, EnsembleMetadata]:
+        """Fuse sub-model probabilities and build standardized ensemble telemetry."""
+        w_res = (
+            self.ensemble_detector.weights.get("resnet18", 0.50)
+            if self.ensemble_detector is not None
+            else 0.50
+        )
+        w_mob = (
+            self.ensemble_detector.weights.get("mobilenet_v3", 0.50)
+            if self.ensemble_detector is not None
+            else 0.50
+        )
+
+        p_res_real = 1.0 - p_res_ai
+        p_mob_real = 1.0 - p_mob_ai
+        prob_ai = (w_res * p_res_ai) + (w_mob * p_mob_ai)
+        prob_real = 1.0 - prob_ai
+
+        consensus_score = max(0.0, min(1.0, 1.0 - abs(p_res_ai - p_mob_ai)))
+        disagreement_var = float(
+            ((p_res_ai - prob_ai) ** 2 + (p_mob_ai - prob_ai) ** 2) / 2.0
+        )
+
+        submodels = [
+            SubModelPrediction(
+                model_name="resnet18",
+                weight=w_res,
+                verdict=(
+                    PredictionVerdict.AI_GENERATED
+                    if p_res_ai >= eff_tau
+                    else PredictionVerdict.REAL
+                ),
+                confidence=round(p_res_ai if p_res_ai >= eff_tau else p_res_real, 4),
+                probabilities=ClassProbabilities(
+                    real=round(p_res_real, 4),
+                    ai_generated=round(p_res_ai, 4),
+                ),
+                latency_ms=round(lat_res_ms, 2),
+            ),
+            SubModelPrediction(
+                model_name="mobilenet_v3",
+                weight=w_mob,
+                verdict=(
+                    PredictionVerdict.AI_GENERATED
+                    if p_mob_ai >= eff_tau
+                    else PredictionVerdict.REAL
+                ),
+                confidence=round(p_mob_ai if p_mob_ai >= eff_tau else p_mob_real, 4),
+                probabilities=ClassProbabilities(
+                    real=round(p_mob_real, 4),
+                    ai_generated=round(p_mob_ai, 4),
+                ),
+                latency_ms=round(lat_mob_ms, 2),
+            ),
+        ]
+
+        ensemble_meta = EnsembleMetadata(
+            ensemble_strategy="weighted_soft_voting",
+            submodels=submodels,
+            consensus_score=round(consensus_score, 4),
+            disagreement_variance=round(disagreement_var, 6),
+        )
+        return prob_ai, prob_real, ensemble_meta
+
+    def _build_calibration_meta(
+        self, prob_ai: float, eff_tau: float, active_profile: str
+    ) -> CalibrationMetadata:
+        """Compute margin distance, confidence tier, and calibration metadata."""
+        margin_dist = abs(prob_ai - eff_tau)
+        if margin_dist >= 0.25:
+            conf_tier = "HIGH"
+        elif margin_dist >= 0.10:
+            conf_tier = "MEDIUM"
+        else:
+            conf_tier = "LOW"
+
+        return CalibrationMetadata(
+            temperature=self.temperature,
+            calibrated=True,
+            profile=active_profile,
+            operating_threshold=round(eff_tau, 4),
+            margin_distance=round(margin_dist, 4),
+            confidence_tier=conf_tier,
+        )
+
     def predict(
         self,
         image_input: Union[bytes, str, Path, Image.Image],
@@ -189,66 +281,15 @@ class ImageDetectionService:
                 probs_res = F.softmax(scaled_logits_res, dim=1).cpu()[0]
                 probs_mob = F.softmax(scaled_logits_mob, dim=1).cpu()[0]
 
-            p_res_real = float(probs_res[0].item())
             p_res_ai = float(probs_res[1].item())
-            p_mob_real = float(probs_mob[0].item())
             p_mob_ai = float(probs_mob[1].item())
 
-            # Weighted probability fusion
-            w_res = self.ensemble_detector.weights.get("resnet18", 0.50)
-            w_mob = self.ensemble_detector.weights.get("mobilenet_v3", 0.50)
-            prob_ai = (w_res * p_res_ai) + (w_mob * p_mob_ai)
-            prob_real = 1.0 - prob_ai
-
-            # Consensus metrics
-            consensus_score = max(0.0, min(1.0, 1.0 - abs(p_res_ai - p_mob_ai)))
-            disagreement_var = float(
-                ((p_res_ai - prob_ai) ** 2 + (p_mob_ai - prob_ai) ** 2) / 2.0
-            )
-
-            # Sub-model predictions breakdown
-            submodels = [
-                SubModelPrediction(
-                    model_name="resnet18",
-                    weight=w_res,
-                    verdict=(
-                        PredictionVerdict.AI_GENERATED
-                        if p_res_ai >= eff_tau
-                        else PredictionVerdict.REAL
-                    ),
-                    confidence=round(
-                        p_res_ai if p_res_ai >= eff_tau else p_res_real, 4
-                    ),
-                    probabilities=ClassProbabilities(
-                        real=round(p_res_real, 4),
-                        ai_generated=round(p_res_ai, 4),
-                    ),
-                    latency_ms=round(lat_res, 2),
-                ),
-                SubModelPrediction(
-                    model_name="mobilenet_v3",
-                    weight=w_mob,
-                    verdict=(
-                        PredictionVerdict.AI_GENERATED
-                        if p_mob_ai >= eff_tau
-                        else PredictionVerdict.REAL
-                    ),
-                    confidence=round(
-                        p_mob_ai if p_mob_ai >= eff_tau else p_mob_real, 4
-                    ),
-                    probabilities=ClassProbabilities(
-                        real=round(p_mob_real, 4),
-                        ai_generated=round(p_mob_ai, 4),
-                    ),
-                    latency_ms=round(lat_mob, 2),
-                ),
-            ]
-
-            ensemble_meta = EnsembleMetadata(
-                ensemble_strategy="weighted_soft_voting",
-                submodels=submodels,
-                consensus_score=round(consensus_score, 4),
-                disagreement_variance=round(disagreement_var, 6),
+            prob_ai, prob_real, ensemble_meta = self._build_ensemble_telemetry(
+                p_res_ai=p_res_ai,
+                p_mob_ai=p_mob_ai,
+                eff_tau=eff_tau,
+                lat_res_ms=lat_res,
+                lat_mob_ms=lat_mob,
             )
 
         else:
@@ -272,21 +313,8 @@ class ImageDetectionService:
             confidence = prob_real
 
         # 5. Compute Margin Distance and Confidence Tier
-        margin_dist = abs(prob_ai - eff_tau)
-        if margin_dist >= 0.25:
-            conf_tier = "HIGH"
-        elif margin_dist >= 0.10:
-            conf_tier = "MEDIUM"
-        else:
-            conf_tier = "LOW"
-
-        calibration_meta = CalibrationMetadata(
-            temperature=self.temperature,
-            calibrated=True,
-            profile=active_profile,
-            operating_threshold=round(eff_tau, 4),
-            margin_distance=round(margin_dist, 4),
-            confidence_tier=conf_tier,
+        calibration_meta = self._build_calibration_meta(
+            prob_ai=prob_ai, eff_tau=eff_tau, active_profile=active_profile
         )
 
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0
@@ -385,8 +413,17 @@ class ImageDetectionService:
 
                 if self.is_ensemble and self.ensemble_detector is not None:
                     with torch.inference_mode():
+                        t_res0 = time.perf_counter()
                         logits_res = self.ensemble_detector.resnet(chunk_tensors)
+                        per_res_ms = ((time.perf_counter() - t_res0) * 1000.0) / max(
+                            1, len(chunk)
+                        )
+
+                        t_mob0 = time.perf_counter()
                         logits_mob = self.ensemble_detector.mobilenet(chunk_tensors)
+                        per_mob_ms = ((time.perf_counter() - t_mob0) * 1000.0) / max(
+                            1, len(chunk)
+                        )
 
                         scaled_res = logits_res / self.temperature
                         scaled_mob = logits_mob / self.temperature
@@ -394,14 +431,16 @@ class ImageDetectionService:
                         probs_res = F.softmax(scaled_res, dim=1).cpu()
                         probs_mob = F.softmax(scaled_mob, dim=1).cpu()
 
-                    w_res = self.ensemble_detector.weights.get("resnet18", 0.50)
-                    w_mob = self.ensemble_detector.weights.get("mobilenet_v3", 0.50)
-
                     for i, (orig_idx, name, metadata, _) in enumerate(chunk):
                         p_res_ai = float(probs_res[i, 1].item())
                         p_mob_ai = float(probs_mob[i, 1].item())
-                        p_ai = (w_res * p_res_ai) + (w_mob * p_mob_ai)
-                        p_real = 1.0 - p_ai
+                        p_ai, p_real, item_ensemble = self._build_ensemble_telemetry(
+                            p_res_ai=p_res_ai,
+                            p_mob_ai=p_mob_ai,
+                            eff_tau=eff_tau,
+                            lat_res_ms=per_res_ms,
+                            lat_mob_ms=per_mob_ms,
+                        )
 
                         is_ai = p_ai >= eff_tau
                         verdict = (
@@ -410,13 +449,6 @@ class ImageDetectionService:
                             else PredictionVerdict.REAL
                         )
                         conf = p_ai if is_ai else p_real
-
-                        margin = abs(p_ai - eff_tau)
-                        tier = (
-                            "HIGH"
-                            if margin >= 0.25
-                            else ("MEDIUM" if margin >= 0.10 else "LOW")
-                        )
 
                         results.append(
                             ImageInferenceResponse(
@@ -432,13 +464,11 @@ class ImageDetectionService:
                                 latency_ms=0.0,
                                 model_version=self.model_version,
                                 device=str(self.device),
-                                calibration=CalibrationMetadata(
-                                    temperature=self.temperature,
-                                    calibrated=True,
-                                    profile=active_profile,
-                                    operating_threshold=round(eff_tau, 4),
-                                    margin_distance=round(margin, 4),
-                                    confidence_tier=tier,
+                                ensemble_metadata=item_ensemble,
+                                calibration=self._build_calibration_meta(
+                                    prob_ai=p_ai,
+                                    eff_tau=eff_tau,
+                                    active_profile=active_profile,
                                 ),
                             )
                         )
@@ -459,12 +489,6 @@ class ImageDetectionService:
                             else PredictionVerdict.REAL
                         )
                         conf = p_ai if is_ai else p_real
-                        margin = abs(p_ai - eff_tau)
-                        tier = (
-                            "HIGH"
-                            if margin >= 0.25
-                            else ("MEDIUM" if margin >= 0.10 else "LOW")
-                        )
 
                         results.append(
                             ImageInferenceResponse(
@@ -480,13 +504,10 @@ class ImageDetectionService:
                                 latency_ms=0.0,
                                 model_version=self.model_version,
                                 device=str(self.device),
-                                calibration=CalibrationMetadata(
-                                    temperature=self.temperature,
-                                    calibrated=True,
-                                    profile=active_profile,
-                                    operating_threshold=round(eff_tau, 4),
-                                    margin_distance=round(margin, 4),
-                                    confidence_tier=tier,
+                                calibration=self._build_calibration_meta(
+                                    prob_ai=p_ai,
+                                    eff_tau=eff_tau,
+                                    active_profile=active_profile,
                                 ),
                             )
                         )

@@ -51,7 +51,10 @@ def test_evaluator_initialization(evaluator: GroupedImageEvaluator):
     """Verifies evaluator service linkage and default configuration."""
     assert evaluator.service is not None
     assert evaluator.default_chunk_size == 8
-    assert evaluator.service.model_version == "baseline-resnet18-v1.0"
+    assert evaluator.service.model_version in {
+        "baseline-resnet18-v1.0",
+        "ensemble-resnet18-mobilenetv3-v1.0",
+    }
 
 
 def test_compute_metrics_perfect_predictions(evaluator: GroupedImageEvaluator):

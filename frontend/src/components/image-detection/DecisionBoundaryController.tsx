@@ -4,21 +4,25 @@
  * DecisionBoundaryController.tsx — Dynamic Threshold Calibration & Margin Simulator
  *
  * Student: Divisha Manak Bohra (23ESKCA038)
- * Sprint: Sprint 2 — Baseline Detection Service
- * Task 4: Designing image upload and result interaction components (Week 6)
+ * Sprint: Sprint 2 (Week 6 Baseline) + Sprint 3 (Week 5 Calibrated Profiles)
+ * Supports 5 backend-calibrated operational profiles (balanced, high_precision,
+ * high_recall, max_f1, youden_j) alongside real-time interactive boundary sweeping.
  */
 
 import React, { useMemo } from 'react';
 import {
   ImageProbabilities,
   ThresholdSimulationResult,
+  ThresholdProfileInfo,
   ConfidenceTier,
 } from '@/types/image-detection';
 
 interface DecisionBoundaryControllerProps {
   probabilities: ImageProbabilities;
   currentThreshold: number;
-  onThresholdChange: (threshold: number) => void;
+  activeProfile?: string;
+  profiles?: Record<string, ThresholdProfileInfo>;
+  onThresholdChange: (threshold: number, profile?: string) => void;
   onResetThreshold?: () => void;
 }
 
@@ -67,9 +71,37 @@ export function computeThresholdSimulation(
   };
 }
 
+export const DEFAULT_CALIBRATED_PRESETS: Array<{
+  key: string;
+  label: string;
+  value: number;
+  desc: string;
+}> = [
+  {
+    key: 'high_recall',
+    label: 'High Sensitivity / Recall (0.15)',
+    value: 0.15,
+    desc: 'Forensic sweep — maximize AI capture (Recall ≥ 97.8%)',
+  },
+  {
+    key: 'balanced',
+    label: 'Balanced Baseline (0.47)',
+    value: 0.47,
+    desc: 'Calibrated Equal Error Rate & Max F1 (0.9678)',
+  },
+  {
+    key: 'high_precision',
+    label: 'High Precision / Specificity (0.85)',
+    value: 0.85,
+    desc: 'Prevent false accusations (FPR ≤ 1.0%)',
+  },
+];
+
 export function DecisionBoundaryController({
   probabilities,
   currentThreshold,
+  activeProfile,
+  profiles,
   onThresholdChange,
   onResetThreshold,
 }: DecisionBoundaryControllerProps) {
@@ -84,11 +116,26 @@ export function DecisionBoundaryController({
     [pAI, currentThreshold]
   );
 
-  const presets = [
-    { label: 'High Sensitivity (0.35)', value: 0.35, desc: 'Prioritize catching all AI' },
-    { label: 'Balanced Baseline (0.50)', value: 0.50, desc: 'Equal error cost benchmark' },
-    { label: 'High Specificity (0.75)', value: 0.75, desc: 'Prevent false alarms on real' },
-  ];
+  const presets = useMemo(() => {
+    if (!profiles || Object.keys(profiles).length === 0) {
+      return DEFAULT_CALIBRATED_PRESETS;
+    }
+    const order = ['high_recall', 'balanced', 'high_precision'];
+    return order
+      .filter((k) => profiles[k])
+      .map((k) => {
+        const info = profiles[k];
+        const fallback = DEFAULT_CALIBRATED_PRESETS.find((d) => d.key === k);
+        return {
+          key: k,
+          label: fallback
+            ? `${fallback.label.split('(')[0].trim()} (${info.optimal_threshold.toFixed(2)})`
+            : `${info.name} (${info.optimal_threshold.toFixed(2)})`,
+          value: info.optimal_threshold,
+          desc: info.target_objective || info.description,
+        };
+      });
+  }, [profiles]);
 
   const isAI = simulation.adjustedVerdict === 'AI_GENERATED';
 
@@ -100,21 +147,21 @@ export function DecisionBoundaryController({
           <div className="flex items-center gap-2">
             <span className="text-base">⚖️</span>
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
-              Decision Boundary & Threshold Simulator
+              Decision Boundary &amp; Threshold Simulator
             </h3>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Calibrate classification sensitivity in real-time and observe forensic margin shifts.
+            Switch calibrated Sprint 3 profiles or slide τ in real-time to observe forensic margin shifts.
           </p>
         </div>
 
-        {onResetThreshold && currentThreshold !== 0.5 && (
+        {onResetThreshold && Math.abs(currentThreshold - 0.47) > 0.005 && (
           <button
             type="button"
             onClick={onResetThreshold}
-            className="text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer text-left"
+            className="text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer text-left shrink-0"
           >
-            Reset to Default (0.50)
+            Reset to Calibrated (0.47)
           </button>
         )}
       </div>
@@ -123,13 +170,18 @@ export function DecisionBoundaryController({
       <div className="space-y-2">
         <div className="flex justify-between items-center text-xs">
           <span className="font-semibold text-gray-700">
-            Active Decision Threshold ($\tau$):{' '}
+            Active Decision Threshold (τ):{' '}
             <strong className="text-blue-600 font-mono text-sm">
               {currentThreshold.toFixed(2)}
             </strong>
+            {activeProfile && (
+              <span className="ml-2 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                {activeProfile.replace('_', ' ')}
+              </span>
+            )}
           </span>
           <span className="text-gray-500 text-[11px]">
-            Model $P(AI)$: <strong className="font-mono">{(pAI * 100).toFixed(1)}%</strong>
+            Calibrated P(AI): <strong className="font-mono">{(pAI * 100).toFixed(1)}%</strong>
           </span>
         </div>
 
@@ -139,26 +191,28 @@ export function DecisionBoundaryController({
           max="0.90"
           step="0.01"
           value={currentThreshold}
-          onChange={(e) => onThresholdChange(parseFloat(e.target.value))}
+          onChange={(e) => onThresholdChange(parseFloat(e.target.value), 'custom')}
           className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
         />
 
         <div className="flex justify-between text-[10px] text-gray-600 px-0.5">
           <span>0.10 (Aggressive Detection)</span>
-          <span>0.50 (Standard)</span>
+          <span>0.47 (Calibrated Balanced)</span>
           <span>0.90 (High Confidence Only)</span>
         </div>
       </div>
 
-      {/* Preset Buttons */}
+      {/* Calibrated Operational Profile Preset Buttons */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
         {presets.map((preset) => {
-          const isActive = Math.abs(currentThreshold - preset.value) < 0.005;
+          const isActive =
+            activeProfile === preset.key ||
+            Math.abs(currentThreshold - preset.value) < 0.005;
           return (
             <button
-              key={preset.value}
+              key={preset.key}
               type="button"
-              onClick={() => onThresholdChange(preset.value)}
+              onClick={() => onThresholdChange(preset.value, preset.key)}
               className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                 isActive
                   ? 'border-blue-500 bg-blue-50/70 shadow-2xs'
@@ -206,7 +260,7 @@ export function DecisionBoundaryController({
 
         <div className="text-right sm:text-right text-xs">
           <span className="text-[10px] font-semibold uppercase opacity-80 block">
-            Boundary Margin ($\Delta$)
+            Boundary Margin (Δ)
           </span>
           <span className="font-mono font-bold text-sm">
             {(simulation.margin * 100).toFixed(1)}%

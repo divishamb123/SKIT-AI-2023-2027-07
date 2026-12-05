@@ -17,7 +17,7 @@ interface ForensicReportModalProps {
 export function ForensicReportModal({
   detection,
   selectedFile,
-  threshold = 0.5,
+  threshold = 0.47,
   isOpen,
   onClose,
 }: ForensicReportModalProps) {
@@ -57,9 +57,7 @@ export function ForensicReportModal({
 
   if (!isOpen) return null;
 
-  const isAI =
-    detection.probabilities.ai_generated >= threshold ||
-    (detection.verdict === 'AI_GENERATED' && threshold === 0.5);
+  const isAI = detection.probabilities.ai_generated >= threshold;
 
   const handlePrint = () => {
     window.print();
@@ -89,6 +87,8 @@ export function ForensicReportModal({
         calibrated_verdict: isAI ? 'AI_GENERATED' : 'REAL',
         confidence_score: detection.confidence,
         probabilities: detection.probabilities,
+        calibration: detection.calibration ?? null,
+        ensemble_metadata: detection.ensemble_metadata ?? null,
       },
       audit_certification: 'VERIFIED_CHAIN_OF_CUSTODY',
     };
@@ -170,8 +170,11 @@ export function ForensicReportModal({
             {isAI ? 'SYNTHETIC / AI-GENERATED MEDIA' : 'AUTHENTIC OPTICAL PHOTOGRAPH'}
           </p>
           <p className="text-xs font-semibold">
-            Confidence: {(detection.confidence * 100).toFixed(2)}% • Threshold ($\tau$):{' '}
+            Confidence: {(detection.confidence * 100).toFixed(2)}% • Threshold (τ):{' '}
             {threshold.toFixed(2)}
+            {detection.calibration
+              ? ` • T* = ${detection.calibration.temperature.toFixed(3)} (${detection.calibration.confidence_tier})`
+              : ''}
           </p>
         </div>
 

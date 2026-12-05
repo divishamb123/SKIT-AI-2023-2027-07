@@ -1,4 +1,4 @@
-﻿"""
+"""
 Image Detection Consumer
 Dev Khandelwal (23ESKCA035) — Sprint 1 backend infrastructure
 
@@ -61,12 +61,23 @@ def _download_from_minio(object_key: str) -> bytes:
         response.release_conn()
 
 
-async def _run_inference(file_bytes: bytes, filename: str) -> dict:
+async def _run_inference(
+    file_bytes: bytes,
+    filename: str,
+    threshold: float | None = None,
+    profile: str | None = None,
+) -> dict:
     """POST image bytes to the image-service and return the JSON response."""
     url = f"{IMAGE_SERVICE_URL.rstrip('/')}/api/detect/image"
+    params: dict = {}
+    if threshold is not None:
+        params["threshold"] = threshold
+    if profile:
+        params["profile"] = profile
     async with httpx.AsyncClient(timeout=INFERENCE_TIMEOUT_S) as client:
         resp = await client.post(
             url,
+            params=params or None,
             files={"file": (filename or "upload.png", file_bytes, "image/png")},
         )
         resp.raise_for_status()
@@ -107,13 +118,21 @@ async def process_message(message: aio_pika.IncomingMessage) -> None:
             )
 
             # ── 3. Run inference via image-service ─────────────────────────
-            result = await _run_inference(file_bytes, filename)
+            result = await _run_inference(
+                file_bytes,
+                filename,
+                threshold=payload.get("threshold"),
+                profile=payload.get("profile"),
+            )
 
             verdict = result.get("verdict", "UNKNOWN")
             confidence = result.get("confidence", 0.0)
             is_ai = result.get("is_ai", False)
             model_version = result.get("model_version", "unknown")
             latency_ms = result.get("latency_ms", 0.0)
+            probabilities = result.get("probabilities")
+            calibration = result.get("calibration")
+            ensemble_metadata = result.get("ensemble_metadata")
 
             logger.info(
                 "image_inference_ok",
@@ -131,17 +150,21 @@ async def process_message(message: aio_pika.IncomingMessage) -> None:
                 if job:
                     job.status = JobStatus.COMPLETED
                     job.completed_at = datetime.now(timezone.utc)
-                    # Store verdict summary in error_message field (repurposed for result)
-                    # TODO Sprint 3: write to reports table using Report model
-                    job.error_message = json.dumps(
-                        {
-                            "verdict": verdict,
-                            "confidence": confidence,
-                            "is_ai": is_ai,
-                            "model_version": model_version,
-                            "latency_ms": latency_ms,
-                        }
-                    )
+                    # Store calibrated verdict summary and telemetry
+                    summary_payload = {
+                        "verdict": verdict,
+                        "confidence": confidence,
+                        "is_ai": is_ai,
+                        "model_version": model_version,
+                        "latency_ms": latency_ms,
+                    }
+                    if probabilities is not None:
+                        summary_payload["probabilities"] = probabilities
+                    if calibration is not None:
+                        summary_payload["calibration"] = calibration
+                    if ensemble_metadata is not None:
+                        summary_payload["ensemble_metadata"] = ensemble_metadata
+                    job.error_message = json.dumps(summary_payload)
                     await session.commit()
 
             await message.ack()

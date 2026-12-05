@@ -32,6 +32,7 @@ Every responsibility assigned to Divisha in the college Form-2 (*Roles & Respons
 | **Sprint 3 (W2)** | *Testing generalisation on unseen image generators.* | `src/image_detector/generalization.py` | Evaluated across Stable Diffusion 1.5, Midjourney v5, and BigGAN unseen holdout sets. 12 tests pass. | **COMPLETE** |
 | **Sprint 3 (W3)** | *Tuning classification thresholds using sample test sets.* | `src/image_detector/threshold_tuner.py` | 99-point grid sweep across $\tau \in [0.01, 0.99]$, 5 calibrated operational profiles. 15 tests pass. | **COMPLETE** |
 | **Sprint 3 (W4)** | *Integrating model ensemble, temperature calibration & dynamic thresholding into inference API.* | `src/image_detector/service.py`, `api.py`, `tests/test_sprint3_week4_integration.py` | 8/8 verification stages pass; 12 integration tests pass (90/90 full suite). | **COMPLETE** |
+| **Sprint 3 (W5)** | *Full-stack ensemble workbench UI, API Gateway proxy forwarding, consumer telemetry & Docker integration.* | `EnsembleCalibrationCard.tsx`, `page.tsx`, `services/api-gateway/app/api/detect.py`, `services/stub-consumer/main.py`, `docker-compose.yml` | 7/7 verification stages pass; Next.js build & ESLint clean; 9/9 Vitest + 8/8 Week 5 tests pass. | **COMPLETE** |
 | **Sprint 3 (Core)** | *Actual Model Training, Backbone Fine-Tuning & Calibration.* | `scripts/train_image_model.py`, `checkpoints/*.pth` | Both vision backbones fine-tuned on Apple Silicon MPS GPU. Checkpoints saved and dynamically loaded. | **COMPLETE** |
 
 ---
@@ -209,7 +210,16 @@ In Sprint 3 Week 4 (06-Dec-2026), the offline experimental discoveries from Week
    - Enhanced `POST /api/detect/image`, `/base64`, `/batch`, and `/batch/base64` to accept query parameters `threshold: Optional[float]` and `profile: Optional[str]`, permitting real-time adjustment from frontend controllers.
 6. **Frontend Integration:** Extended `frontend/src/lib/api.ts` with `DetectImageOptions` (`threshold?: number`, `profile?: string`) and `getThresholdProfiles()` to power `DecisionBoundaryController.tsx` sliders.
 
-### 5.2 Verification Evidence
+### 5.2 Sprint 3 Week 5 Full-Stack Workbench UI, API Gateway & Container Integration
+In Sprint 3 Week 5 (05-Dec-2026), full-stack visibility and production routing were completed across backend workers, API Gateway, container definitions, and the Next.js forensic UI:
+1. **Batch Per-Item Ensemble Telemetry (`src/image_detector/service.py`):** Refactored `_build_ensemble_telemetry()` and `_build_calibration_meta()` helpers so `predict_batch()` emits full ResNet-18 vs. MobileNetV3-Small sub-model predictions, consensus agreement, and disagreement variance for every batch item.
+2. **API Gateway Proxy Forwarding (`services/api-gateway/app/api/detect.py`):** Added `GET /api/v1/detect/image/profiles` and updated `/image/direct`, `/image/direct-batch`, and `/image/direct-base64` with unified `_proxy_image_service()` forwarding `threshold` and `profile` query parameters.
+3. **Async Worker Telemetry & Docker Checkpoint Mount (`services/stub-consumer/main.py`, `docker-compose.yml`):** Extended the RabbitMQ consumer to persist `probabilities`, `calibration`, and `ensemble_metadata` summaries, and mounted `./checkpoints:/app/checkpoints:ro` into `forensics-image-service`.
+4. **Ensemble & Calibration UI (`EnsembleCalibrationCard.tsx`, `DecisionBoundaryController.tsx`, `image-detection/page.tsx`, `BatchResultsGallery.tsx`, `ForensicReportModal.tsx`):**
+   - Added [`EnsembleCalibrationCard.tsx`](../../frontend/src/components/image-detection/EnsembleCalibrationCard.tsx) visualizing ResNet-18 vs. MobileNetV3 probabilities, consensus score, disagreement $\sigma^2$, temperature $T^*=0.550$, and confidence tiers.
+   - Upgraded `/image-detection` to load live profiles from `/api/detect/image/profiles`, default to the calibrated `balanced` operating point ($\tau^* = 0.4700$), pass `{ profile, threshold }` into single/batch scans, and export calibration + ensemble telemetry in cryptographic audit certificates.
+
+### 5.3 Verification Evidence
 - **Authentic Photo Input:** $P(\text{AI}) = 0.0015$ $\to$ Output: **`REAL`** with **$99.85\%$ confidence** (Confidence Tier: `HIGH`, $\Delta = 0.4685$).
 - **AI-Generated Photo Input:** $P(\text{AI}) = 0.9999$ $\to$ Output: **`AI_GENERATED`** with **$99.99\%$ confidence** (Confidence Tier: `HIGH`, $\Delta = 0.5299$).
 - **Probability Consistency:** In accordance with the probability axioms:
@@ -226,9 +236,10 @@ To ensure the repository reflects authentic, professional engineering without un
    - Single authoritative training workflow: `scripts/train_image_model.py`
    - Single authoritative evaluation workflow: `scripts/evaluate_comprehensive_benchmarks.py`
    - Master Sprint 3 Week 4 verifier: `scripts/verify_sprint3_week4.py` (8/8 stages passing)
+   - Master Sprint 3 Week 5 verifier: `scripts/verify_sprint3_week5.py` (7/7 stages passing)
    - Centralized configuration: `src/image_detector/config.py`
-3. **Automated Test Suite:** All **90 tests pass** across image detection test suites (`test_image_detection_api.py`, `test_image_batch_processing.py`, `test_image_ensemble.py`, `test_threshold_tuning.py`, `test_generalization_unseen.py`, `test_sprint3_week4_integration.py`).
-4. **Code Quality:** 100% compliant with `black` and `ruff`.
+3. **Automated Test Suite:** All **138 backend pytest tests** pass across all 12 image detection, dataset, ensemble, threshold, generalization, and full-stack test suites; **9/9 frontend Vitest tests** and clean `npm run build` + `eslint` checks pass.
+4. **Code Quality:** 100% compliant with `black`, `ruff`, and `eslint`.
 
 ---
 
@@ -249,4 +260,4 @@ To ensure the repository reflects authentic, professional engineering without un
 
 ---
 
-*Last updated: 06 December 2026 — Divisha Manak Bohra (23ESKCA038)*
+*Last updated: 05 December 2026 — Divisha Manak Bohra (23ESKCA038)*

@@ -19,6 +19,51 @@ export interface ImageProbabilities {
   ai_generated: number;
 }
 
+// --------------------------------------------------------------------------
+// Sprint 3: Multi-Model Ensemble, Calibration & Threshold Profile Schemas
+// --------------------------------------------------------------------------
+
+export interface SubModelPrediction {
+  model_name: string;
+  weight: number;
+  verdict: 'REAL' | 'AI_GENERATED';
+  confidence: number;
+  probabilities: ImageProbabilities;
+  latency_ms: number;
+}
+
+export interface EnsembleMetadata {
+  ensemble_strategy: string;
+  submodels: SubModelPrediction[];
+  consensus_score: number;
+  disagreement_variance: number;
+}
+
+export interface CalibrationMetadata {
+  temperature: number;
+  calibrated: boolean;
+  profile: string;
+  operating_threshold: number;
+  margin_distance: number;
+  confidence_tier: 'HIGH' | 'MEDIUM' | 'LOW';
+}
+
+export interface ThresholdProfileInfo {
+  profile_name: string;
+  name: string;
+  optimal_threshold: number;
+  target_objective: string;
+  description: string;
+  expected_fpr: number;
+  expected_fnr: number;
+}
+
+export interface ThresholdProfilesResponse {
+  profiles: Record<string, ThresholdProfileInfo>;
+  default_profile: string;
+  optimal_temperature: number;
+}
+
 export interface ImageDetectionResponse {
   filename: string;
   verdict: 'REAL' | 'AI_GENERATED';
@@ -30,6 +75,8 @@ export interface ImageDetectionResponse {
   model_version: string;
   device: string;
   request_id: string;
+  ensemble_metadata?: EnsembleMetadata | null;
+  calibration?: CalibrationMetadata | null;
 }
 
 export interface BatchImageItem {
@@ -41,6 +88,8 @@ export interface BatchImageItem {
   probabilities: ImageProbabilities;
   image_metadata: ImageMetadata;
   latency_ms: number;
+  ensemble_metadata?: EnsembleMetadata | null;
+  calibration?: CalibrationMetadata | null;
 }
 
 export interface BatchImageErrorItem {
@@ -116,4 +165,6 @@ export interface ForensicAuditReport {
   modelVersion: string;
   hardwareDevice: string;
   status: 'CERTIFIED' | 'PRELIMINARY';
+  ensembleMetadata?: EnsembleMetadata | null;
+  calibration?: CalibrationMetadata | null;
 }

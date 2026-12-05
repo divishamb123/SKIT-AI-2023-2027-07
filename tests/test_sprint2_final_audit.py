@@ -102,7 +102,10 @@ def test_task1_defined_io_contract(image_service, sample_image_bytes):
         < 1e-4
     )
     assert response.latency_ms > 0
-    assert response.model_version == "baseline-resnet18-v1.0"
+    assert response.model_version in {
+        "baseline-resnet18-v1.0",
+        "ensemble-resnet18-mobilenetv3-v1.0",
+    }
 
 
 # ---------------------------------------------------------------------------

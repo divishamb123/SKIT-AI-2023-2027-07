@@ -3,6 +3,7 @@ import { DetectionVerdict } from '@/components/types';
 import {
   ImageDetectionResponse,
   BatchImageDetectionResponse,
+  ThresholdProfilesResponse,
 } from '@/types/image-detection';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
@@ -42,26 +43,20 @@ export interface DetectImageOptions {
   profile?: 'balanced' | 'high_precision' | 'high_recall' | 'max_f1' | 'youden_j' | string;
 }
 
+function buildImageQueryParams(options?: DetectImageOptions): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  if (options?.threshold !== undefined) params.threshold = options.threshold;
+  if (options?.profile) params.profile = options.profile;
+  return params;
+}
+
 /**
  * Fetch available calibrated threshold operating profiles from the backend.
  */
-export async function getThresholdProfiles(): Promise<{
-  profiles: Record<
-    string,
-    {
-      profile_name: string;
-      name: string;
-      optimal_threshold: number;
-      target_objective: string;
-      description: string;
-      expected_fpr: number;
-      expected_fnr: number;
-    }
-  >;
-  default_profile: string;
-  optimal_temperature: number;
-}> {
-  const response = await imageApiClient.get('/api/detect/image/profiles');
+export async function getThresholdProfiles(): Promise<ThresholdProfilesResponse> {
+  const response = await imageApiClient.get<ThresholdProfilesResponse>(
+    '/api/detect/image/profiles'
+  );
   return response.data;
 }
 
@@ -76,9 +71,7 @@ export async function detectImage(
   const formData = new FormData();
   formData.append('file', file, file.name);
 
-  const params: Record<string, any> = {};
-  if (options?.threshold !== undefined) params.threshold = options.threshold;
-  if (options?.profile) params.profile = options.profile;
+  const params = buildImageQueryParams(options);
 
   const response = await imageApiClient.post<ImageDetectionResponse>(
     '/api/detect/image',
@@ -103,9 +96,7 @@ export async function detectImageBase64(
   filename: string = 'upload.png',
   options?: DetectImageOptions
 ): Promise<ImageDetectionResponse> {
-  const params: Record<string, any> = {};
-  if (options?.threshold !== undefined) params.threshold = options.threshold;
-  if (options?.profile) params.profile = options.profile;
+  const params = buildImageQueryParams(options);
 
   const response = await imageApiClient.post<ImageDetectionResponse>(
     '/api/detect/image/base64',
@@ -136,9 +127,7 @@ export async function detectImageBatch(
     formData.append('files', file, file.name);
   }
 
-  const params: Record<string, any> = {};
-  if (options?.threshold !== undefined) params.threshold = options.threshold;
-  if (options?.profile) params.profile = options.profile;
+  const params = buildImageQueryParams(options);
 
   const response = await imageApiClient.post<BatchImageDetectionResponse>(
     '/api/detect/image/batch',
