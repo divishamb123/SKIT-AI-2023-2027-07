@@ -4,7 +4,6 @@ model.py — Baseline Neural Architecture & Model Loader for Image AI Detection
 Forensic image classifier using deep residual neural networks with hardware acceleration.
 """
 
-import os
 from pathlib import Path
 from typing import Optional, Tuple, Union
 
@@ -14,10 +13,9 @@ from torchvision import models
 
 from src.image_detector.config import (
     DEFAULT_RESNET_CHECKPOINT,
-    MODEL_VERSION_RESNET,
+    ModelNotReadyError,
 )
 
-MODEL_VERSION = MODEL_VERSION_RESNET
 NUM_CLASSES = 2  # Class 0: REAL, Class 1: AI_GENERATED
 
 
@@ -29,8 +27,8 @@ def get_optimal_device(preferred_device: Optional[str] = None) -> torch.device:
     if preferred_device:
         try:
             return torch.device(preferred_device)
-        except Exception:
-            pass
+        except RuntimeError as exc:
+            raise ValueError(f"Unknown device: {preferred_device}") from exc
 
     if torch.cuda.is_available():
         return torch.device("cuda")
@@ -70,22 +68,6 @@ class BaselineImageClassifier(nn.Module):
         """Forward pass returning logits (Batch, 2)."""
         return self.backbone(x)
 
-    def extract_features(self, x: torch.Tensor) -> torch.Tensor:
-        """Extract intermediate 512-dim embedding before the final classification head."""
-        x = self.backbone.conv1(x)
-        x = self.backbone.bn1(x)
-        x = self.backbone.relu(x)
-        x = self.backbone.maxpool(x)
-
-        x = self.backbone.layer1(x)
-        x = self.backbone.layer2(x)
-        x = self.backbone.layer3(x)
-        x = self.backbone.layer4(x)
-
-        x = self.backbone.avgpool(x)
-        x = torch.flatten(x, 1)
-        return x
-
 
 def _remap_state_dict(state_dict: dict, model: nn.Module) -> dict:
     """Remaps state_dict keys with or without 'backbone.' prefix for compatibility."""
@@ -108,23 +90,22 @@ def load_baseline_model(
     device: Optional[torch.device] = None,
 ) -> Tuple[BaselineImageClassifier, torch.device]:
     """
-    Instantiates and loads the baseline image classifier onto the specified device.
+    Loads the trained ResNet-18 CIFAKE baseline.
 
-    If checkpoint_path is None or missing, loads a clean initialized baseline ready for inference.
+    Raises ModelNotReadyError if the checkpoint is missing.
     """
-
     target_device = device or get_optimal_device()
     model = BaselineImageClassifier(num_classes=NUM_CLASSES)
 
-    # Auto-discover trained checkpoint if not explicitly provided
-    if checkpoint_path is None:
-        if DEFAULT_RESNET_CHECKPOINT.is_file():
-            checkpoint_path = DEFAULT_RESNET_CHECKPOINT
-
-    if checkpoint_path and os.path.isfile(checkpoint_path):
-        checkpoint = torch.load(checkpoint_path, map_location=target_device)
-        sd = checkpoint.get("state_dict", checkpoint)
-        model.load_state_dict(_remap_state_dict(sd, model))
+    path = Path(checkpoint_path or DEFAULT_RESNET_CHECKPOINT)
+    if not path.is_file():
+        raise ModelNotReadyError(
+            f"Baseline weights not found: {path}. "
+            "Run: python scripts/train_image_model.py"
+        )
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    sd = checkpoint.get("state_dict", checkpoint)
+    model.load_state_dict(_remap_state_dict(sd, model))
 
     model.to(target_device)
     model.eval()

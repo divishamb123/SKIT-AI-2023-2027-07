@@ -1,0 +1,60 @@
+{
+  "model_version": "ensemble-cnndetection-grag2021-v2.0",
+  "fitted_on": "GenImage tuning split (2,400 images, JPEG-equalised)",
+  "scores_sha256": "e7996bf7447d4efa25b165bd0adc1521b3ae9d22e752177ba045511bd751a52e",
+  "members": {
+    "cnndetection": {
+      "scale": 0.280832,
+      "bias": 3.203783,
+      "weight": 0.4
+    },
+    "grag2021_ldm": {
+      "scale": 0.854039,
+      "bias": 1.479528,
+      "weight": 0.6
+    }
+  },
+  "disagreement_gap": 0.3,
+  "profiles": {
+    "balanced": {
+      "threshold": 0.42,
+      "name": "Balanced",
+      "target": "min |FPR - FNR| (EER)",
+      "description": "False alarms and misses kept equal",
+      "tuning_fpr": 0.0775,
+      "tuning_fnr": 0.09
+    },
+    "high_precision": {
+      "threshold": 0.58,
+      "name": "High precision",
+      "target": "max Recall subject to FPR <= 0.01",
+      "description": "Fewest real photos wrongly flagged",
+      "tuning_fpr": 0.0092,
+      "tuning_fnr": 0.655
+    },
+    "high_recall": {
+      "threshold": 0.38,
+      "name": "High recall",
+      "target": "Recall >= 0.95 with lowest FPR",
+      "description": "Fewest AI images missed",
+      "tuning_fpr": 0.1258,
+      "tuning_fnr": 0.0433
+    },
+    "max_f1": {
+      "threshold": 0.4,
+      "name": "Maximum F1",
+      "target": "max F1-score",
+      "description": "Best balance of precision and recall",
+      "tuning_fpr": 0.1008,
+      "tuning_fnr": 0.06
+    },
+    "youden_j": {
+      "threshold": 0.4,
+      "name": "Youden's J",
+      "target": "max Youden's J-statistic",
+      "description": "Largest recall minus false-alarm rate",
+      "tuning_fpr": 0.1008,
+      "tuning_fnr": 0.06
+    }
+  }
+}

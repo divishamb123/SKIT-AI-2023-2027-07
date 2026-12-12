@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 COPY --from=builder /install /usr/local
 COPY services/image-service/app ./app
 COPY src/image_detector ./src/image_detector
+COPY config ./config
 COPY shared ./shared
 RUN useradd -m -u 1001 appuser && chown -R appuser:appuser /app
 USER appuser

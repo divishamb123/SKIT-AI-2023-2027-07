@@ -12,10 +12,18 @@ from fastapi.testclient import TestClient
 from PIL import Image
 import pytest
 
+from src.image_detector import api
 from src.image_detector.api import create_app
+from tests.image_stub import image_bytes, make_stub_service
 
 app = create_app()
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def stub_service(monkeypatch):
+    """Real API code with stand-in networks."""
+    monkeypatch.setattr(api, "_service", make_stub_service())
 
 
 # --------------------------------------------------------------------------
@@ -23,26 +31,17 @@ client = TestClient(app)
 # --------------------------------------------------------------------------
 @pytest.fixture
 def valid_png_bytes():
-    buf = io.BytesIO()
-    img = Image.new("RGB", (64, 64), color=(60, 120, 200))
-    img.save(buf, format="PNG")
-    return buf.getvalue()
+    return image_bytes((60, 120, 200), fmt="PNG")
 
 
 @pytest.fixture
 def valid_jpeg_bytes():
-    buf = io.BytesIO()
-    img = Image.new("RGB", (64, 64), color=(200, 100, 50))
-    img.save(buf, format="JPEG")
-    return buf.getvalue()
+    return image_bytes((200, 100, 50), fmt="JPEG")
 
 
 @pytest.fixture
 def valid_webp_bytes():
-    buf = io.BytesIO()
-    img = Image.new("RGB", (64, 64), color=(50, 180, 90))
-    img.save(buf, format="WEBP")
-    return buf.getvalue()
+    return image_bytes((50, 180, 90), fmt="WEBP")
 
 
 # --------------------------------------------------------------------------
@@ -54,7 +53,7 @@ def test_api_health_endpoint():
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
-    assert "ResNet" in data["model_name"]
+    assert "CNNDetection" in data["model_name"]
     assert "PNG" in data["supported_formats"]
 
 
@@ -195,7 +194,7 @@ def test_detect_image_corrupted_stream():
 
 
 def test_detect_image_dimension_too_small():
-    """Rule: Image below 16x16 minimum resolution rejected with HTTP 422."""
+    """Rule: Image below the 64x64 minimum resolution rejected with HTTP 422."""
     buf = io.BytesIO()
     tiny_img = Image.new("RGB", (8, 8), color=(255, 0, 0))
     tiny_img.save(buf, format="PNG")

@@ -12,7 +12,6 @@ interface ImageUploadDropzoneProps {
   maxFiles?: number;
   maxSizeBytes?: number; // default 15 MB
   disabled?: boolean;
-  onSampleLoad?: (type: 'real' | 'ai') => void;
 }
 
 const ALLOWED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -29,7 +28,6 @@ export function ImageUploadDropzone({
   maxFiles = DEFAULT_MAX_FILES,
   maxSizeBytes = DEFAULT_MAX_SIZE,
   disabled = false,
-  onSampleLoad,
 }: ImageUploadDropzoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -178,7 +176,7 @@ export function ImageUploadDropzone({
                 : 'Drop an image file here, or click to browse'}
             </p>
             <p className="text-xs text-gray-500 mt-1">
-              Supports PNG, JPEG, WEBP up to 15 MB {isMultiple ? `(Max ${maxFiles} images/batch)` : ''}
+              PNG, JPEG or WEBP, up to 15 MB, at least 64 × 64 px {isMultiple ? `(Max ${maxFiles} images/batch)` : ''}
             </p>
           </div>
         </div>
@@ -198,31 +196,6 @@ export function ImageUploadDropzone({
           >
             ✕
           </button>
-        </div>
-      )}
-
-      {/* Preset Buttons */}
-      {onSampleLoad && (
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span className="text-xs text-gray-500 font-medium">Quick Pre-loaded Samples:</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onSampleLoad('real')}
-              className="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
-            >
-              📷 Load Real Photo Sample
-            </button>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onSampleLoad('ai')}
-              className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
-            >
-              ⚡ Load AI Diffusion Sample
-            </button>
-          </div>
         </div>
       )}
 

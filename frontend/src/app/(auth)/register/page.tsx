@@ -116,7 +116,7 @@ export default function RegisterPage() {
       <AuthCard
         title="Create your account"
         subtitle="Access the multi-model synthetic content detection platform"
-        badge="Enterprise Access"
+        badge="Student project"
         footer={
           <p>
             Already have an account?{' '}
@@ -129,6 +129,11 @@ export default function RegisterPage() {
           </p>
         }
       >
+        <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          This is a demo. Your account is saved without encryption in this browser only,
+          so do not use a real password.
+        </p>
+
         {formError && (
           <FormAlert
             type="error"

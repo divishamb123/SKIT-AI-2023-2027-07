@@ -56,7 +56,7 @@ def test_cifake_train_val_test_counts(manifest_rows):
 
 
 def test_strict_50_50_class_balancing(manifest_rows):
-    for split_name in ["train", "val", "test"]:
+    for split_name in ["train", "val", "test", "holdout"]:
         sub = [r for r in manifest_rows if r["split"] == split_name]
         reals = sum(1 for r in sub if r["label"] == "0")
         fakes = sum(1 for r in sub if r["label"] == "1")

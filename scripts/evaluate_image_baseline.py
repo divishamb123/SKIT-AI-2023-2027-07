@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.image_detector.evaluator import GroupedImageEvaluator
+from src.image_detector.service import ImageDetectionService
 
 
 def print_banner(title: str) -> None:
@@ -36,13 +37,13 @@ def main():
     parser.add_argument(
         "--test_limit",
         type=int,
-        default=100,
+        default=1000,
         help="Limit per class for in-domain test split (CIFAKE)",
     )
     parser.add_argument(
         "--holdout_limit",
         type=int,
-        default=50,
+        default=500,
         help="Limit per generator for out-of-domain holdout split (GenImage)",
     )
     parser.add_argument(
@@ -62,10 +63,11 @@ def main():
     print_banner("IMAGE DETECTION BASELINE EVALUATION — GROUPED INPUT SAMPLES")
     print("Student:    Divisha Manak Bohra (23ESKCA038)")
     print("Modality:   Image AI Detection (ResNet-18 Baseline)")
-    print("Task:       Testing image inference using grouped input samples (Week 4)")
+    print("Task:       Testing image inference using grouped input samples")
     print(f"Manifest:   {args.manifest}")
 
-    evaluator = GroupedImageEvaluator()
+    service = ImageDetectionService(enable_ensemble=False)
+    evaluator = GroupedImageEvaluator(service=service)
     print(f"Hardware:   {evaluator.service.device}")
     print(f"Model Ver:  {evaluator.service.model_version}")
 
@@ -105,10 +107,10 @@ def main():
     start_eval = time.perf_counter()
 
     notes = (
-        "Baseline ResNet-18 classifier evaluated with initial weights on both in-domain "
-        "(CIFAKE test) and out-of-domain (GenImage holdout) grouped partitions. "
-        "Throughput and scaling confirmed across batch sizes up to 32. "
-        "Supervised fine-tuning and ensemble tuning scheduled for Sprint 3."
+        "ResNet-18 trained on the CIFAKE train split (scripts/train_image_model.py), "
+        "scored on samples of the CIFAKE test split and of GenImage. The GenImage rows "
+        "show how the baseline behaves on generators and image sizes it was not "
+        "trained on."
     )
 
     report = evaluator.evaluate_grouped_dataset(
@@ -160,7 +162,7 @@ def main():
     print(f"  ✓ JSON Report saved:  {args.output_json}")
     print(f"  ✓ Markdown Report:    {args.output_md}")
 
-    print_banner("SPRINT 2 WEEK 4 TASK COMPLETE & VERIFIED")
+    print_banner("DONE")
     return 0
 
 

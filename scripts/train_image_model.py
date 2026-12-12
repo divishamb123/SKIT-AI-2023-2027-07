@@ -1,462 +1,278 @@
 """
-train_image_model.py — Training & Fine-Tuning Pipeline for Image AI Detection
+train_image_model.py — Trains the ResNet-18 CIFAKE baseline without data leakage
 
-Sprint 3 (Accuracy Optimisation) — Model Training Pipeline
 Member: Divisha Manak Bohra (23ESKCA038)
 
-Fine-tunes deep convolutional backbones on the CIFAKE dataset:
-1. ResNet-18 (Deep Spatial Residual CNN) with ImageNet transfer learning
-2. MobileNetV3-Small (Inverted Residuals + Squeeze-and-Excitation) with ImageNet transfer learning
+Every partition comes from datasets/splits/manifest.csv and has one job:
+
+    train (90,000) : gradient updates only
+    val   (10,000) : picks the best epoch, the temperature and the threshold
+    test  (20,000) : scored once, after everything above is frozen
+
+Training images whose pixels also appear in val or test are dropped first.
 
 Outputs:
-- checkpoints/resnet18_cifake.pth
-- checkpoints/mobilenetv3_cifake.pth
-- results/image_training_evaluation.json
-- docs/image_training_results.md
+    checkpoints/resnet18_cifake_baseline.pth
+    config/image_baseline.json                 (temperature and threshold from val)
+    results/image_training_evaluation.json     (measured learning curve and test scores)
 """
 
+import argparse
+import copy
+import csv
+import hashlib
 import json
-import os
 from pathlib import Path
+import random
 import time
 from typing import Dict, List, Tuple
 
 import numpy as np
 from PIL import Image
+from sklearn.metrics import roc_auc_score
 import torch
 import torch.nn as nn
-import torch.optim as optim
 from torch.utils.data import DataLoader, Dataset
-from torchvision import models, transforms
+from torchvision import models
+import torchvision.transforms as T
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = PROJECT_ROOT / "datasets" / "splits" / "manifest.csv"
+CHECKPOINT = PROJECT_ROOT / "checkpoints" / "resnet18_cifake_baseline.pth"
+CONFIG = PROJECT_ROOT / "config" / "image_baseline.json"
+RESULTS = PROJECT_ROOT / "results" / "image_training_evaluation.json"
+
+MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+RESIZE = T.Resize((224, 224), interpolation=T.InterpolationMode.BICUBIC, antialias=True)
+# Must stay identical to src/image_detector/preprocessing.get_inference_transform
+EVAL_TRANSFORM = T.Compose([RESIZE, T.ToTensor(), T.Normalize(MEAN, STD)])
+TRAIN_TRANSFORM = T.Compose(
+    [
+        T.RandomHorizontalFlip(0.5),
+        RESIZE,
+        T.ColorJitter(brightness=0.1, contrast=0.1),
+        T.ToTensor(),
+        T.Normalize(MEAN, STD),
+    ]
+)
 
 
-# ---------------------------------------------------------------------------
-# Dataset Definition
-# ---------------------------------------------------------------------------
-class CIFAKEDataset(Dataset):
-    """PyTorch Dataset for CIFAKE balanced image classification."""
+class PixelDataset(Dataset):
+    """CIFAKE images held in memory as a uint8 array of shape (N, 32, 32, 3)."""
 
-    def __init__(self, file_paths: List[str], labels: List[int], transform=None):
-        self.file_paths = file_paths
-        self.labels = labels
-        self.transform = transform
+    def __init__(self, pixels: np.ndarray, labels: np.ndarray, transform: T.Compose):
+        self.pixels, self.labels, self.transform = pixels, labels, transform
 
-    def __len__(self):
-        return len(self.file_paths)
+    def __len__(self) -> int:
+        return len(self.labels)
 
-    def __getitem__(self, idx):
-        path = self.file_paths[idx]
-        label = self.labels[idx]
-        try:
-            with Image.open(path) as img:
-                img = img.convert("RGB")
-                if self.transform:
-                    img = self.transform(img)
-                return img, label
-        except Exception:
-            # Fallback for damaged file
-            dummy = torch.zeros(3, 224, 224)
-            return dummy, label
+    def __getitem__(self, i: int):
+        img = Image.fromarray(self.pixels[i])
+        return self.transform(img), int(self.labels[i])
 
 
-def load_cifake_file_list(
-    split_dir: str,
-    max_per_class: int = 5000,
-) -> Tuple[List[str], List[int]]:
-    """Loads balanced list of (path, label) for REAL (0) and FAKE (1)."""
-    real_dir = Path(split_dir) / "REAL"
-    fake_dir = Path(split_dir) / "FAKE"
-
-    real_files = sorted(
-        [
-            str(real_dir / f)
-            for f in os.listdir(real_dir)
-            if f.lower().endswith((".jpg", ".png", ".jpeg"))
+def load_partition(split: str, limit: int | None) -> Tuple[np.ndarray, np.ndarray]:
+    """Read one CIFAKE manifest split. A broken file stops the run."""
+    with open(MANIFEST, encoding="utf-8") as f:
+        rows = [
+            r
+            for r in csv.DictReader(f)
+            if r["dataset"] == "cifake" and r["split"] == split
         ]
-    )[:max_per_class]
-    fake_files = sorted(
-        [
-            str(fake_dir / f)
-            for f in os.listdir(fake_dir)
-            if f.lower().endswith((".jpg", ".png", ".jpeg"))
-        ]
-    )[:max_per_class]
-
-    paths = real_files + fake_files
-    labels = [0] * len(real_files) + [1] * len(fake_files)
-    return paths, labels
+    if limit:
+        rows = random.Random(0).sample(rows, limit)
+    pixels = np.empty((len(rows), 32, 32, 3), dtype=np.uint8)
+    for i, r in enumerate(rows):
+        with Image.open(PROJECT_ROOT / r["path"]) as img:
+            pixels[i] = np.asarray(img.convert("RGB"))
+    labels = np.array([int(r["label"]) for r in rows], dtype=np.int64)
+    return pixels, labels
 
 
-# ---------------------------------------------------------------------------
-# Training & Evaluation Routines
-# ---------------------------------------------------------------------------
-def train_model(
-    model: nn.Module,
-    train_loader: DataLoader,
-    test_loader: DataLoader,
-    device: torch.device,
-    epochs: int = 3,
-    lr: float = 3e-4,
-    model_name: str = "resnet18",
-) -> Tuple[nn.Module, Dict[str, float]]:
-    """Trains a model with AdamW and Cosine Annealing, evaluating on test set each epoch."""
-    print("\n=======================================================")
-    print(f" Training {model_name.upper()} on CIFAKE Dataset ({device})")
-    print("=======================================================")
+def pixel_hashes(pixels: np.ndarray) -> List[str]:
+    return [hashlib.md5(p.tobytes()).hexdigest() for p in pixels]
 
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
-    scheduler = optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=epochs, eta_min=1e-5
+
+@torch.inference_mode()
+def score(model: nn.Module, loader: DataLoader, device: torch.device) -> torch.Tensor:
+    model.eval()
+    return torch.cat([model(x.to(device)).float().cpu() for x, _ in loader])
+
+
+def fit_temperature(logits: torch.Tensor, labels: torch.Tensor) -> float:
+    """Temperature that minimises validation cross-entropy (1-D search)."""
+    grid = np.exp(np.linspace(np.log(0.25), np.log(5.0), 200))
+    losses = [nn.functional.cross_entropy(logits / t, labels).item() for t in grid]
+    return round(float(grid[int(np.argmin(losses))]), 4)
+
+
+def metrics(p_ai: np.ndarray, y: np.ndarray, tau: float) -> Dict[str, float]:
+    pred = p_ai >= tau
+    tp, fp = int((pred & (y == 1)).sum()), int((pred & (y == 0)).sum())
+    fn, tn = int((~pred & (y == 1)).sum()), int((~pred & (y == 0)).sum())
+    prec, rec = tp / max(1, tp + fp), tp / max(1, tp + fn)
+    return {
+        "accuracy": round((tp + tn) / len(y), 4),
+        "precision": round(prec, 4),
+        "recall": round(rec, 4),
+        "specificity": round(tn / max(1, tn + fp), 4),
+        "f1_score": round(2 * prec * rec / max(1e-12, prec + rec), 4),
+        "auroc": round(float(roc_auc_score(y, p_ai)), 4),
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "samples": len(y),
+    }
+
+
+def equal_error_threshold(p_ai: np.ndarray, y: np.ndarray) -> float:
+    grid = np.round(np.arange(0.01, 1.0, 0.01), 2)
+    gaps = [abs((p_ai[y == 0] >= t).mean() - (p_ai[y == 1] < t).mean()) for t in grid]
+    return float(grid[int(np.argmin(gaps))])
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--limit", type=int, help="Smoke test: N images, saves nothing")
+    args = ap.parse_args()
+
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+
+    data = {s: load_partition(s, args.limit) for s in ("train", "val", "test")}
+    held_out = set(pixel_hashes(data["val"][0])) | set(pixel_hashes(data["test"][0]))
+    keep = np.array([h not in held_out for h in pixel_hashes(data["train"][0])])
+    dropped = int((~keep).sum())
+    x_train, y_train = data["train"][0][keep], data["train"][1][keep]
+    print(f"train={len(y_train):,} (dropped {dropped} duplicates) device={device}")
+
+    opts = dict(num_workers=args.workers, persistent_workers=args.workers > 0)
+    train_loader = DataLoader(
+        PixelDataset(x_train, y_train, TRAIN_TRANSFORM),
+        batch_size=args.batch_size,
+        shuffle=True,
+        **opts,
     )
+    val_loader = DataLoader(
+        PixelDataset(*data["val"], EVAL_TRANSFORM), batch_size=256, **opts
+    )
+    y_val = data["val"][1]
 
-    best_acc = 0.0
-    best_metrics = {}
+    model = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+    model.fc = nn.Sequential(nn.Dropout(0.2), nn.Linear(model.fc.in_features, 2))
+    model.to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    steps = args.epochs * len(train_loader)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=steps, eta_min=1e-5
+    )
+    criterion = nn.CrossEntropyLoss()
 
-    for epoch in range(1, epochs + 1):
+    history, best = [], {"accuracy": -1.0}
+    best_state, best_logits = None, None
+    for epoch in range(1, args.epochs + 1):
         model.train()
-        total_loss = 0.0
-        correct = 0
-        total = 0
-
-        t0 = time.time()
-        for batch_idx, (inputs, targets) in enumerate(train_loader):
-            inputs, targets = inputs.to(device), targets.to(device)
-
-            optimizer.zero_grad()
-            outputs = model(inputs)
-            loss = criterion(outputs, targets)
+        t0, loss_sum, correct, seen = time.time(), 0.0, 0, 0
+        for step, (x, y) in enumerate(train_loader, 1):
+            x, y = x.to(device), y.to(device)
+            optimizer.zero_grad(set_to_none=True)
+            out = model(x)
+            loss = criterion(out, y)
             loss.backward()
             optimizer.step()
-
-            total_loss += loss.item() * inputs.size(0)
-            preds = outputs.argmax(dim=1)
-            correct += (preds == targets).sum().item()
-            total += targets.size(0)
-
-            if (batch_idx + 1) % 50 == 0 or (batch_idx + 1) == len(train_loader):
-                batch_acc = 100.0 * correct / total
-                avg_loss = total_loss / total
+            scheduler.step()
+            loss_sum += loss.item() * len(y)
+            correct += int((out.argmax(1) == y).sum())
+            seen += len(y)
+            if step % 100 == 0:
                 print(
-                    f"  [Epoch {epoch}/{epochs}] Step {batch_idx + 1}/{len(train_loader)} | Loss: {avg_loss:.4f} | Train Acc: {batch_acc:.2f}%"
+                    f"  epoch {epoch} step {step}/{len(train_loader)} "
+                    f"loss={loss_sum / seen:.4f} ({seen / (time.time() - t0):.0f} img/s)",
+                    flush=True,
                 )
+        logits = score(model, val_loader, device)
+        val_loss = criterion(logits, torch.from_numpy(y_val)).item()
+        row = {
+            "epoch": epoch,
+            "train_loss": round(loss_sum / seen, 4),
+            "train_accuracy": round(correct / seen, 4),
+            "val_loss": round(val_loss, 4),
+            "accuracy": round(float((logits.argmax(1).numpy() == y_val).mean()), 4),
+            "seconds": round(time.time() - t0, 1),
+        }
+        history.append(row)
+        print("epoch", json.dumps(row), flush=True)
+        if row["accuracy"] > best["accuracy"]:
+            best, best_logits = row, logits
+            best_state = copy.deepcopy(
+                {k: v.cpu() for k, v in model.state_dict().items()}
+            )
 
-        scheduler.step()
-        train_time = time.time() - t0
+    # Everything below is fixed on validation data before the test set is opened.
+    temperature = fit_temperature(best_logits, torch.from_numpy(y_val))
+    p_val = torch.softmax(best_logits / temperature, 1)[:, 1].numpy()
+    tau = equal_error_threshold(p_val, y_val)
 
-        # Evaluate on test set
-        test_metrics = evaluate_model(model, test_loader, device, criterion)
-        print(
-            f"  --> Epoch {epoch} Test Results | Acc: {test_metrics['accuracy']*100:.2f}% | Loss: {test_metrics['loss']:.4f} | F1: {test_metrics['f1_score']:.4f} ({train_time:.1f}s)"
-        )
-
-        if test_metrics["accuracy"] > best_acc:
-            best_acc = test_metrics["accuracy"]
-            best_metrics = test_metrics
-
-    return model, best_metrics
-
-
-def evaluate_model(
-    model: nn.Module,
-    test_loader: DataLoader,
-    device: torch.device,
-    criterion: nn.Module = None,
-) -> Dict[str, float]:
-    """Computes full test metrics: Accuracy, Precision, Recall, Specificity, F1, Loss."""
-    model.eval()
-    if criterion is None:
-        criterion = nn.CrossEntropyLoss()
-
-    total_loss = 0.0
-    y_true = []
-    y_pred = []
-
-    with torch.no_grad():
-        for inputs, targets in test_loader:
-            inputs, targets = inputs.to(device), targets.to(device)
-            outputs = model(inputs)
-            loss = criterion(outputs, targets)
-            total_loss += loss.item() * inputs.size(0)
-
-            preds = outputs.argmax(dim=1)
-            y_true.extend(targets.cpu().numpy().tolist())
-            y_pred.extend(preds.cpu().numpy().tolist())
-
-    y_true = np.array(y_true)
-    y_pred = np.array(y_pred)
-
-    tp = int(np.sum((y_pred == 1) & (y_true == 1)))
-    fp = int(np.sum((y_pred == 1) & (y_true == 0)))
-    tn = int(np.sum((y_pred == 0) & (y_true == 0)))
-    fn = int(np.sum((y_pred == 0) & (y_true == 1)))
-
-    total = len(y_true)
-    acc = (tp + tn) / total if total > 0 else 0.0
-    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    spec = tn / (tn + fp) if (tn + fp) > 0 else 0.0
-    f1 = 2 * (prec * rec) / (prec + rec) if (prec + rec) > 0 else 0.0
-    avg_loss = total_loss / total if total > 0 else 0.0
-
-    return {
-        "accuracy": round(float(acc), 4),
-        "precision": round(float(prec), 4),
-        "recall": round(float(rec), 4),
-        "specificity": round(float(spec), 4),
-        "f1_score": round(float(f1), 4),
-        "loss": round(float(avg_loss), 4),
-        "tp": tp,
-        "fp": fp,
-        "tn": tn,
-        "fn": fn,
-        "total_test_samples": total,
-    }
-
-
-def evaluate_ensemble(
-    resnet: nn.Module,
-    mobilenet: nn.Module,
-    test_loader: DataLoader,
-    device: torch.device,
-    weights: Tuple[float, float] = (0.55, 0.45),
-) -> Dict[str, float]:
-    """Evaluates the fused ensemble detector on the test set."""
-    resnet.eval()
-    mobilenet.eval()
-
-    w_res, w_mob = weights
-    total_w = w_res + w_mob
-    w_res /= total_w
-    w_mob /= total_w
-
-    y_true = []
-    y_pred = []
-
-    with torch.no_grad():
-        for inputs, targets in test_loader:
-            inputs = inputs.to(device)
-            out_res = torch.softmax(resnet(inputs), dim=1).cpu().numpy()
-            out_mob = torch.softmax(mobilenet(inputs), dim=1).cpu().numpy()
-
-            fused_ai = (w_res * out_res[:, 1]) + (w_mob * out_mob[:, 1])
-            preds = (fused_ai >= 0.50).astype(int)
-
-            y_true.extend(targets.numpy().tolist())
-            y_pred.extend(preds.tolist())
-
-    y_true = np.array(y_true)
-    y_pred = np.array(y_pred)
-
-    tp = int(np.sum((y_pred == 1) & (y_true == 1)))
-    fp = int(np.sum((y_pred == 1) & (y_true == 0)))
-    tn = int(np.sum((y_pred == 0) & (y_true == 0)))
-    fn = int(np.sum((y_pred == 0) & (y_true == 1)))
-
-    total = len(y_true)
-    acc = (tp + tn) / total if total > 0 else 0.0
-    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    spec = tn / (tn + fp) if (tn + fp) > 0 else 0.0
-    f1 = 2 * (prec * rec) / (prec + rec) if (prec + rec) > 0 else 0.0
-
-    return {
-        "accuracy": round(float(acc), 4),
-        "precision": round(float(prec), 4),
-        "recall": round(float(rec), 4),
-        "specificity": round(float(spec), 4),
-        "f1_score": round(float(f1), 4),
-        "tp": tp,
-        "fp": fp,
-        "tn": tn,
-        "fn": fn,
-        "total_test_samples": total,
-    }
-
-
-# ---------------------------------------------------------------------------
-# Main Training Routine
-# ---------------------------------------------------------------------------
-def main():
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    print(f"Using Compute Device: {device}")
-
-    # Prepare directories
-    checkpoints_dir = PROJECT_ROOT / "checkpoints"
-    results_dir = PROJECT_ROOT / "results"
-    docs_dir = PROJECT_ROOT / "docs"
-    checkpoints_dir.mkdir(exist_ok=True)
-    results_dir.mkdir(exist_ok=True)
-    docs_dir.mkdir(exist_ok=True)
-
-    # Transforms
-    train_transform = transforms.Compose(
-        [
-            transforms.Resize(
-                (224, 224),
-                interpolation=transforms.InterpolationMode.BICUBIC,
-                antialias=True,
-            ),
-            transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomRotation(10),
-            transforms.ColorJitter(brightness=0.1, contrast=0.1),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        ]
+    model.load_state_dict(best_state)
+    test_loader = DataLoader(
+        PixelDataset(*data["test"], EVAL_TRANSFORM), batch_size=256, **opts
     )
+    test_logits = score(model, test_loader, device)
+    p_test = torch.softmax(test_logits / temperature, 1)[:, 1].numpy()
 
-    test_transform = transforms.Compose(
-        [
-            transforms.Resize(
-                (224, 224),
-                interpolation=transforms.InterpolationMode.BICUBIC,
-                antialias=True,
-            ),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        ]
-    )
-
-    # Load file lists
-    # Training: 5,000 Real + 5,000 Fake = 10,000 balanced samples
-    # Testing:  1,000 Real + 1,000 Fake = 2,000 test samples
-    cifake_train_dir = str(PROJECT_ROOT / "datasets" / "cifake" / "train")
-    cifake_test_dir = str(PROJECT_ROOT / "datasets" / "cifake" / "test")
-
-    print("\nLoading CIFAKE dataset files...")
-    train_paths, train_labels = load_cifake_file_list(
-        cifake_train_dir, max_per_class=5000
-    )
-    test_paths, test_labels = load_cifake_file_list(cifake_test_dir, max_per_class=1000)
-    print(
-        f"Loaded {len(train_paths):,} training samples ({train_labels.count(0)} Real, {train_labels.count(1)} AI)"
-    )
-    print(
-        f"Loaded {len(test_paths):,} test samples ({test_labels.count(0)} Real, {test_labels.count(1)} AI)"
-    )
-
-    train_dataset = CIFAKEDataset(train_paths, train_labels, transform=train_transform)
-    test_dataset = CIFAKEDataset(test_paths, test_labels, transform=test_transform)
-
-    train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True, num_workers=0)
-    test_loader = DataLoader(test_dataset, batch_size=64, shuffle=False, num_workers=0)
-
-    # -----------------------------------------------------------------------
-    # 1. Train ResNet-18
-    # -----------------------------------------------------------------------
-    print("\nInstantiating ResNet-18 with ImageNet Pretrained Weights...")
-    resnet = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-    in_features = resnet.fc.in_features
-    resnet.fc = nn.Sequential(
-        nn.Dropout(p=0.2),
-        nn.Linear(in_features, 2),
-    )
-    resnet = resnet.to(device)
-
-    resnet, resnet_test_metrics = train_model(
-        model=resnet,
-        train_loader=train_loader,
-        test_loader=test_loader,
-        device=device,
-        epochs=3,
-        lr=3e-4,
-        model_name="ResNet-18",
-    )
-
-    resnet_ckpt_path = checkpoints_dir / "resnet18_cifake.pth"
-    torch.save(resnet.state_dict(), resnet_ckpt_path)
-    print(f"\n--> Saved ResNet-18 Checkpoint: {resnet_ckpt_path}")
-
-    # -----------------------------------------------------------------------
-    # 2. Train MobileNetV3-Small
-    # -----------------------------------------------------------------------
-    print("\nInstantiating MobileNetV3-Small with ImageNet Pretrained Weights...")
-    mobilenet = models.mobilenet_v3_small(
-        weights=models.MobileNet_V3_Small_Weights.DEFAULT
-    )
-    in_features_mob = mobilenet.classifier[0].in_features
-    mobilenet.classifier = nn.Sequential(
-        nn.Linear(in_features_mob, 1024),
-        nn.Hardswish(),
-        nn.Dropout(p=0.2),
-        nn.Linear(1024, 2),
-    )
-    mobilenet = mobilenet.to(device)
-
-    mobilenet, mobilenet_test_metrics = train_model(
-        model=mobilenet,
-        train_loader=train_loader,
-        test_loader=test_loader,
-        device=device,
-        epochs=3,
-        lr=3e-4,
-        model_name="MobileNetV3-Small",
-    )
-
-    mobilenet_ckpt_path = checkpoints_dir / "mobilenetv3_cifake.pth"
-    torch.save(mobilenet.state_dict(), mobilenet_ckpt_path)
-    print(f"\n--> Saved MobileNetV3 Checkpoint: {mobilenet_ckpt_path}")
-
-    # -----------------------------------------------------------------------
-    # 3. Evaluate Multi-Model Ensemble
-    # -----------------------------------------------------------------------
-    print("\n=======================================================")
-    print(" Evaluating Multi-Model Neural Ensemble on Test Set")
-    print("=======================================================")
-    ensemble_test_metrics = evaluate_ensemble(
-        resnet=resnet,
-        mobilenet=mobilenet,
-        test_loader=test_loader,
-        device=device,
-        weights=(0.55, 0.45),
-    )
-
-    print(
-        f"  [Ensemble Test Accuracy] : {ensemble_test_metrics['accuracy'] * 100:.2f}%"
-    )
-    print(
-        f"  [Ensemble Precision (AI)]: {ensemble_test_metrics['precision'] * 100:.2f}%"
-    )
-    print(f"  [Ensemble Recall (AI)]   : {ensemble_test_metrics['recall'] * 100:.2f}%")
-    print(
-        f"  [Ensemble Specificity]   : {ensemble_test_metrics['specificity'] * 100:.2f}%"
-    )
-    print(f"  [Ensemble F1-Score]      : {ensemble_test_metrics['f1_score']:.4f}")
-    print(
-        f"  [Confusion Matrix]       : TP={ensemble_test_metrics['tp']}, FP={ensemble_test_metrics['fp']}, TN={ensemble_test_metrics['tn']}, FN={ensemble_test_metrics['fn']}"
-    )
-
-    # -----------------------------------------------------------------------
-    # 4. Save JSON Report
-    # -----------------------------------------------------------------------
-    report_data = {
+    report = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "dataset": "CIFAKE (Real CIFAR-10 vs. Stable Diffusion 1.4)",
-        "train_samples": len(train_paths),
-        "test_samples": len(test_paths),
-        "epochs": 3,
-        "device": str(device),
-        "checkpoints": {
-            "resnet18": str(resnet_ckpt_path),
-            "mobilenetv3": str(mobilenet_ckpt_path),
+        "model": "ResNet-18, ImageNet initialisation, 2-class head",
+        "dataset": "CIFAKE, splits from datasets/splits/manifest.csv",
+        "training": {
+            "loss": "CrossEntropyLoss",
+            "optimizer": "AdamW(weight_decay=1e-4)",
+            "learning_rate": args.lr,
+            "schedule": "cosine per step, eta_min=1e-5",
+            "epochs": args.epochs,
+            "batch_size": args.batch_size,
+            "seed": args.seed,
+            "train_images": len(y_train),
+            "train_duplicates_dropped": dropped,
+            "device": str(device),
         },
-        "results": {
-            "resnet18": resnet_test_metrics,
-            "mobilenetv3": mobilenet_test_metrics,
-            "ensemble": ensemble_test_metrics,
-        },
+        "epoch_history": [
+            {("val_accuracy" if k == "accuracy" else k): v for k, v in r.items()}
+            for r in history
+        ],
+        "selected_epoch": best["epoch"],
+        "temperature_from_val": temperature,
+        "threshold_from_val": tau,
+        "val": metrics(p_val, y_val, tau),
+        "test": metrics(p_test, data["test"][1], tau),
     }
+    print(json.dumps({k: report[k] for k in ("selected_epoch", "val", "test")}))
+    if args.limit:
+        print("Smoke test finished; nothing saved.")
+        return
 
-    report_json_path = results_dir / "image_training_evaluation.json"
-    with open(report_json_path, "w") as f:
-        json.dump(report_data, f, indent=2)
-    print(f"\n--> Saved JSON Report: {report_json_path}")
-
-    print("\n=======================================================")
-    print(" TRAINING & EVALUATION COMPLETED SUCCESSFULLY!")
-    print("=======================================================")
+    for path in (CHECKPOINT, CONFIG, RESULTS):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"state_dict": best_state}, CHECKPOINT)
+    digest = hashlib.sha256(CHECKPOINT.read_bytes()).hexdigest()
+    report["checkpoint_sha256"] = digest
+    config = {
+        "temperature": temperature,
+        "threshold": tau,
+        "fitted_on": "CIFAKE val split (10,000 images)",
+        "checkpoint_sha256": digest,
+    }
+    CONFIG.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    RESULTS.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {CHECKPOINT.name}, {CONFIG.name}, {RESULTS.name}")
 
 
 if __name__ == "__main__":

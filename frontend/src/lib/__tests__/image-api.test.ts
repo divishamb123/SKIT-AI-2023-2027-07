@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { AxiosError, AxiosResponse } from 'axios';
 import {
+  describeImageError,
   detectImage,
   detectImageBase64,
   detectImageBatch,
@@ -8,7 +10,7 @@ import {
 } from '../api';
 import {
   ImageDetectionResponse,
-  BatchImageDetectionResponse,
+  RawBatchImageDetectionResponse,
   ThresholdProfilesResponse,
 } from '@/types/image-detection';
 
@@ -27,7 +29,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
       image_metadata: { width: 512, height: 512, channels: 3, format: 'PNG' },
       latency_ms: 14.5,
       device: 'mps',
-      model_version: 'baseline-resnet18-v1.0',
+      model_version: 'ensemble-cnndetection-grag2021-v2.0',
       request_id: 'test-req-001',
     };
 
@@ -49,7 +51,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
     expect(result).toEqual(mockResponse);
     expect(result.verdict).toBe('AI_GENERATED');
     expect(result.confidence).toBe(0.9942);
-    expect(result.model_version).toBe('baseline-resnet18-v1.0');
+    expect(result.model_version).toBe('ensemble-cnndetection-grag2021-v2.0');
     expect(result.request_id).toBe('test-req-001');
   });
 
@@ -63,7 +65,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
       image_metadata: { width: 256, height: 256, channels: 3, format: 'JPEG' },
       latency_ms: 8.2,
       device: 'mps',
-      model_version: 'baseline-resnet18-v1.0',
+      model_version: 'ensemble-cnndetection-grag2021-v2.0',
       request_id: 'test-req-002',
     };
 
@@ -92,38 +94,26 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
   });
 
   it('detectImageBatch uploads multiple files via multipart form-data with batch ceiling verification', async () => {
-    const mockBatchResponse: BatchImageDetectionResponse = {
-      batch_size: 2,
-      successful_count: 2,
-      failed_count: 0,
-      results: [
-        {
-          index: 0,
-          filename: 'image_1.png',
-          verdict: 'REAL',
-          is_ai: false,
-          confidence: 0.92,
-          probabilities: { real: 0.92, ai_generated: 0.08 },
-          image_metadata: { width: 128, height: 128, channels: 3, format: 'PNG' },
-          latency_ms: 6.4,
-        },
-        {
-          index: 1,
-          filename: 'image_2.png',
-          verdict: 'AI_GENERATED',
-          is_ai: true,
-          confidence: 0.98,
-          probabilities: { real: 0.02, ai_generated: 0.98 },
-          image_metadata: { width: 128, height: 128, channels: 3, format: 'PNG' },
-          latency_ms: 6.8,
-        },
+    const item = (filename: string, pAi: number) => ({
+      filename,
+      verdict: pAi >= 0.5 ? ('AI_GENERATED' as const) : ('REAL' as const),
+      is_ai: pAi >= 0.5,
+      confidence: Math.abs(2 * pAi - 1),
+      probabilities: { real: 1 - pAi, ai_generated: pAi },
+      image_metadata: { width: 128, height: 128, channels: 3, format: 'PNG' },
+      latency_ms: 10,
+    });
+    // Field names as returned by POST /api/detect/image/batch.
+    const mockBatchResponse: RawBatchImageDetectionResponse = {
+      batch_id: 'test-batch-001',
+      results: [item('image_1.png', 0.08), item('image_3.png', 0.98)],
+      errors: [
+        { index: 1, filename: 'image_2.png', error_code: 'CORRUPTED_IMAGE', message: 'bad' },
       ],
-      errors: [],
-      total_latency_ms: 13.2,
-      avg_latency_ms: 6.6,
-      throughput_fps: 151.5,
+      summary: { total_submitted: 3, successful_count: 2, failed_count: 1 },
+      batch_latency_ms: 20,
+      avg_latency_per_image_ms: 10,
       device: 'mps',
-      request_id: 'test-batch-001',
     };
 
     const mockPost = vi.spyOn(imageApiClient, 'post').mockResolvedValueOnce({
@@ -140,20 +130,22 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
       expect.any(FormData),
       expect.objectContaining({
         headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 60000,
+        timeout: 180000,
       })
     );
-    expect(result.batch_size).toBe(2);
-    expect(result.successful_count).toBe(2);
-    expect(result.results).toHaveLength(2);
-    expect(result.errors).toHaveLength(0);
-    expect(result.throughput_fps).toBe(151.5);
+    expect(result.batch_size).toBe(3);
+    expect(result.results.map((r) => r.index)).toEqual([0, 2]);
+    expect(result.errors).toEqual([
+      { index: 1, filename: 'image_2.png', error_code: 'CORRUPTED_IMAGE', error_message: 'bad' },
+    ]);
+    expect(result.throughput_fps).toBe(100);
+    expect(result.request_id).toBe('test-batch-001');
   });
 
-  it('getThresholdProfiles fetches calibrated Sprint 3 operating profiles and temperature', async () => {
+  it('getThresholdProfiles fetches calibrated Sprint 3 operating profiles', async () => {
     const mockProfiles: ThresholdProfilesResponse = {
       default_profile: 'balanced',
-      optimal_temperature: 0.55,
+      fitted_on: 'tuning split',
       profiles: {
         balanced: {
           profile_name: 'balanced',
@@ -174,7 +166,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
     const result = await getThresholdProfiles();
     expect(mockGet).toHaveBeenCalledWith('/api/detect/image/profiles');
     expect(result.default_profile).toBe('balanced');
-    expect(result.optimal_temperature).toBe(0.55);
+    expect(result.fitted_on).toBe('tuning split');
     expect(result.profiles.balanced.optimal_threshold).toBe(0.47);
   });
 
@@ -189,7 +181,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
         image_metadata: { width: 224, height: 224, channels: 3, format: 'PNG' },
         latency_ms: 12.1,
         device: 'mps',
-        model_version: 'ensemble-resnet18-mobilenetv3-v1.0',
+        model_version: 'ensemble-cnndetection-grag2021-v2.0',
         request_id: 'req-w5',
       },
     });
@@ -204,5 +196,15 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
         params: { profile: 'high_precision', threshold: 0.85 },
       })
     );
+  });
+
+  it('describeImageError shows the service message and reports an offline service', () => {
+    const notReady = new AxiosError('failed');
+    notReady.response = {
+      status: 503,
+      data: { detail: { error_code: 'MODEL_NOT_READY', message: 'Detector weights not found' } },
+    } as AxiosResponse;
+    expect(describeImageError(notReady)).toBe('Detector weights not found');
+    expect(describeImageError(new AxiosError('Network Error'))).toContain('did not answer');
   });
 });

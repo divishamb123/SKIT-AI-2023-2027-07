@@ -7,7 +7,6 @@ export interface User {
   name: string;
   email: string;
   role: string;
-  avatarUrl?: string;
   department?: string;
   createdAt: string;
 }
@@ -16,7 +15,6 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
-  isLoading: boolean;
   login: (
     email: string,
     password: string,
@@ -41,6 +39,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const STORAGE_KEY_USER = 'aiforensics_user';
 const STORAGE_KEY_TOKEN = 'aiforensics_token';
 
+const DEMO_PASSWORD = 'Password@123';
+
 // Realistic enterprise accounts for forensic investigation
 const DEMO_ACCOUNTS: Record<string, { user: User; passwordHash: string }> = {
   'analyst@aiforensics.io': {
@@ -52,7 +52,7 @@ const DEMO_ACCOUNTS: Record<string, { user: User; passwordHash: string }> = {
       department: 'Digital Media Forensics',
       createdAt: '2026-01-15T09:00:00Z',
     },
-    passwordHash: 'Password@123',
+    passwordHash: DEMO_PASSWORD,
   },
   'security@aiforensics.io': {
     user: {
@@ -63,7 +63,7 @@ const DEMO_ACCOUNTS: Record<string, { user: User; passwordHash: string }> = {
       department: 'Synthetic Threat Detection',
       createdAt: '2026-01-15T09:00:00Z',
     },
-    passwordHash: 'Password@123',
+    passwordHash: DEMO_PASSWORD,
   },
   'auditor@aiforensics.io': {
     user: {
@@ -74,21 +74,18 @@ const DEMO_ACCOUNTS: Record<string, { user: User; passwordHash: string }> = {
       department: 'Authenticity & Standards',
       createdAt: '2026-01-15T09:00:00Z',
     },
-    passwordHash: 'Password@123',
-  },
-  // Backward compatibility alias
-  'divisha@skit.ac.in': {
-    user: {
-      id: 'usr-inv-01',
-      name: 'Alex Rivera',
-      email: 'analyst@aiforensics.io',
-      role: 'Lead Forensics Investigator',
-      department: 'Digital Media Forensics',
-      createdAt: '2026-01-15T09:00:00Z',
-    },
-    passwordHash: 'Password@123',
+    passwordHash: DEMO_PASSWORD,
   },
 };
+
+// Older sign-in address for the same demo account
+DEMO_ACCOUNTS['divisha@skit.ac.in'] = DEMO_ACCOUNTS['analyst@aiforensics.io'];
+
+// Demo token; it is not signed and no server checks it
+const createDemoToken = (user: User) =>
+  `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(
+    JSON.stringify({ sub: user.id, email: user.email })
+  )}.mockSignature`;
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Lazy initial state avoids cascading render warning in React 19
@@ -111,15 +108,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
-  const [isLoading, setIsLoading] = useState(false);
-
   const login = async (
     email: string,
     password: string,
     remember = true
   ): Promise<{ success: boolean; error?: string }> => {
-    setIsLoading(true);
-
     // Simulate realistic network roundtrip
     await new Promise((resolve) => setTimeout(resolve, 600));
 
@@ -131,7 +124,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (matchedDemo) {
       if (matchedDemo.passwordHash !== password) {
-        setIsLoading(false);
         return {
           success: false,
           error: 'Invalid password for this account. (Hint: demo password is Password@123)',
@@ -145,7 +137,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const customUsers = customUsersJson ? JSON.parse(customUsersJson) : {};
         if (customUsers[normalizedEmail]) {
           if (customUsers[normalizedEmail].password !== password) {
-            setIsLoading(false);
             return {
               success: false,
               error: 'Invalid password. Please check your credentials.',
@@ -154,7 +145,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           authenticatedUser = customUsers[normalizedEmail].user;
         } else {
           // Reject unknown account
-          setIsLoading(false);
           return {
             success: false,
             error:
@@ -162,7 +152,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           };
         }
       } catch {
-        setIsLoading(false);
         return {
           success: false,
           error: 'Authentication failed due to local storage error.',
@@ -171,17 +160,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (!authenticatedUser) {
-      setIsLoading(false);
       return {
         success: false,
         error: 'Authentication failed. Please verify credentials.',
       };
     }
 
-    // Success: issue simulated JWT bearer token
-    const mockToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(
-      JSON.stringify({ sub: authenticatedUser.id, email: authenticatedUser.email })
-    )}.mockSignature`;
+    const mockToken = createDemoToken(authenticatedUser);
 
     setUser(authenticatedUser);
     setToken(mockToken);
@@ -195,7 +180,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    setIsLoading(false);
     return { success: true };
   };
 
@@ -204,13 +188,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string
   ): Promise<{ success: boolean; error?: string }> => {
-    setIsLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 700));
 
     const normalizedEmail = email.trim().toLowerCase();
 
     if (DEMO_ACCOUNTS[normalizedEmail]) {
-      setIsLoading(false);
       return {
         success: false,
         error: 'An account with this institutional email already exists. Please log in.',
@@ -222,7 +204,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const customUsers = customUsersJson ? JSON.parse(customUsersJson) : {};
 
       if (customUsers[normalizedEmail]) {
-        setIsLoading(false);
         return {
           success: false,
           error: 'An account with this email is already registered. Please sign in.',
@@ -245,19 +226,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       localStorage.setItem('aiforensics_registered_users', JSON.stringify(customUsers));
 
-      const mockToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(
-        JSON.stringify({ sub: newUser.id, email: newUser.email })
-      )}.mockSignature`;
+      const mockToken = createDemoToken(newUser);
 
       setUser(newUser);
       setToken(mockToken);
       localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(newUser));
       localStorage.setItem(STORAGE_KEY_TOKEN, mockToken);
 
-      setIsLoading(false);
       return { success: true };
     } catch {
-      setIsLoading(false);
       return {
         success: false,
         error: 'Failed to complete registration due to local storage limitation.',
@@ -281,13 +258,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   ) => {
     switch (type) {
       case 'security':
-        return { email: 'security@aiforensics.io', password: 'Password@123' };
+        return { email: 'security@aiforensics.io', password: DEMO_PASSWORD };
       case 'auditor':
-        return { email: 'auditor@aiforensics.io', password: 'Password@123' };
+        return { email: 'auditor@aiforensics.io', password: DEMO_PASSWORD };
       case 'analyst':
       case 'divisha':
       default:
-        return { email: 'analyst@aiforensics.io', password: 'Password@123' };
+        return { email: 'analyst@aiforensics.io', password: DEMO_PASSWORD };
     }
   };
 
@@ -297,7 +274,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         token,
         isAuthenticated: Boolean(user && token),
-        isLoading,
         login,
         register,
         logout,

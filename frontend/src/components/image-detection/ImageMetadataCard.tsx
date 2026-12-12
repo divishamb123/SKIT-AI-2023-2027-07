@@ -23,7 +23,7 @@ export function ImageMetadataCard({ data }: ImageMetadataCardProps) {
     <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm p-6 space-y-5">
       <div className="flex items-center justify-between border-b border-gray-100 pb-3">
         <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-          <span>🔬</span> Technical Forensic Attributes
+          <span>🔬</span> Image and Model Details
         </h3>
         <span className="text-[11px] font-mono text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
           {data.model_version}
@@ -42,7 +42,7 @@ export function ImageMetadataCard({ data }: ImageMetadataCardProps) {
         <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
           <p className="text-gray-600 font-medium">Color Channels</p>
           <p className="font-bold text-gray-900 mt-0.5">
-            {meta.channels} Channels (RGB)
+            {meta.channels}
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export function ImageMetadataCard({ data }: ImageMetadataCardProps) {
         </div>
 
         <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-          <p className="text-gray-600 font-medium">Evidence Filename</p>
+          <p className="text-gray-600 font-medium">File name</p>
           <p className="font-bold text-gray-900 mt-0.5 truncate" title={data.filename}>
             {data.filename}
           </p>

@@ -9,20 +9,25 @@ import io
 
 from PIL import Image
 import pytest
+import torch
 
 from src.image_detector import (
     CorruptedImageError,
     EmptyImageError,
-    ImageDetectionService,
     ImageInferenceResponse,
     PredictionVerdict,
+    decode_image,
+    load_baseline_model,
+    preprocess_image_tensor,
 )
+from src.image_detector.config import DEFAULT_RESNET_CHECKPOINT
+from tests.image_stub import make_stub_service
 
 
 @pytest.fixture(scope="module")
 def inference_service():
-    """Initializes a shared instance of ImageDetectionService."""
-    return ImageDetectionService(device="cpu")
+    """Real service code with stand-in networks."""
+    return make_stub_service()
 
 
 @pytest.fixture
@@ -48,10 +53,10 @@ def sample_base64_data_uri(sample_png_bytes):
 
 def test_service_initialization(inference_service):
     """Verify service boots properly, loads model, and exposes metadata."""
-    assert inference_service.model is not None
+    assert inference_service.detector is not None
     info = inference_service.get_service_info()
     assert info.status == "healthy"
-    assert "ResNet" in info.model_name
+    assert "CNNDetection" in info.model_name
     assert "PNG" in info.supported_formats
 
 
@@ -135,3 +140,27 @@ def test_response_json_serialization(inference_service, sample_rgb_image):
     assert '"verdict":' in json_str
     assert '"probabilities":' in json_str
     assert '"latency_ms":' in json_str
+
+
+@pytest.mark.skipif(
+    not DEFAULT_RESNET_CHECKPOINT.is_file(),
+    reason="needs the trained baseline (python scripts/train_image_model.py)",
+)
+def test_baseline_model_and_device_selection():
+    """Verifies ResNet-18 baseline model initialization and automatic hardware selection."""
+    model, device = load_baseline_model()
+    assert model is not None
+    assert str(device) in ["mps", "cuda", "cpu"]
+
+    # Verify input shape expected (1, 3, 224, 224)
+    dummy_input = torch.randn(1, 3, 224, 224).to(device)
+    with torch.no_grad():
+        output = model(dummy_input)
+    assert output.shape == (1, 2)
+
+
+def test_baseline_preprocessing(sample_png_bytes):
+    """Uploads are decoded and resized to the input shape of the ResNet-18 baseline."""
+    image, metadata = decode_image(sample_png_bytes)
+    assert (metadata.width, metadata.height, metadata.channels) == (64, 64, 3)
+    assert preprocess_image_tensor(image).shape == (1, 3, 224, 224)

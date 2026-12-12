@@ -9,20 +9,20 @@ import {
 
 interface BatchResultsGalleryProps {
   data: BatchImageDetectionResponse;
-  initialThreshold?: number;
+  initialThreshold: number;
   onReset?: () => void;
   onInspectItem?: (item: BatchImageItem) => void;
 }
 
 export function BatchResultsGallery({
   data,
-  initialThreshold = 0.47,
+  initialThreshold,
   onReset,
   onInspectItem,
 }: BatchResultsGalleryProps) {
   const [filter, setFilter] = useState<'all' | 'ai' | 'real' | 'errors'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'index' | 'conf_desc' | 'conf_asc' | 'latency'>('index');
+  const [sortBy, setSortBy] = useState<'index' | 'conf_desc' | 'conf_asc'>('index');
   const [batchThreshold, setBatchThreshold] = useState<number>(initialThreshold);
   const [selectedItem, setSelectedItem] = useState<BatchImageItem | null>(null);
 
@@ -60,8 +60,6 @@ export function BatchResultsGallery({
       res = [...res].sort((a, b) => b.confidence - a.confidence);
     } else if (sortBy === 'conf_asc') {
       res = [...res].sort((a, b) => a.confidence - b.confidence);
-    } else if (sortBy === 'latency') {
-      res = [...res].sort((a, b) => b.latency_ms - a.latency_ms);
     } else {
       res = [...res].sort((a, b) => a.index - b.index);
     }
@@ -87,7 +85,7 @@ export function BatchResultsGallery({
       'Index',
       'Filename',
       'Verdict',
-      'Confidence',
+      'Certainty',
       'Prob_Real',
       'Prob_AI',
       'Width',
@@ -127,14 +125,14 @@ export function BatchResultsGallery({
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base font-bold text-gray-900">
-              Batch Inference Results Gallery & Evidence Inspector
+              Batch Results
             </h3>
             <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 uppercase border border-blue-200">
               {data.device}
             </span>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Analyzed {data.batch_size} images using vectorized batched tensor collation.
+            {data.successful_count} of {data.batch_size} images scored.
           </p>
         </div>
 
@@ -170,7 +168,7 @@ export function BatchResultsGallery({
         <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
           <span className="text-[10px] font-bold uppercase text-gray-400">Total Images</span>
           <p className="text-xl font-extrabold text-gray-900 mt-1">{data.batch_size}</p>
-          <span className="text-[10px] text-gray-500">Collation Size</span>
+          <span className="text-[10px] text-gray-500">Submitted</span>
         </div>
 
         <div className="bg-rose-50/60 rounded-xl p-3 border border-rose-100">
@@ -182,7 +180,7 @@ export function BatchResultsGallery({
         </div>
 
         <div className="bg-emerald-50/60 rounded-xl p-3 border border-emerald-100">
-          <span className="text-[10px] font-bold uppercase text-emerald-500">Authentic Real</span>
+          <span className="text-[10px] font-bold uppercase text-emerald-500">Not flagged</span>
           <p className="text-xl font-extrabold text-emerald-700 mt-1">{realCount}</p>
           <span className="text-[10px] text-emerald-600">
             {((realCount / (data.successful_count || 1)) * 100).toFixed(0)}% at τ={batchThreshold.toFixed(2)}
@@ -192,7 +190,7 @@ export function BatchResultsGallery({
         <div className="bg-blue-50/60 rounded-xl p-3 border border-blue-100">
           <span className="text-[10px] font-bold uppercase text-blue-500">Throughput</span>
           <p className="text-xl font-extrabold text-blue-700 mt-1">
-            {data.throughput_fps.toFixed(1)} <span className="text-xs font-semibold">FPS</span>
+            {data.throughput_fps.toFixed(1)} <span className="text-xs font-semibold">img/s</span>
           </p>
           <span className="text-[10px] text-blue-600">
             {data.avg_latency_ms.toFixed(1)} ms / img
@@ -205,7 +203,7 @@ export function BatchResultsGallery({
             {data.total_latency_ms.toFixed(0)} <span className="text-xs font-semibold">ms</span>
           </p>
           <span className="text-[10px] text-gray-500">
-            {data.failed_count > 0 ? `${data.failed_count} errors isolated` : 'Zero errors'}
+            {data.failed_count > 0 ? `${data.failed_count} failed` : 'No errors'}
           </span>
         </div>
       </div>
@@ -230,9 +228,9 @@ export function BatchResultsGallery({
           </span>
           <input
             type="range"
-            min="0.10"
-            max="0.90"
-            step="0.05"
+            min="0.01"
+            max="0.99"
+            step="0.01"
             value={batchThreshold}
             onChange={(e) => setBatchThreshold(parseFloat(e.target.value))}
             className="w-24 h-1.5 bg-gray-300 rounded appearance-none cursor-pointer accent-blue-600"
@@ -245,14 +243,13 @@ export function BatchResultsGallery({
           <select
             value={sortBy}
             onChange={(e) =>
-              setSortBy(e.target.value as 'index' | 'conf_desc' | 'conf_asc' | 'latency')
+              setSortBy(e.target.value as 'index' | 'conf_desc' | 'conf_asc')
             }
             className="px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs"
           >
             <option value="index">Input Order (#)</option>
-            <option value="conf_desc">Confidence (High → Low)</option>
-            <option value="conf_asc">Confidence (Low → High)</option>
-            <option value="latency">Latency (Fastest)</option>
+            <option value="conf_desc">Certainty (high to low)</option>
+            <option value="conf_asc">Certainty (low to high)</option>
           </select>
         </div>
       </div>
@@ -279,7 +276,7 @@ export function BatchResultsGallery({
               : 'text-rose-700 hover:bg-rose-50'
           }`}
         >
-          AI-Generated ({aiCount})
+          Flagged as AI ({aiCount})
         </button>
         <button
           type="button"
@@ -290,7 +287,7 @@ export function BatchResultsGallery({
               : 'text-emerald-700 hover:bg-emerald-50'
           }`}
         >
-          Authentic Real ({realCount})
+          Not flagged ({realCount})
         </button>
         {data.failed_count > 0 && (
           <button
@@ -312,7 +309,7 @@ export function BatchResultsGallery({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
           {filteredResults.map((item) => {
             const isAI = item.probabilities.ai_generated >= batchThreshold;
-            const confPct = item.confidence > 1 ? item.confidence : item.confidence * 100;
+            const aiPct = item.probabilities.ai_generated * 100;
 
             return (
               <div
@@ -335,7 +332,7 @@ export function BatchResultsGallery({
                           : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
-                      {isAI ? 'AI' : 'REAL'}
+                      {isAI ? 'AI' : 'Not flagged'}
                     </span>
                   </div>
 
@@ -349,22 +346,24 @@ export function BatchResultsGallery({
 
                 <div className="mt-3 pt-2 border-t border-gray-100 space-y-1">
                   <div className="flex justify-between text-[11px] font-semibold">
-                    <span className="text-gray-600">Confidence</span>
+                    <span className="text-gray-600">AI score</span>
                     <span className={isAI ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
-                      {confPct.toFixed(1)}%
+                      {aiPct.toFixed(1)}%
                     </span>
                   </div>
                   <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                     <div
-                      style={{ width: `${confPct}%` }}
+                      style={{ width: `${aiPct}%` }}
                       className={`h-full ${isAI ? 'bg-rose-500' : 'bg-emerald-500'}`}
                     />
                   </div>
                   <div className="flex justify-between text-[10px] text-gray-600 pt-0.5">
                     <span>
                       {item.ensemble_metadata
-                        ? `Consensus ${(item.ensemble_metadata.consensus_score * 100).toFixed(0)}%`
-                        : 'Latency'}
+                        ? item.ensemble_metadata.members_disagree
+                          ? 'Detectors disagree'
+                          : `Agreement ${(item.ensemble_metadata.consensus_score * 100).toFixed(0)}%`
+                        : ''}
                     </span>
                     <span>{item.latency_ms.toFixed(1)} ms</span>
                   </div>
@@ -380,7 +379,7 @@ export function BatchResultsGallery({
         <div className="space-y-2">
           {filter === 'all' && (
             <h4 className="text-xs font-bold text-amber-800 uppercase tracking-wider pt-2">
-              Isolated Batch Errors ({data.errors.length})
+              Images that could not be scored ({data.errors.length})
             </h4>
           )}
           <div className="space-y-2">
@@ -444,10 +443,10 @@ export function BatchResultsGallery({
               }`}
             >
               {selectedItem.probabilities.ai_generated >= batchThreshold
-                ? '⚠️ AI-GENERATED MEDIA'
-                : '🛡️ AUTHENTIC REAL PHOTOGRAPH'}
+                ? '⚠️ LIKELY AI-GENERATED'
+                : '🛡️ NO SIGNS OF AI GENERATION FOUND'}
               <p className="text-xs font-normal mt-0.5">
-                Confidence: {(selectedItem.confidence * 100).toFixed(1)}% (Threshold: {batchThreshold.toFixed(2)})
+                Certainty: {(selectedItem.confidence * 100).toFixed(1)}% (threshold {batchThreshold.toFixed(2)})
               </p>
             </div>
 
@@ -482,7 +481,7 @@ export function BatchResultsGallery({
                 </p>
               </div>
               <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                <span className="text-gray-600 text-[10px]">Inference Latency</span>
+                <span className="text-gray-600 text-[10px]">Average time per image</span>
                 <p className="font-bold text-blue-600 mt-0.5">
                   {selectedItem.latency_ms.toFixed(1)} ms
                 </p>
@@ -494,7 +493,7 @@ export function BatchResultsGallery({
               onClick={() => setSelectedItem(null)}
               className="w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition-colors cursor-pointer"
             >
-              Close Forensic Inspection
+              Close
             </button>
           </div>
         </div>

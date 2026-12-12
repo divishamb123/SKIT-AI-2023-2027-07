@@ -3,6 +3,8 @@ import { DetectionVerdict } from '@/components/types';
 import {
   ImageDetectionResponse,
   BatchImageDetectionResponse,
+  ImageServiceInfo,
+  RawBatchImageDetectionResponse,
   ThresholdProfilesResponse,
 } from '@/types/image-detection';
 
@@ -58,6 +60,59 @@ export async function getThresholdProfiles(): Promise<ThresholdProfilesResponse>
     '/api/detect/image/profiles'
   );
   return response.data;
+}
+
+/** Model and device currently loaded by the image service. */
+export async function getImageServiceInfo(): Promise<ImageServiceInfo> {
+  const response = await imageApiClient.get<ImageServiceInfo>('/api/detect/image/health', {
+    timeout: 30000,
+  });
+  return response.data;
+}
+
+/**
+ * Turn the service's batch answer into the gallery's shape. The service lists scored
+ * images in input order without an index, so the index is the next position that is
+ * not reported as an error.
+ */
+export function normaliseBatchResponse(
+  raw: RawBatchImageDetectionResponse
+): BatchImageDetectionResponse {
+  const failed = new Set(raw.errors.map((e) => e.index));
+  const positions = Array.from({ length: raw.summary.total_submitted }, (_, i) => i).filter(
+    (i) => !failed.has(i)
+  );
+  return {
+    batch_size: raw.summary.total_submitted,
+    successful_count: raw.summary.successful_count,
+    failed_count: raw.summary.failed_count,
+    results: raw.results.map((item, i) => ({ ...item, index: positions[i] })),
+    errors: raw.errors.map(({ message, ...e }) => ({ ...e, error_message: message })),
+    total_latency_ms: raw.batch_latency_ms,
+    avg_latency_ms: raw.avg_latency_per_image_ms,
+    throughput_fps:
+      raw.batch_latency_ms > 0
+        ? (raw.summary.successful_count * 1000) / raw.batch_latency_ms
+        : 0,
+    device: raw.device,
+    request_id: raw.batch_id,
+  };
+}
+
+/** Readable message for a failed image request. */
+export function describeImageError(err: unknown): string {
+  if (!axios.isAxiosError(err)) {
+    return 'An unexpected error occurred while analysing the image.';
+  }
+  if (!err.response) {
+    return (
+      `The image service at ${IMAGE_SERVICE_URL} did not answer (${err.message}). ` +
+      'No result is available. Start the service and try again.'
+    );
+  }
+  const detail = err.response.data?.detail;
+  const message = typeof detail === 'string' ? detail : detail?.message;
+  return message || `The image service answered with error ${err.response.status}.`;
 }
 
 /**
@@ -129,7 +184,7 @@ export async function detectImageBatch(
 
   const params = buildImageQueryParams(options);
 
-  const response = await imageApiClient.post<BatchImageDetectionResponse>(
+  const response = await imageApiClient.post<RawBatchImageDetectionResponse>(
     '/api/detect/image/batch',
     formData,
     {
@@ -137,8 +192,8 @@ export async function detectImageBatch(
       headers: {
         'Content-Type': 'multipart/form-data',
       },
-      timeout: 60000,
+      timeout: 180000,
     }
   );
-  return response.data;
+  return normaliseBatchResponse(response.data);
 }

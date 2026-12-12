@@ -1,0 +1,6 @@
+{
+  "temperature": 1.1265,
+  "threshold": 0.51,
+  "fitted_on": "CIFAKE val split (10,000 images)",
+  "checkpoint_sha256": "31c45c198bb208dfcea70c1d59106ed915ac6bd7d3a1223939dda34136bcd8b4"
+}

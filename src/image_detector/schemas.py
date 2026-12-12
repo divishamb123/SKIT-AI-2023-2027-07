@@ -17,8 +17,13 @@ class PredictionVerdict(str, Enum):
     AI_GENERATED = "AI_GENERATED"
 
 
+def round4(value: float) -> float:
+    """Validator shared by the score fields."""
+    return round(float(value), 4)
+
+
 class ClassProbabilities(BaseModel):
-    """Softmax class probabilities for binary classification."""
+    """Class probabilities for binary classification."""
 
     real: float = Field(
         ..., ge=0.0, le=1.0, description="Probability that the image is authentic/real"
@@ -27,10 +32,7 @@ class ClassProbabilities(BaseModel):
         ..., ge=0.0, le=1.0, description="Probability that the image is AI-generated"
     )
 
-    @field_validator("real", "ai_generated")
-    @classmethod
-    def round_probability(cls, v: float) -> float:
-        return round(float(v), 4)
+    _rounded = field_validator("real", "ai_generated")(round4)
 
 
 class ImageMetadata(BaseModel):
@@ -41,21 +43,6 @@ class ImageMetadata(BaseModel):
     channels: int = Field(..., ge=1, le=4, description="Number of color channels")
     format: str = Field(
         ..., description="Detected image encoding format (PNG, JPEG, WEBP, etc.)"
-    )
-
-
-class ImageInferenceRequest(BaseModel):
-    """Request payload supporting raw bytes, base64 string, or filepath."""
-
-    image_bytes: Optional[bytes] = Field(None, description="Raw binary image payload")
-    image_base64: Optional[str] = Field(
-        None, description="Base64 encoded image string or data URI"
-    )
-    image_path: Optional[str] = Field(
-        None, description="Local filesystem path to image"
-    )
-    filename: str = Field(
-        default="sample.png", description="Source filename for tracking"
     )
 
 
@@ -84,7 +71,10 @@ class ImageInferenceResponse(BaseModel):
         description="Convenience boolean flag indicating whether the image is synthetic",
     )
     confidence: float = Field(
-        ..., ge=0.0, le=1.0, description="Confidence score associated with the verdict"
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Certainty 0-1: |2p - 1|, reduced when the ensemble members disagree. Not a probability.",
     )
     probabilities: ClassProbabilities = Field(
         ..., description="Decomposed class probability distributions"
@@ -116,7 +106,7 @@ class SubModelPrediction(BaseModel):
 
     model_name: str = Field(
         ...,
-        description="Identifier of the constituent model (e.g. resnet18, mobilenet_v3)",
+        description="Identifier of the constituent model (cnndetection, grag2021_ldm)",
     )
     weight: float = Field(
         ..., ge=0.0, le=1.0, description="Normalized weight assigned to this submodel"
@@ -137,8 +127,8 @@ class EnsembleMetadata(BaseModel):
     """Forensic consensus telemetry for multi-model ensemble."""
 
     ensemble_strategy: str = Field(
-        default="weighted_soft_voting",
-        description="Ensemble fusion strategy (e.g. weighted_soft_voting, hard_voting, stacking)",
+        ...,
+        description="Ensemble fusion strategy",
     )
     submodels: List[SubModelPrediction] = Field(
         ..., description="Breakdown of predictions from all constituent ensemble models"
@@ -154,32 +144,33 @@ class EnsembleMetadata(BaseModel):
         ge=0.0,
         description="Statistical variance of predicted AI probabilities across constituent models",
     )
+    members_disagree: bool = Field(
+        default=False,
+        description="True when the members differ by more than the tuned gap; the score is then pulled towards 0.5 and confidence is capped at 0.35",
+    )
 
 
 class CalibrationMetadata(BaseModel):
     """Forensic probability calibration and decision boundary telemetry."""
 
-    temperature: float = Field(
-        default=0.550,
-        description="Temperature scaling parameter T* used for logit scaling",
-    )
-    calibrated: bool = Field(
-        default=True, description="Whether temperature scaling was applied"
+    method: str = Field(..., description="How raw model outputs were calibrated")
+    temperature: Optional[float] = Field(
+        default=None, description="Temperature, when temperature scaling is used"
     )
     profile: str = Field(
-        default="balanced",
+        ...,
         description="Operating profile name used for decision boundary",
     )
     operating_threshold: float = Field(
-        default=0.4700, description="Operating threshold tau used for classification"
+        ..., description="Operating threshold tau used for classification"
     )
     margin_distance: float = Field(
-        default=0.0,
+        ...,
         description="Absolute distance between predicted AI probability and operating threshold |P(AI) - tau|",
     )
     confidence_tier: str = Field(
-        default="HIGH",
-        description="Qualitative confidence tier: HIGH, MEDIUM, or LOW (borderline)",
+        ...,
+        description="HIGH (margin >= 0.25), MEDIUM (>= 0.10) or LOW (borderline, or members disagree)",
     )
 
 
@@ -194,10 +185,10 @@ class ThresholdProfileInfo(BaseModel):
     target_objective: str = Field(..., description="Primary metric optimization goal")
     description: str = Field(..., description="Operating use-case description")
     expected_fpr: float = Field(
-        ..., description="Expected False Positive Rate on validation partition"
+        ..., description="False positive rate on the tuning split"
     )
     expected_fnr: float = Field(
-        ..., description="Expected False Negative Rate on validation partition"
+        ..., description="False negative rate on the tuning split"
     )
 
 
@@ -211,9 +202,7 @@ class ThresholdProfilesResponse(BaseModel):
         default="balanced",
         description="Default operational profile for general-purpose inference",
     )
-    optimal_temperature: float = Field(
-        default=0.550, description="Optimal temperature scaling parameter T*"
-    )
+    fitted_on: str = Field(..., description="Data the thresholds were chosen on")
     timestamp: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat(),
         description="ISO-8601 UTC timestamp of metadata retrieval",
@@ -313,10 +302,7 @@ class BatchSummary(BaseModel):
         ..., ge=0.0, le=1.0, description="Mean confidence across successful predictions"
     )
 
-    @field_validator("mean_confidence")
-    @classmethod
-    def round_mean_confidence(cls, v: float) -> float:
-        return round(float(v), 4)
+    _rounded = field_validator("mean_confidence")(round4)
 
 
 class BatchImageInferenceResponse(BaseModel):

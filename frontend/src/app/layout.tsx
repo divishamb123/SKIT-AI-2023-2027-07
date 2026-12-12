@@ -6,7 +6,7 @@ import { Footer } from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
   title: 'AIForensics | Multi-Model Media Detection Platform',
-  description: 'Enterprise Multi-Model Forensic System for Detecting AI-Generated Content (Text, Image & Audio)',
+  description: 'Final-year project for detecting AI-Generated Content (Text, Image & Audio)',
 };
 
 export default function RootLayout({
