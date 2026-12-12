@@ -15,7 +15,6 @@ from src.image_detector.schemas import (
     ConfusionMatrixMetrics,
     GroupEvaluationMetrics,
     GroupedEvaluationReport,
-    PredictionVerdict,
 )
 from src.image_detector.service import ImageDetectionService
 
@@ -203,21 +202,12 @@ class GroupedImageEvaluator:
         )
         total_time_ms = (time.perf_counter() - start_time) * 1000.0
 
-        # Map predictions by filename for robust matching
-        res_map = {r.filename: r for r in batch_resp.results}
-
-        y_true: List[int] = []
-        y_pred: List[int] = []
-        confidences: List[float] = []
-
-        for sample in samples:
-            fname = sample.get("filename", Path(sample["path"]).name)
-            if fname in res_map:
-                res = res_map[fname]
-                y_true.append(sample["label"])
-                pred_label = 1 if res.verdict == PredictionVerdict.AI_GENERATED else 0
-                y_pred.append(pred_label)
-                confidences.append(res.confidence)
+        # Results keep the input order, with the failed positions left out
+        failed = {e.index for e in batch_resp.errors}
+        scored = [s for i, s in enumerate(samples) if i not in failed]
+        y_true = [s["label"] for s in scored]
+        y_pred = [int(r.is_ai) for r in batch_resp.results]
+        confidences = [r.confidence for r in batch_resp.results]
 
         return self.compute_metrics(
             y_true=y_true,
@@ -320,8 +310,8 @@ class GroupedImageEvaluator:
             "",
             "## 1. Executive Summary & Overall Baseline Performance",
             "",
-            "This evaluation assesses the baseline **ResNet-18** image classifier across representative grouped sample partitions from `manifest.csv`. "
-            "Because the baseline model uses untrained random classifier head weights prior to Sprint 3 fine-tuning, its raw binary classification accuracy is expected to hover around random chance (~50%), while serving as the verified baseline reference point.",
+            "Scores of the model named above on grouped samples from `manifest.csv`. A group that holds only real "
+            "or only AI images has no meaningful precision, F1 or AUROC: read its accuracy as the share classified correctly.",
             "",
             "| Metric | Value |",
             "|---|---|",

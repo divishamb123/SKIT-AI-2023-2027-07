@@ -1,0 +1,383 @@
+{
+  "timestamp": "2026-12-12T16:21:21Z",
+  "model_version": "ensemble-cnndetection-grag2021-v2.0",
+  "split": "test rows of datasets/splits/image_eval_split.csv",
+  "settings_fitted_on": "GenImage tuning split (2,400 images, JPEG-equalised)",
+  "genimage_equalised": {
+    "images": 9600,
+    "auroc_all": 0.9847,
+    "auroc_mean_over_generators": 0.971,
+    "per_generator": [
+      {
+        "dataset": "genimage",
+        "generator": "biggan",
+        "ai_images": 400,
+        "real_images": 4800,
+        "auroc": 0.9424,
+        "auroc_ci95": [
+          0.9338,
+          0.951
+        ],
+        "detection_rate": 0.7825,
+        "false_positive_rate": 0.0688
+      },
+      {
+        "dataset": "genimage",
+        "generator": "midjourney",
+        "ai_images": 400,
+        "real_images": 4800,
+        "auroc": 0.9813,
+        "auroc_ci95": [
+          0.9761,
+          0.9858
+        ],
+        "detection_rate": 0.96,
+        "false_positive_rate": 0.0688
+      },
+      {
+        "dataset": "genimage",
+        "generator": "stable-diffusion",
+        "ai_images": 4000,
+        "real_images": 4800,
+        "auroc": 0.9893,
+        "auroc_ci95": [
+          0.9865,
+          0.9917
+        ],
+        "detection_rate": 0.9998,
+        "false_positive_rate": 0.0688
+      },
+      {
+        "dataset": "genimage",
+        "generator": "all generators",
+        "ai_images": 4800,
+        "real_images": 4800,
+        "auroc": 0.9847,
+        "auroc_ci95": [
+          0.9819,
+          0.9874
+        ],
+        "detection_rate": 0.9783,
+        "false_positive_rate": 0.0688
+      }
+    ],
+    "member_auroc": {
+      "cnndetection": {
+        "biggan": 0.9597,
+        "midjourney": 0.6492,
+        "stable-diffusion": 0.591,
+        "all generators": 0.6266
+      },
+      "grag2021_ldm": {
+        "biggan": 0.7611,
+        "midjourney": 0.9932,
+        "stable-diffusion": 0.9999,
+        "all generators": 0.9794
+      }
+    },
+    "profiles": {
+      "balanced": {
+        "threshold": 0.42,
+        "recall": 0.9783,
+        "false_positive_rate": 0.0688,
+        "balanced_accuracy": 0.9548
+      },
+      "high_precision": {
+        "threshold": 0.58,
+        "recall": 0.3719,
+        "false_positive_rate": 0.011,
+        "balanced_accuracy": 0.6804
+      },
+      "high_recall": {
+        "threshold": 0.38,
+        "recall": 0.989,
+        "false_positive_rate": 0.12,
+        "balanced_accuracy": 0.9345
+      },
+      "max_f1": {
+        "threshold": 0.4,
+        "recall": 0.984,
+        "false_positive_rate": 0.0963,
+        "balanced_accuracy": 0.9439
+      },
+      "youden_j": {
+        "threshold": 0.4,
+        "recall": 0.984,
+        "false_positive_rate": 0.0963,
+        "balanced_accuracy": 0.9439
+      }
+    },
+    "detection_rate_by_profile": {
+      "balanced": {
+        "biggan": 0.7825,
+        "midjourney": 0.96,
+        "stable-diffusion": 0.9998
+      },
+      "high_precision": {
+        "biggan": 0.1925,
+        "midjourney": 0.3975,
+        "stable-diffusion": 0.3872
+      },
+      "high_recall": {
+        "biggan": 0.895,
+        "midjourney": 0.975,
+        "stable-diffusion": 0.9998
+      },
+      "max_f1": {
+        "biggan": 0.8475,
+        "midjourney": 0.9625,
+        "stable-diffusion": 0.9998
+      },
+      "youden_j": {
+        "biggan": 0.8475,
+        "midjourney": 0.9625,
+        "stable-diffusion": 0.9998
+      }
+    },
+    "members_disagree_rate": {
+      "biggan": 0.8,
+      "midjourney": 0.7825,
+      "real": 0.2042,
+      "stable-diffusion": 0.924
+    },
+    "ece_15_bins": 0.2048
+  },
+  "leave_one_generator_out": {
+    "biggan": {
+      "auroc": 0.9112,
+      "w_gan": 0.3,
+      "disagreement_gap": 0.3
+    },
+    "midjourney": {
+      "auroc": 0.9502,
+      "w_gan": 0.5,
+      "disagreement_gap": 0.3
+    },
+    "stable-diffusion": {
+      "auroc": 0.978,
+      "w_gan": 0.5,
+      "disagreement_gap": 0.5
+    }
+  },
+  "genimage_raw": {
+    "images": 9600,
+    "auroc_all": 0.9894,
+    "auroc_mean_over_generators": 0.9781,
+    "per_generator": [
+      {
+        "dataset": "genimage",
+        "generator": "biggan",
+        "ai_images": 400,
+        "real_images": 4800,
+        "auroc": 0.9509,
+        "auroc_ci95": [
+          0.944,
+          0.9579
+        ],
+        "detection_rate": 0.7925,
+        "false_positive_rate": 0.0592
+      },
+      {
+        "dataset": "genimage",
+        "generator": "midjourney",
+        "ai_images": 400,
+        "real_images": 4800,
+        "auroc": 0.9903,
+        "auroc_ci95": [
+          0.9865,
+          0.9934
+        ],
+        "detection_rate": 0.985,
+        "false_positive_rate": 0.0592
+      },
+      {
+        "dataset": "genimage",
+        "generator": "stable-diffusion",
+        "ai_images": 4000,
+        "real_images": 4800,
+        "auroc": 0.9931,
+        "auroc_ci95": [
+          0.9909,
+          0.9951
+        ],
+        "detection_rate": 1.0,
+        "false_positive_rate": 0.0592
+      },
+      {
+        "dataset": "genimage",
+        "generator": "all generators",
+        "ai_images": 4800,
+        "real_images": 4800,
+        "auroc": 0.9894,
+        "auroc_ci95": [
+          0.9871,
+          0.9916
+        ],
+        "detection_rate": 0.9815,
+        "false_positive_rate": 0.0592
+      }
+    ],
+    "member_auroc": {
+      "cnndetection": {
+        "biggan": 0.97,
+        "midjourney": 0.6529,
+        "stable-diffusion": 0.6198,
+        "all generators": 0.6518
+      },
+      "grag2021_ldm": {
+        "biggan": 0.7175,
+        "midjourney": 0.998,
+        "stable-diffusion": 1.0,
+        "all generators": 0.9763
+      }
+    },
+    "profiles": {
+      "balanced": {
+        "threshold": 0.42,
+        "recall": 0.9815,
+        "false_positive_rate": 0.0592,
+        "balanced_accuracy": 0.9611
+      },
+      "high_precision": {
+        "threshold": 0.58,
+        "recall": 0.4042,
+        "false_positive_rate": 0.0071,
+        "balanced_accuracy": 0.6985
+      },
+      "high_recall": {
+        "threshold": 0.38,
+        "recall": 0.991,
+        "false_positive_rate": 0.109,
+        "balanced_accuracy": 0.941
+      },
+      "max_f1": {
+        "threshold": 0.4,
+        "recall": 0.9883,
+        "false_positive_rate": 0.084,
+        "balanced_accuracy": 0.9522
+      },
+      "youden_j": {
+        "threshold": 0.4,
+        "recall": 0.9883,
+        "false_positive_rate": 0.084,
+        "balanced_accuracy": 0.9522
+      }
+    },
+    "detection_rate_by_profile": {
+      "balanced": {
+        "biggan": 0.7925,
+        "midjourney": 0.985,
+        "stable-diffusion": 1.0
+      },
+      "high_precision": {
+        "biggan": 0.085,
+        "midjourney": 0.485,
+        "stable-diffusion": 0.428
+      },
+      "high_recall": {
+        "biggan": 0.905,
+        "midjourney": 0.9875,
+        "stable-diffusion": 1.0
+      },
+      "max_f1": {
+        "biggan": 0.8725,
+        "midjourney": 0.9875,
+        "stable-diffusion": 1.0
+      },
+      "youden_j": {
+        "biggan": 0.8725,
+        "midjourney": 0.9875,
+        "stable-diffusion": 1.0
+      }
+    },
+    "members_disagree_rate": {
+      "biggan": 0.905,
+      "midjourney": 0.81,
+      "real": 0.1967,
+      "stable-diffusion": 0.8948
+    },
+    "ece_15_bins": 0.204
+  },
+  "cifake_raw": {
+    "images": 20000,
+    "auroc_all": 0.4538,
+    "auroc_mean_over_generators": 0.4538,
+    "per_generator": [
+      {
+        "dataset": "cifake",
+        "generator": "stable-diffusion-1.4",
+        "ai_images": 10000,
+        "real_images": 10000,
+        "auroc": 0.4538,
+        "auroc_ci95": [
+          0.4462,
+          0.4621
+        ],
+        "detection_rate": 0.2937,
+        "false_positive_rate": 0.3519
+      }
+    ],
+    "member_auroc": {
+      "cnndetection": {
+        "stable-diffusion-1.4": 0.4165
+      },
+      "grag2021_ldm": {
+        "stable-diffusion-1.4": 0.503
+      }
+    },
+    "profiles": {
+      "balanced": {
+        "threshold": 0.42,
+        "recall": 0.2937,
+        "false_positive_rate": 0.3519,
+        "balanced_accuracy": 0.4709
+      },
+      "high_precision": {
+        "threshold": 0.58,
+        "recall": 0.1577,
+        "false_positive_rate": 0.1395,
+        "balanced_accuracy": 0.5091
+      },
+      "high_recall": {
+        "threshold": 0.38,
+        "recall": 0.4723,
+        "false_positive_rate": 0.567,
+        "balanced_accuracy": 0.4526
+      },
+      "max_f1": {
+        "threshold": 0.4,
+        "recall": 0.3845,
+        "false_positive_rate": 0.4699,
+        "balanced_accuracy": 0.4573
+      },
+      "youden_j": {
+        "threshold": 0.4,
+        "recall": 0.3845,
+        "false_positive_rate": 0.4699,
+        "balanced_accuracy": 0.4573
+      }
+    },
+    "detection_rate_by_profile": {
+      "balanced": {
+        "stable-diffusion-1.4": 0.2937
+      },
+      "high_precision": {
+        "stable-diffusion-1.4": 0.1577
+      },
+      "high_recall": {
+        "stable-diffusion-1.4": 0.4723
+      },
+      "max_f1": {
+        "stable-diffusion-1.4": 0.3845
+      },
+      "youden_j": {
+        "stable-diffusion-1.4": 0.3845
+      }
+    },
+    "members_disagree_rate": {
+      "cifar10": 0.7046,
+      "stable-diffusion-1.4": 0.642
+    },
+    "ece_15_bins": 0.2174
+  }
+}

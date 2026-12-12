@@ -22,7 +22,7 @@
 | S.No. | Form-2 Sprint 1 Task | Implementation | Status |
 |---|---|---|---|
 | 1 | **Collecting and organising image datasets for real/AI-generated classification** | Curated 132,000 real and synthetic images across CIFAKE and GenImage datasets. | Completed & Verified (Week 1) |
-| 2 | **Creating balanced train, validation and test splits** | Generated 90k train, 10k val, 20k test, and 12k holdout splits with exact 50/50 class balance (`seed=42`). | Completed & Verified (Week 2) |
+| 2 | **Creating balanced train, validation and test splits** | Generated 90k train, 10k val, 20k test, and 12k holdout splits, each half real and half AI (`seed=42`). | Completed & Verified (Week 2) |
 | 3 | **Designing login and registration interface components** | Reusable UI primitives (`Input`, `Button`, `AuthCard`, `PasswordRequirements`, `FormAlert`). | Completed & Verified (Week 3) |
 | 4 | **Building responsive authentication screens and handling representative form states** | Responsive `/login` and `/register` pages with form validation, dynamic password strength meter, and session handling. | Completed & Verified (Week 4) |
 
@@ -33,10 +33,10 @@
 
 | S.No. | Form-2 Sprint 2 Task | Implementation | Status |
 |---|---|---|---|
-| 1 | **Developing an image inference service with a defined input/output interface** | **Week 1:** Production-ready `ImageDetectionService` (ResNet-18, MPS/CUDA/CPU).<br/>**Week 2:** I/O API Specification, `/api/detect/image` endpoint with 6 security guardrails & `services/image-service` microservice. | **✅ Completed & Verified (100%)** |
-| 2 | **Designing batch-processing logic for multiple image inputs** | **Week 3:** Batched tensor collation `(B, 3, 224, 224)`, dynamic chunking ($B \le 32$), vectorized acceleration (~2.3x speedup), fault-isolated partial failure handling, and `/api/detect/image/batch` endpoints. | **✅ Completed & Verified (100%)** |
-| 3 | **Testing image inference using grouped input samples** | **Week 4:** Grouped evaluation engine (`GroupedImageEvaluator`), multi-dimensional stratification across in-domain (`cifake` test) and out-of-domain (`genimage` holdout), generator breakdowns (`cifar10`, `stable-diffusion`, `midjourney`, `biggan`), and batch throughput scaling (176–364 FPS). | **✅ Completed & Verified (100%)** |
-| 4 | **Designing image upload and result interaction components** | **Week 5:** Interactive multi-file drag-and-drop uploader (`ImageUploadDropzone`), radial SVG verdict gauges (`VerdictGauge`), forensic metadata cards (`ImageMetadataCard`), high-throughput batch results gallery (`BatchResultsGallery`), and dedicated Next.js `/image-detection` workbench.<br/>**Week 6:** Interactive decision boundary & threshold simulator (`DecisionBoundaryController`), multi-channel forensic evidence visualizer (RGB, Luminance Y, Spatial High-Pass in `ForensicEvidenceViewer`), and chain-of-custody audit certificate modal (`ForensicReportModal`).<br/>**Week 7 (Final Milestone):** Master verification suite (`verify_sprint2_final.py`), end-to-end audit test suite (`test_sprint2_final_audit.py`), individual work audit report ([`DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md`](DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md)), official weekly log ([`docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md`](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md)), and full API Gateway image proxy integration. | **✅ Completed & Verified (100%)** |
+| 1 | **Developing an image inference service with a defined input/output interface** | **Week 1:** `ImageDetectionService` (ResNet-18 baseline, MPS/CUDA/CPU).<br/>**Week 2:** `/api/detect/image` with input checks, and the `services/image-service` microservice. | Completed |
+| 2 | **Designing batch-processing logic for multiple image inputs** | **Week 3:** Up to 32 images per request, errors reported per image, and `/api/detect/image/batch` endpoints. | Completed |
+| 3 | **Testing image inference using grouped input samples** | **Week 4:** `GroupedImageEvaluator` reports results by class, split, generator and batch size. Results: [`docs/image_baseline_results.md`](docs/image_baseline_results.md). | Completed |
+| 4 | **Designing image upload and result interaction components** | **Week 5:** Uploader, verdict gauge, metadata card, batch gallery and the `/image-detection` page.<br/>**Week 6:** Threshold slider, channel viewer (RGB, luminance, high-pass) and a printable analysis report.<br/>**Week 7:** Gateway routes and website client tests. | Completed |
 
 ---
 
@@ -45,9 +45,9 @@
 
 | S.No. | Form-2 Sprint 3 Task | Implementation | Status |
 |---|---|---|---|
-| 1 | **Building and tuning a model ensemble for improved reliability** | **Week 1:** Multi-Model Ensemble Detector (`ImageEnsembleDetector`) combining ResNet-18 (Deep Spatial Residual CNN) with MobileNetV3-Small (Inverted Residuals with Squeeze-and-Excitation channel attention). Implemented weighted soft-voting probability fusion, automated weight normalization ($\sum w = 1.0$), sub-model consensus agreement and disagreement variance metrics, fault-isolated vectorized batch collation, and dynamic chunking ($B \le 32$). Verified with 11 automated pytest unit tests in [`tests/test_image_ensemble.py`](tests/test_image_ensemble.py) and standalone master verifier [`scripts/verify_sprint3_week1.py`](scripts/verify_sprint3_week1.py). | **✅ Completed & Verified (Week 1)** |
-| 2 | **Testing generalisation on unseen image generators** | Cross-generator benchmarking across the 12,000 out-of-domain GenImage holdout pool (Midjourney, BigGAN, Stable Diffusion) to quantify unseen generator transfer. | ⏳ Scheduled (Week 4) |
-| 3 | **Tuning classification thresholds using sample test sets** | Optimizing decision boundary thresholds ($\tau^*$) via Youden's J-statistic and equal error rate (EER) on validation test sets; generating ROC and DET curves. | ⏳ Scheduled (Week 5) |
+| 1 | **Building and tuning a model ensemble for improved reliability** | CNNDetection (GAN images) and Grag2021-LDM (diffusion images) are combined with a weighted average of calibrated scores. When the two disagree strongly, the score is pulled towards 0.5 and the result is marked `members_disagree`. Code: [`src/image_detector/ensemble.py`](src/image_detector/ensemble.py), [`scripts/tune_image_ensemble.py`](scripts/tune_image_ensemble.py). | Completed |
+| 2 | **Testing generalisation on unseen image generators** | Tested on 9,600 held-out GenImage images. AUROC: Stable Diffusion 0.989, Midjourney 0.981, BigGAN 0.942. Details: [`docs/generalization_results.md`](docs/generalization_results.md). | Completed |
+| 3 | **Tuning classification thresholds using sample test sets** | Five threshold profiles chosen on 2,400 tuning images that are never used for testing. Settings: [`config/image_ensemble.json`](config/image_ensemble.json). | Completed |
 
 ---
 
@@ -62,14 +62,14 @@ In Sprint 1, we focused on two major goals: getting the image data ready and bui
   2. **GenImage:** Real images and AI images created by multiple state-of-the-art generators (Stable Diffusion, Midjourney, BigGAN) used as our holdout benchmark.
 - All paths, labels (`0` for real, `1` for AI-generated), and generator metadata are stored cleanly in [`datasets/splits/manifest.csv`](datasets/splits/manifest.csv).
 
-### Step 2: Balanced Dataset Splits with Zero Leakage (Task 2)
+### Step 2: Balanced Dataset Splits (Task 2)
 - To ensure fair evaluation without bias, we divided the 132,000 images into four partitions:
   - **Train split:** 90,000 images (45,000 real, 45,000 AI) — exactly 50% / 50%
   - **Validation split:** 10,000 images (5,000 real, 5,000 AI) — exactly 50% / 50%
   - **In-domain Test split:** 20,000 images (10,000 real, 10,000 AI) — exactly 50% / 50%
   - **Out-of-domain Holdout split:** 12,000 images (6,000 real, 6,000 AI) — exactly 50% / 50%
-- **Zero Data Leakage:** We strictly verified that no image appears in more than one partition. The split generation was done with a fixed random seed (`42`) so it can be repeated with 100% identical results.
-- **Verification:** Run `python3 scripts/verify_sprint1_splits.py` or `pytest tests/test_dataset_splits.py`.
+- **Leakage:** No file appears in two partitions. CIFAKE itself does contain repeated pictures: 513 training images have the same pixels as a validation or test image. `scripts/train_image_model.py` drops them before training. The split uses a fixed random seed (`42`).
+- **Verification:** Run `pytest tests/test_dataset_splits.py`.
 
 ### Step 3: Reusable Authentication Components (Task 3)
 - We created modular React/TypeScript UI primitives located in `frontend/src/components/`:
@@ -81,193 +81,194 @@ In Sprint 1, we focused on two major goals: getting the image data ready and bui
 
 ### Step 4: Responsive Login & Registration Pages (Task 4)
 - Built complete, modern pages in Next.js:
-  - [`/login`](frontend/src/app/(auth)/login/page.tsx): Secure sign-in form with live field validation.
+  - [`/login`](frontend/src/app/(auth)/login/page.tsx): Sign-in form with live field validation. The sign-in is a demo kept in the browser; it does not check a password with a server.
   - [`/register`](frontend/src/app/(auth)/register/page.tsx): Sign-up form with password confirmation and strength indicators.
-  - [`AuthContext.tsx`](frontend/src/context/AuthContext.tsx): Manages user login state and session tokens across the app.
-- **Verification:** Run `node scripts/verify_auth_components.mjs` (25 automated checks pass 100%).
+  - [`AuthContext.tsx`](frontend/src/context/AuthContext.tsx): Keeps the demo login state across pages.
+- **Verification:** Run `cd frontend && npm test` ([`validation.test.ts`](frontend/src/lib/__tests__/validation.test.ts) checks the password, email and name rules).
 
 ---
 
 ## 📖 Plain-English Guide: What We Have Done in Sprint 2
 
-In Sprint 2, we built the actual image detection machine learning engine, wrapped it into an API, and added high-performance batch processing.
+In Sprint 2, we built the image detection baseline, wrapped it into an API, and added batch processing. Since Sprint 3 the service uses the two-detector ensemble described below; the ResNet-18 stays as the baseline for comparison.
 
 ### Week 1: Core Image Detection Inference Engine (Task 1)
-- **Model Choice:** We implemented a forensic classifier based on **ResNet-18** (`BaselineImageClassifier` in [`src/image_detector/model.py`](src/image_detector/model.py)).
+- **Model Choice:** A **ResNet-18** (`BaselineImageClassifier` in [`src/image_detector/model.py`](src/image_detector/model.py)) trained on the CIFAKE training split with [`scripts/train_image_model.py`](scripts/train_image_model.py).
 - **Hardware Acceleration:** The code automatically detects your system's hardware. On an Apple Silicon Mac, it automatically runs on the Mac GPU using PyTorch `mps` (Metal Performance Shaders). On an NVIDIA machine, it runs on `cuda`. If no GPU is found, it safely falls back to CPU.
-- **Image Preprocessing:** In [`src/image_detector/preprocessing.py`](src/image_detector/preprocessing.py), incoming images can be uploaded as raw file bytes, Base64 strings, or file paths. It converts images to standard 3-channel RGB, resizes them to 224x224 pixels, and normalizes them for the neural network.
+- **Image Preprocessing:** In [`src/image_detector/preprocessing.py`](src/image_detector/preprocessing.py), incoming images can be uploaded as raw file bytes, Base64 strings, or file paths. It converts images to standard 3-channel RGB. The baseline then resizes them to 224x224 pixels; the Sprint 3 detectors use 256x256 pixels from the centre instead.
 - **Standardized Output Contract:** Every prediction returns a clean, typed response format:
   - `verdict`: `"REAL"` or `"AI_GENERATED"`
-  - `confidence`: Confidence score from 0.0 to 1.0 (e.g., `0.9985`)
+  - `confidence`: How certain the detectors are, from 0.0 to 1.0. It is lower when the two detectors disagree
   - `probabilities`: Individual probabilities for `real` and `ai_generated`
   - `image_metadata`: Width, height, channels, and format
   - `latency_ms`: Processing time in milliseconds
   - `device`: Hardware device used (`mps`, `cuda`, or `cpu`)
-- **Verification:** Run `python3 scripts/verify_sprint2_week1.py` or `pytest tests/test_image_inference_service.py`.
+- **Verification:** Run `pytest tests/test_image_inference_service.py`.
 
-### Week 2: REST API & 6 Security Guardrails (Task 1)
+### Week 2: REST API & Input Checks (Task 1)
 - **FastAPI Endpoints:** Created in [`src/image_detector/api.py`](src/image_detector/api.py) and hosted as a standalone service in [`services/image-service/app/main.py`](services/image-service/app/main.py) on port `8004`:
   - `POST /api/detect/image`: Direct multipart file upload.
   - `POST /api/detect/image/base64`: Ingests Base64 image payloads.
   - `GET /internal/health`: Live health and hardware diagnosis endpoint.
   - `/docs`: Interactive Swagger UI in the browser.
-- **6 Security Guardrails:** The API strictly validates every request and returns clear HTTP status codes:
+- **Input Checks:** The API checks every request and returns clear HTTP status codes:
   1. *Valid Upload:* Returns `200 OK` with the prediction.
   2. *Empty File:* Returns `400 Bad Request` if file has 0 bytes.
   3. *File Too Large:* Returns `413 Payload Too Large` if file exceeds 15 MB.
   4. *Unsupported Extension:* Returns `415 Unsupported Media Type` if not `.png`, `.jpg`, `.jpeg`, or `.webp`.
   5. *Spoofed Extension:* Returns `415 Unsupported Media Type` by checking actual magic byte file signatures (e.g., preventing an `.exe` file renamed to `.png`).
-  6. *Corrupted File / Out-of-bounds Dimensions:* Returns `422 Unprocessable Entity` if the image cannot be decoded or is smaller than 16x16 or larger than 8192x8192.
-- **Verification:** Run `python3 scripts/verify_sprint2_week2.py` or `pytest tests/test_image_detection_api.py`.
+  6. *Corrupted File / Out-of-bounds Dimensions:* Returns `422 Unprocessable Entity` if the image cannot be decoded or is smaller than 64x64 or larger than 8192x8192.
+  7. *Model Files Missing:* Returns `503 Service Unavailable`.
+- **Verification:** Run `pytest tests/test_image_detection_api.py`.
 
-### Week 3: High-Throughput Batch Processing (Task 2)
-- **The Problem:** In production, users or automated pipelines upload dozens of images at once. Calling inference on one image at a time in a loop is slow and wastes GPU resources.
+### Week 3: Batch Processing (Task 2)
+- **The Problem:** In production, users or automated pipelines upload dozens of images at once. Sending one request per image is slow, and one broken file should not stop the rest.
 - **Our Batch Solution (`predict_batch()` in [`src/image_detector/service.py`](src/image_detector/service.py)):**
-  1. **Tensor Collation:** We stack individual image tensors together into a single 4D batch tensor `(B, 3, 224, 224)`.
-  2. **Single GPU Forward Pass:** The model evaluates all images in the batch together with parallel matrix multiplication on the GPU. This gives an immediate **~2.3x throughput speedup** compared to sequential processing.
-  3. **Dynamic Chunking ($B \le 32$):** If someone submits many images, we dynamically chunk them into groups of $\le 32$ so the GPU never runs out of memory (zero OOM risk).
+  1. **Tensor Collation:** The images of a batch are stacked into one tensor, `(B, 3, 224, 224)` for the baseline.
+  2. **Batched Forward Pass:** A batch is about 1.3x faster than single images with the ResNet-18 baseline and 1.1x with the Sprint 3 ensemble. The measured times are in the [progress report](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md#speed).
+  3. **Chunking ($B \le 32$):** Larger lists are split into groups of at most 32, and the diffusion detector runs two images at a time to keep memory use low.
   4. **Fault-Isolated Partial Failure:** If a user submits 5 images and image #3 is corrupted or empty, the entire request does **not** fail. Images #1, #2, #4, and #5 are processed successfully, and image #3 is safely captured in the `errors` list with an exact explanation.
 - **Batch API Endpoints:**
   - `POST /api/detect/image/batch` (Upload multiple image files at once)
   - `POST /api/detect/image/batch/base64` (Submit a JSON array of Base64 images)
-- **Verification:** Run `python3 scripts/verify_sprint2_week3.py` or `pytest tests/test_batch_processing.py`.
+- **Verification:** Run `pytest tests/test_batch_processing.py`.
 
 ### Week 4: Grouped Input Sample Testing & Baseline Evaluation (Task 3)
-- **The Problem:** Image detection models should not be evaluated as a monolithic black box. Forensic performance varies drastically depending on the generative architecture (e.g. Diffusion models vs GANs) and the domain distribution (in-domain vs unseen holdouts). We need structured grouped evaluation across partitions, generators, and batch sizes.
+- **The Problem:** One accuracy number hides a lot. Detection quality varies widely depending on the generative architecture (e.g. Diffusion models vs GANs) and the domain distribution (in-domain vs unseen holdouts). We need structured grouped evaluation across partitions, generators, and batch sizes.
 - **Our Grouped Evaluation Solution (`GroupedImageEvaluator` in [`src/image_detector/evaluator.py`](src/image_detector/evaluator.py)):**
   1. **Multi-Dimensional Group Partitioning:** Automatically stratifies samples by:
      - *Ground Truth Class:* Real (`0`) vs AI-Generated (`1`).
      - *Dataset Split:* In-domain test (`cifake`) vs out-of-domain holdout (`genimage`).
      - *Generator Architecture:* CIFAR-10 real, ImageNet real, Stable Diffusion v1.4, Stable Diffusion (GenImage), Midjourney, and BigGAN.
      - *Batch Size Scaling:* Throughput and latency profiling across group sizes $1, 4, 8, 16, 32$.
-  2. **Comprehensive Forensic Metric Computation:** For every group, calculates Accuracy, Precision, Recall, Specificity, F1-Score, Mean Confidence, Confusion Matrix ($TP, FP, TN, FN$), Total Latency, and Throughput (FPS).
-  3. **High-Throughput Vectorized Execution:** Leverages our Week 3 `predict_batch()` engine with hardware acceleration (`mps` on Apple Silicon), processing samples at **176 to 364 FPS**.
-  4. **Documented Baseline Reference:** Establishes the formal pre-fine-tuning baseline benchmark on 400 real dataset samples, saved in [`docs/image_baseline_results.md`](docs/image_baseline_results.md) and [`results/image_baseline_evaluation.json`](results/image_baseline_evaluation.json), ready for Sprint 3 fine-tuning and ensemble tuning.
-- **Verification:** Run `python3 scripts/verify_sprint2_week4.py`, `python3 scripts/evaluate_image_baseline.py`, or `pytest tests/test_grouped_image_evaluation.py`.
+  2. **Metrics:** For every group, calculates Accuracy, Precision, Recall, Specificity, F1-Score, Mean Confidence, Confusion Matrix ($TP, FP, TN, FN$), Total Latency, and Throughput (FPS).
+  3. **Speed:** Uses the Week 3 `predict_batch()` function and records the time for each group.
+  4. **Baseline results:** 98.4% accuracy on the 20,000 CIFAKE test images, but 92% of 500 real GenImage photos are wrongly flagged as AI. This is why Sprint 3 uses other detectors. Tables are in [`docs/image_baseline_results.md`](docs/image_baseline_results.md) and [`results/image_baseline_evaluation.json`](results/image_baseline_evaluation.json).
+- **Verification:** Run `python3 scripts/evaluate_image_baseline.py` or `pytest tests/test_grouped_image_evaluation.py`.
 
 ### Week 5: Image Upload and Result Interaction Components (Task 4)
-- **The Problem:** Up to Week 4, image inference and batch processing were accessible strictly via REST API endpoints (`/api/detect/image` and `/api/detect/image/batch`) or Python test scripts. Forensic investigators need an intuitive, high-impact web workbench to drag-and-drop evidence, inspect live visual authenticity gauges, examine technical image metadata, and review multi-file batches with sorting, filtering, and audit exports.
+- **The Problem:** Up to Week 4, image inference and batch processing were accessible strictly via REST API endpoints (`/api/detect/image` and `/api/detect/image/batch`) or Python test scripts. Users need a web page to upload images, see the score and image details, and review batches.
 - **Our Frontend Solution (`/image-detection` in [`frontend/src/app/image-detection/page.tsx`](frontend/src/app/image-detection/page.tsx)):**
   1. **Multi-File Drag-and-Drop Uploader ([`ImageUploadDropzone.tsx`](frontend/src/components/image-detection/ImageUploadDropzone.tsx)):**
      - Supports dragging or browsing single images or batches up to 32 images.
-     - Strict client-side validation for allowed formats (`.png`, `.jpg`, `.jpeg`, `.webp`), 15 MB payload ceiling, and resolution verification ($16 \le W,H \le 8192$).
+     - Checks the format (`.png`, `.jpg`, `.jpeg`, `.webp`) and the 15 MB limit. The service checks the resolution ($64 \le W,H \le 8192$).
      - Live thumbnail preview queue with file size, dimensions, and remove buttons.
-     - One-click sample loaders (`📷 Load Real Photo Sample` and `⚡ Load AI Diffusion Sample`) for instant testing without requiring local test files.
   2. **Animated Radial Verdict Gauge ([`VerdictGauge.tsx`](frontend/src/components/image-detection/VerdictGauge.tsx)):**
      - 270-degree SVG circular dial with dynamic `stroke-dashoffset` animated arc.
-     - Color-coded forensic feedback: Emerald Green (`#10b981`) for Authentic Real vs Rose/Ruby (`#f43f5e`) for AI-Generated.
-     - High-precision confidence percentage and dual-probability distribution bar (`P(Real)` vs `P(AI)`).
-  3. **Forensic Technical Metadata Card ([`ImageMetadataCard.tsx`](frontend/src/components/image-detection/ImageMetadataCard.tsx)):**
+     - Colours: Emerald Green (`#10b981`) when no signs of AI generation were found vs Rose/Ruby (`#f43f5e`) for AI-Generated.
+     - AI score, certainty, and a bar showing `P(Real)` against `P(AI)`.
+  3. **Image Details Card ([`ImageMetadataCard.tsx`](frontend/src/components/image-detection/ImageMetadataCard.tsx)):**
      - Inspects image resolution ($W \times H$), color channels (RGB), format, inference latency ($ms$), and hardware target (`mps`/`cuda`/`cpu`).
-     - Includes an interactive raw JSON audit viewer with one-click clipboard copying.
-  4. **High-Throughput Batch Results Gallery ([`BatchResultsGallery.tsx`](frontend/src/components/image-detection/BatchResultsGallery.tsx)):**
-     - Overview KPI cards for total images, AI flagged, Real verified, average latency, and throughput in FPS.
-     - Interactive filter tabs (`All`, `AI-Generated`, `Authentic Real`, `Errors`).
+     - Includes the raw JSON response with a copy button.
+  4. **Batch Results Gallery ([`BatchResultsGallery.tsx`](frontend/src/components/image-detection/BatchResultsGallery.tsx)):**
+     - Cards for total images, images flagged as AI, images not flagged, and speed.
+     - Filter tabs (`All Items`, `Flagged as AI`, `Not flagged`, `Errors`).
      - Responsive thumbnail card grid with expandable item inspection modal.
-     - `Export Batch Audit (JSON)` button for generating compliance reports.
+     - `Export CSV` and `Export JSON` buttons.
   5. **API Client & Platform Navigation Integration:**
      - Strongly typed contracts in [`frontend/src/types/image-detection.ts`](frontend/src/types/image-detection.ts).
      - Standardized async client functions (`detectImage`, `detectImageBase64`, `detectImageBatch`) in [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts).
-     - Added `/image-detection` link to primary [`Navbar.tsx`](frontend/src/components/layout/Navbar.tsx), home page card, and dashboard image tab.
-- **Verification:** Run `python3 scripts/verify_sprint2_week5.py`, `pytest tests/test_image_interaction_components.py -v`, or `cd frontend && npm run build`.
+     - Added `/image-detection` link to primary [`Navbar.tsx`](frontend/src/components/layout/Navbar.tsx), home page card, and a link on the dashboard.
+- **Verification:** Run `pytest tests/test_image_interaction_components.py`. It also covers Week 6.
 
-### Week 6: Advanced Forensic Evidence Inspection, Threshold Calibration, and Audit Certification (Task 4)
-- **The Problem:** In legal, journalistic, and institutional forensic investigations, a binary label ("AI" vs "Real") with fixed default $\tau = 0.5$ is insufficient. Analysts must dynamically calibrate detection sensitivity, isolate individual color channels and frequency textures to pinpoint latent diffusion grid irregularities, inspect cryptographic evidence fingerprints, and generate printable chain-of-custody compliance certificates.
-- **Our Forensic Interaction Suite:**
+### Week 6: Threshold Slider, Channel Viewer and Analysis Report (Task 4)
+- **The Problem:** A single "AI" or "Real" label hides how close the score was to the threshold. Users need to see the score, try other thresholds, look at the colour channels and keep a copy of the result.
+- **What was built:**
   1. **Interactive Decision Boundary & Threshold Controller ([`DecisionBoundaryController.tsx`](frontend/src/components/image-detection/DecisionBoundaryController.tsx)):**
-     - Dynamic threshold slider $\tau \in [0.10, 0.90]$ with step $0.01$ and operational presets (`High Sensitivity 0.35`, `Balanced Baseline 0.50`, `High Specificity 0.75`).
-     - Real-time margin calculation ($\Delta = |P(AI) - \tau|$) and calibrated confidence tiering:
-       - *High-Confidence Synthetic Generation* ($P \ge 0.85$)
-       - *Synthetic Diffusion Traces Detected* ($P \ge \tau \land \Delta \ge 0.05$)
-       - *Borderline Ambiguous Evidence Zone* ($\Delta < 0.05$)
-       - *Plausible Natural Photographic Capture* ($P < \tau \land \Delta \ge 0.05$)
-       - *High-Confidence Natural Optical Sensor* ($P \le 0.15$)
+     - Threshold slider from 0.01 to 0.99, with buttons for the tuned profiles that the service returns.
+     - Shows the distance between the score and the threshold. Scores within 0.05 of the threshold are labelled "inconclusive".
   2. **Multi-Channel Forensic Evidence Visualizer ([`ForensicEvidenceViewer.tsx`](frontend/src/components/image-detection/ForensicEvidenceViewer.tsx)):**
-     - In-browser HTML5 Canvas decomposition of evidence into 6 forensic view domains:
+     - Six views of the image, computed in the browser:
        - *Full RGB Color Domain* with zoom levels (100%, 150%, 200%).
-       - *Luminance (Y)* channel ($Y = 0.299R + 0.587G + 0.114B$) exposing lighting inconsistencies.
-       - *Spatial High-Pass Filter* revealing latent grid diffusion artifacts and compression blocks.
-       - *Red, Green, Blue Chromatic Channels* isolating Bayer sensor pattern anomalies.
+       - *Luminance (Y)* channel ($Y = 0.299R + 0.587G + 0.114B$), which shows brightness only.
+       - *Spatial High-Pass Filter* revealing fine texture and compression blocks. The viewer is a visual aid; its output is not used by the detector.
+       - *Red, Green and Blue* channels, shown one at a time.
      - Real-time pixel coordinate HUD ($X, Y$) and RGB intensity probe under the cursor.
-  3. **Printable Chain-of-Custody Audit Certificate ([`ForensicReportModal.tsx`](frontend/src/components/image-detection/ForensicReportModal.tsx)):**
-     - Generates in-browser cryptographic **SHA-256 evidence fingerprint** using Web Crypto API (`crypto.subtle.digest`).
-     - Formats formal investigation certificate with SKIT Department of CSE accreditation, investigator credentials (`Divisha Manak Bohra - 23ESKCA038`), hardware telemetry, and calibrated verdict.
-     - One-click print/save as PDF (`window.print()`) and JSON audit log export.
+  3. **Printable Analysis Report ([`ForensicReportModal.tsx`](frontend/src/components/image-detection/ForensicReportModal.tsx)):**
+     - Shows the SHA-256 of the uploaded file, computed in the browser.
+     - Lists the verdict, AI score, certainty, threshold and model version. It is not a legal certificate.
+     - Print or save as PDF (`window.print()`) and export as JSON.
   4. **Enhanced Batch Result Analytics ([`BatchResultsGallery.tsx`](frontend/src/components/image-detection/BatchResultsGallery.tsx)):**
      - Real-time filename search and dynamic batch threshold slider that re-classifies multi-image batches live.
-     - Multi-criterion sorting (confidence high/low, latency, input order) and batch CSV/JSON manifest exports.
-### Week 7: Final Sprint 2 Completion, API Gateway Routing & Master Verification (100% Milestone)
-- **The Problem:** By Week 6, all model inference, batch collation, grouped evaluation, and forensic frontend components were built. However, the final sprint deliverable requires unified ecosystem integration (API Gateway synchronous proxy routing), automated end-to-end regression testing across all Form-2 tasks, formal individual work auditing with exact commit SHAs, and full test suite verification.
+     - Sorting by certainty or input order.
+
+### Week 7: API Gateway Routes and Final Checks
+- **The Problem:** By Week 6, all model inference, batch collation, grouped evaluation, and forensic frontend components were built. What remained was routing through the API Gateway and testing the website client.
 - **Our Final Sprint 2 Deliverables:**
   1. **API Gateway Synchronous Proxy Integration:**
      - Configured `IMAGE_SERVICE_URL` in [`services/api-gateway/app/core/config.py`](services/api-gateway/app/core/config.py) and linked container dependencies in [`docker-compose.yml`](docker-compose.yml).
      - Added direct proxy routes in [`services/api-gateway/app/api/detect.py`](services/api-gateway/app/api/detect.py):
        - `POST /api/v1/detect/image/direct`: Proxies multipart image upload to `image-service:8004`.
-       - `POST /api/v1/detect/image/direct-batch`: Proxies batch multipart files with streaming aggregation.
+       - `POST /api/v1/detect/image/direct-batch`: Forwards a batch of files.
        - `POST /api/v1/detect/image/direct-base64`: Proxies Base64 JSON payloads.
   2. **Frontend API Client Test Suite ([`frontend/src/lib/__tests__/image-api.test.ts`](frontend/src/lib/__tests__/image-api.test.ts)):**
-     - 3 automated Vitest unit tests verifying multipart FormData encoding, Base64 JSON requests, batch item aggregation, and response schema contracts.
-  3. **Master Sprint 2 Verification Suite ([`scripts/verify_sprint2_final.py`](scripts/verify_sprint2_final.py)):**
-     - Comprehensive 8-stage verification pipeline validating the entire Sprint 2 milestone in a single command.
-  4. **Master End-to-End Audit Suite ([`tests/test_sprint2_final_audit.py`](tests/test_sprint2_final_audit.py)):**
-     - 12 comprehensive automated unit tests covering ResNet-18 model loading, preprocessing, Pydantic I/O contracts, batch collation, fault isolation, grouped evaluation metrics, threshold math, Canvas formulas, and Docker configurations.
-  5. **Formal Individual Work Audit & Weekly Log:**
-     - [`DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md`](DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md): Comprehensive forensic audit report of Divisha Manak Bohra's (23ESKCA038) individual contributions across Sprint 1 and Sprint 2.
-     - [`docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md`](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md): Official weekly log from Sprint 1 Week 1 through Sprint 2 Week 7 with exact Form-2 task mapping and commit SHAs.
-- **Verification:** Run `python3 scripts/verify_sprint2_final.py`, `pytest tests/test_sprint2_final_audit.py -v`, or `cd frontend && npm test`.
+     - Vitest unit tests verifying multipart FormData encoding, Base64 JSON requests, batch item aggregation, and response schema contracts.
+- **Verification:** Run `cd frontend && npm test` and `pytest tests/test_sprint3_week5_fullstack.py`.
 
 ---
 
-## 📁 Source Code Files Created for Image Detection
+## 📖 Plain-English Guide: What We Have Done in Sprint 3 (Weeks 1 to 5)
 
-| File Path | Description |
+### The Ensemble
+- The service combines two published detectors: **CNNDetection**, which looks for traces left by GANs, and **Grag2021-LDM**, which looks for traces left by diffusion models. Each one is weak on the other's images.
+- Their scores are calibrated and averaged (0.4 and 0.6). If they disagree strongly, the score moves towards 0.5 and the result is shown as uncertain.
+- We did not train these two detectors. We chose the calibration, weights and thresholds on 2,400 tuning images.
+
+### Results on 9,600 Images Not Used for Tuning
+
+| Generator | AUROC | Found at the balanced threshold |
+|---|---|---|
+| Stable Diffusion | 0.989 | 100.0% (one of 4,000 missed) |
+| Midjourney | 0.981 | 96.0% |
+| BigGAN | 0.942 | 78.3% |
+
+6.9% of real photos are flagged by mistake at this threshold.
+
+### Known Limits
+A low score does not prove that an image is a real photo, and many correct AI verdicts are shown with low certainty. All tables, figures, limits and the commands to repeat the tests are in [`docs/generalization_results.md`](docs/generalization_results.md).
+
+### Weeks 4 and 5: Connecting Everything
+- The API, the API gateway, the queue consumer and the `/image-detection` page all get their results from the ensemble. Each of them can pass on a threshold or a profile; without one, the balanced profile is used.
+- The service and the page were tested together on a laptop. The gateway, queue and Docker containers have not been run together yet with the new detectors.
+- If the service is not running, the page says so and shows no result.
+
+**Correction (December 2026):** earlier versions of this repository reported 98.8% accuracy from a ResNet-18 and MobileNetV3 ensemble. That figure was measured on training images and has been withdrawn. Details are in the [progress report](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md).
+
+---
+
+## 📁 Other Image Detection Files
+
+The files linked in the guide above are not repeated here.
+
+| File | Description |
 |---|---|
 | [`src/image_detector/schemas.py`](src/image_detector/schemas.py) | Pydantic data models for single, batch, and grouped evaluation requests, metrics, and reports. |
-| [`src/image_detector/preprocessing.py`](src/image_detector/preprocessing.py) | Decodes bytes/base64/PIL, normalizes to 3-channel RGB, 224x224 resize, ImageNet normalization. |
-| [`src/image_detector/model.py`](src/image_detector/model.py) | ResNet-18 classifier architecture with hardware device detection (`mps`, `cuda`, `cpu`). |
-| [`src/image_detector/service.py`](src/image_detector/service.py) | High-performance inference orchestrator with `predict()` and `predict_batch()`. |
-| [`src/image_detector/evaluator.py`](src/image_detector/evaluator.py) | Grouped evaluation engine with multi-dimensional stratification, metric math, and reports. |
-| [`src/image_detector/api.py`](src/image_detector/api.py) | FastAPI endpoints with 6-tier validation and batch support. |
-| [`src/image_detector/__init__.py`](src/image_detector/__init__.py) | Clean exports for all image detection classes, evaluator, and exceptions. |
-| [`services/image-service/app/main.py`](services/image-service/app/main.py) | Standalone microservice entrypoint running on port 8004. |
-| [`services/image-service/Dockerfile`](services/image-service/Dockerfile) | Production Docker container configuration. |
-| [`datasets/splits/manifest.csv`](datasets/splits/manifest.csv) | 132,000 image dataset manifest with 50/50 balanced splits. |
+| [`src/image_detector/__init__.py`](src/image_detector/__init__.py) | The main names of the image detection package. |
+| [`services/image-service/Dockerfile`](services/image-service/Dockerfile) | Docker container configuration. |
 | [`scripts/evaluate_image_baseline.py`](scripts/evaluate_image_baseline.py) | Standalone script evaluating grouped manifest samples across generators and splits. |
-| [`scripts/verify_sprint2_week1.py`](scripts/verify_sprint2_week1.py) | Standalone 6-check verification suite for Week 1 inference engine. |
-| [`scripts/verify_sprint2_week2.py`](scripts/verify_sprint2_week2.py) | Standalone 8-check verification suite for Week 2 REST API & validation. |
-| [`scripts/verify_sprint2_week3.py`](scripts/verify_sprint2_week3.py) | Standalone 8-check verification suite for Week 3 batch collation & throughput. |
-| [`scripts/verify_sprint2_week4.py`](scripts/verify_sprint2_week4.py) | Standalone 8-check verification suite for Week 4 grouped evaluation. |
-| [`docs/image_baseline_results.md`](docs/image_baseline_results.md) | Documented baseline metrics, confusion matrices, and generator breakdowns. |
-| [`results/image_baseline_evaluation.json`](results/image_baseline_evaluation.json) | Exported machine-readable grouped evaluation metrics report. |
-| [`tests/test_dataset_splits.py`](tests/test_dataset_splits.py) | 6 unit tests for dataset integrity and zero data leakage. |
-| [`tests/test_image_inference_service.py`](tests/test_image_inference_service.py) | 9 unit tests for ResNet-18 inference, determinism, and formats. |
-| [`tests/test_image_detection_api.py`](tests/test_image_detection_api.py) | 15 integration tests verifying all API responses and HTTP error codes. |
-| [`tests/test_batch_processing.py`](tests/test_batch_processing.py) | 11 tests verifying batch collation, chunking, speedup, and fault isolation. |
-| [`tests/test_grouped_image_evaluation.py`](tests/test_grouped_image_evaluation.py) | 11 tests verifying grouped evaluation, generator stratification, and scaling. |
-| [`frontend/src/types/image-detection.ts`](frontend/src/types/image-detection.ts) | TypeScript interfaces for image detection responses, batch items, and upload states. |
-| [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts) | Frontend API client with `detectImage`, `detectImageBase64`, and `detectImageBatch`. |
-| [`frontend/src/lib/__tests__/image-api.test.ts`](frontend/src/lib/__tests__/image-api.test.ts) | Vitest automated unit tests for image API client functions. |
-| [`frontend/src/components/image-detection/ImageUploadDropzone.tsx`](frontend/src/components/image-detection/ImageUploadDropzone.tsx) | Multi-file drag-and-drop uploader with validation, preview queue, and sample loaders. |
-| [`frontend/src/components/image-detection/VerdictGauge.tsx`](frontend/src/components/image-detection/VerdictGauge.tsx) | Radial SVG dial gauge displaying animated confidence and dual-probability distribution. |
-| [`frontend/src/components/image-detection/ImageMetadataCard.tsx`](frontend/src/components/image-detection/ImageMetadataCard.tsx) | Technical forensic attributes display with resolution, channels, latency, and raw JSON export. |
-| [`frontend/src/components/image-detection/BatchResultsGallery.tsx`](frontend/src/components/image-detection/BatchResultsGallery.tsx) | Batch results gallery with KPI cards, filter tabs, item inspection modal, and JSON audit export. |
-| [`frontend/src/app/image-detection/page.tsx`](frontend/src/app/image-detection/page.tsx) | Full Next.js interactive image detection workbench with single and batch processing modes. |
-| [`scripts/verify_sprint2_week5.py`](scripts/verify_sprint2_week5.py) | Standalone 8-check automated verification suite for Week 5 deliverables. |
-| [`tests/test_image_interaction_components.py`](tests/test_image_interaction_components.py) | 8 automated unit tests verifying Week 5 schemas, components, and wiring. |
-| [`frontend/src/components/image-detection/DecisionBoundaryController.tsx`](frontend/src/components/image-detection/DecisionBoundaryController.tsx) | Interactive threshold calibration slider with margin math, risk levels, and presets. |
-| [`frontend/src/components/image-detection/ForensicEvidenceViewer.tsx`](frontend/src/components/image-detection/ForensicEvidenceViewer.tsx) | Multi-channel decomposition (RGB, Y, Red, Green, Blue, High-Pass) with zoom and probe HUD. |
-| [`frontend/src/components/image-detection/ForensicReportModal.tsx`](frontend/src/components/image-detection/ForensicReportModal.tsx) | Cryptographic SHA-256 chain-of-custody audit certificate modal with printable styling. |
-| [`scripts/verify_sprint2_week6.py`](scripts/verify_sprint2_week6.py) | Standalone 8-check automated verification suite for Week 6 deliverables. |
-| [`tests/test_image_interaction_week6.py`](tests/test_image_interaction_week6.py) | 8 automated unit tests verifying Week 6 interactive modules, math, and certificates. |
-| [`scripts/verify_sprint2_final.py`](scripts/verify_sprint2_final.py) | Master 8-check verification suite for final Sprint 2 completion (100%). |
-| [`tests/test_sprint2_final_audit.py`](tests/test_sprint2_final_audit.py) | Master 12-test comprehensive audit suite validating all 4 Form-2 tasks. |
-| [`DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md`](DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md) | Official comprehensive individual work audit and Form-2 evidence tracking. |
-| [`docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md`](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md) | Official individual weekly progress report from Sprint 1 Week 1 to Sprint 3 Week 1. |
-| [`src/image_detector/ensemble.py`](src/image_detector/ensemble.py) | Sprint 3 Week 1 multi-model ensemble detector combining ResNet-18 and MobileNetV3 with weighted soft-voting fusion. |
-| [`scripts/verify_sprint3_week1.py`](scripts/verify_sprint3_week1.py) | Standalone 8-stage automated verification suite for Sprint 3 Week 1 deliverables. |
-| [`tests/test_image_ensemble.py`](tests/test_image_ensemble.py) | 11 automated unit tests verifying multi-model ensemble initialization, soft-voting math, consensus metrics, and batch chunking. |
-
-
+| [`tests/test_dataset_splits.py`](tests/test_dataset_splits.py) | Tests that the splits are balanced and share no file. |
+| [`tests/test_image_inference_service.py`](tests/test_image_inference_service.py) | Tests for the inference service and the ResNet-18 baseline. |
+| [`tests/test_image_detection_api.py`](tests/test_image_detection_api.py) | Tests verifying all API responses and HTTP error codes. |
+| [`tests/test_batch_processing.py`](tests/test_batch_processing.py) | Tests for batching, chunking and broken files in a batch. |
+| [`tests/test_grouped_image_evaluation.py`](tests/test_grouped_image_evaluation.py) | Tests verifying grouped evaluation, generator stratification, and scaling. |
+| [`tests/test_image_interaction_components.py`](tests/test_image_interaction_components.py) | Checks on the components of the `/image-detection` page. |
+| [`DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md`](DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md) | Official role, responsibilities and timeline. |
+| [`tests/test_image_ensemble.py`](tests/test_image_ensemble.py) | Tests for the fusion rule, preprocessing and the real detector weights. |
+| [`src/image_detector/batch.py`](src/image_detector/batch.py) | Scores a list of images to a CSV file. |
+| [`scripts/prepare_image_datasets.py`](scripts/prepare_image_datasets.py) | Builds the dataset splits and `manifest.csv`. |
+| [`scripts/download_image_weights.py`](scripts/download_image_weights.py) | Downloads both detectors and checks their SHA-256. |
+| [`scripts/build_image_eval_splits.py`](scripts/build_image_eval_splits.py) | Splits GenImage into separate tuning and test images. |
+| [`scripts/evaluate_image_ensemble.py`](scripts/evaluate_image_ensemble.py) | Computes every published test number from the stored scores. |
+| [`scripts/measure_image_speed.py`](scripts/measure_image_speed.py) | Measures the time per image on GPU and CPU. |
+| [`scripts/check_image_size_effect.py`](scripts/check_image_size_effect.py) | Checks whether BigGAN is detected for its content or its size. |
+| [`src/image_detector/generalization.py`](src/image_detector/generalization.py) | AUROC and detection rate per generator. |
+| [`src/image_detector/threshold_tuner.py`](src/image_detector/threshold_tuner.py) | Chooses the threshold profiles. |
+| [`scripts/plot_image_results.py`](scripts/plot_image_results.py) | Draws the figures from the stored scores. |
+| [`scripts/verify_image_module.py`](scripts/verify_image_module.py) | Checks the weights, the published numbers and the running service against each other. |
+| [`tests/test_sprint3_week4_integration.py`](tests/test_sprint3_week4_integration.py) | Tests for the profiles and errors of the API. |
+| [`tests/test_sprint3_week5_fullstack.py`](tests/test_sprint3_week5_fullstack.py) | Tests for the gateway, the queue consumer, the container layout and the pages. |
+| [`tests/test_generalization_unseen.py`](tests/test_generalization_unseen.py) | Recomputes the published numbers from the stored scores. |
+| [`tests/test_threshold_tuning.py`](tests/test_threshold_tuning.py) | Tests for choosing the thresholds. |
 
 ---
 
@@ -423,63 +424,44 @@ Detailed Sprint 1 documentation and architecture available in [`docs/dev-khandel
 ```bash
 # Core & Deep Learning dependencies
 pip install -r requirements.txt
+pip install -r services/image-service/requirements.txt
 
 # Node dependencies (Frontend & Auth UI)
 cd frontend && npm install && cd ..
 ```
 
-### 2. Run Sprint 2 Verification Suites (Weeks 1, 2, 3 & 4)
+### 2. Get the Image Models
+The weights are not in Git. The service answers 503 until both detectors are in `checkpoints/`.
 ```bash
-# Week 1: Standalone inference engine verification
-python3 scripts/verify_sprint2_week1.py
-pytest tests/test_image_inference_service.py -v
+# Both image detectors (about 530 MB to download; checked by SHA-256)
+python3 scripts/download_image_weights.py
 
-# Week 2: Standalone API & strict validation verification
-python3 scripts/verify_sprint2_week2.py
-pytest tests/test_image_detection_api.py -v
+# Optional: train the ResNet-18 baseline (needs the CIFAKE images in datasets/)
+python3 scripts/train_image_model.py --epochs 3
 
-# Week 3: Standalone batch-processing logic & throughput verification
-python3 scripts/verify_sprint2_week3.py
-pytest tests/test_batch_processing.py -v
+# Check the weights, the published numbers and the service against each other
+python3 scripts/verify_image_module.py
+```
 
-# Week 4: Grouped input sample testing & baseline evaluation
-python3 scripts/verify_sprint2_week4.py
-python3 scripts/evaluate_image_baseline.py
-pytest tests/test_grouped_image_evaluation.py -v
-
-# Week 5: Image upload and result interaction components
-python3 scripts/verify_sprint2_week5.py
-pytest tests/test_image_interaction_components.py -v
-
-# Week 6: Advanced evidence inspection, threshold calibration & certificates
-python3 scripts/verify_sprint2_week6.py
-pytest tests/test_image_interaction_week6.py -v
-
-# Week 7 (Final Milestone): Master Sprint 2 Verification & Full Audit
-python3 scripts/verify_sprint2_final.py
-pytest tests/test_sprint2_final_audit.py -v
+### 3. Run the Image and Website Tests
+```bash
+python3 -m pytest
 cd frontend && npm test && npm run build && cd ..
-
-# Run all 94 unit & integration tests across Sprint 1 & Sprint 2
-pytest tests/ -v
 ```
+The guide above names the test file for each week.
 
-
-### 3. Run Sprint 1 Verification Suites
-```bash
-# Image dataset splits and partition invariants
-python3 scripts/verify_sprint1_splits.py
-pytest tests/test_dataset_splits.py -v
-
-# Frontend auth verification
-node scripts/verify_auth_components.mjs
-```
-
-### 4. Run the Standalone Image Detection Server
+### 4. Run the Image Detector and the Website
+Start the image service first:
 ```bash
 python3 services/image-service/app/main.py
 ```
-Open **[http://127.0.0.1:8004/docs](http://127.0.0.1:8004/docs)** in your browser for the interactive Swagger UI.
+Open **[http://127.0.0.1:8004/docs](http://127.0.0.1:8004/docs)** in your browser to try the API directly.
+
+Then start the website in a second terminal:
+```bash
+cd frontend && npm run dev
+```
+Open **[http://localhost:3000/image-detection](http://localhost:3000/image-detection)** and upload a PNG, JPEG or WEBP image of at least 64×64 pixels and at most 15 MB.
 
 ### 5. Code Quality & Formatting
 ```bash

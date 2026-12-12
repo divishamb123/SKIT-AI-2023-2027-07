@@ -1,0 +1,221 @@
+{
+  "timestamp": "2026-12-12T16:21:19Z",
+  "dataset": "GenImage tuning split (2,400 images, JPEG-equalised)",
+  "images_per_generator": {
+    "biggan": 100,
+    "midjourney": 100,
+    "real": 1200,
+    "stable-diffusion": 1000
+  },
+  "selected": {
+    "w_gan": 0.4,
+    "disagreement_gap": 0.3,
+    "mean_auroc": 0.97141,
+    "auroc_biggan": 0.94333,
+    "auroc_midjourney": 0.98035,
+    "auroc_stable-diffusion": 0.99054
+  },
+  "grid": [
+    {
+      "w_gan": 0.3,
+      "disagreement_gap": 0.3,
+      "mean_auroc": 0.97087,
+      "auroc_biggan": 0.93561,
+      "auroc_midjourney": 0.98359,
+      "auroc_stable-diffusion": 0.9934
+    },
+    {
+      "w_gan": 0.3,
+      "disagreement_gap": 0.4,
+      "mean_auroc": 0.97095,
+      "auroc_biggan": 0.93798,
+      "auroc_midjourney": 0.98237,
+      "auroc_stable-diffusion": 0.9925
+    },
+    {
+      "w_gan": 0.3,
+      "disagreement_gap": 0.5,
+      "mean_auroc": 0.97125,
+      "auroc_biggan": 0.93952,
+      "auroc_midjourney": 0.98219,
+      "auroc_stable-diffusion": 0.99203
+    },
+    {
+      "w_gan": 0.4,
+      "disagreement_gap": 0.3,
+      "mean_auroc": 0.97141,
+      "auroc_biggan": 0.94333,
+      "auroc_midjourney": 0.98035,
+      "auroc_stable-diffusion": 0.99054
+    },
+    {
+      "w_gan": 0.4,
+      "disagreement_gap": 0.4,
+      "mean_auroc": 0.9713,
+      "auroc_biggan": 0.94437,
+      "auroc_midjourney": 0.9796,
+      "auroc_stable-diffusion": 0.98994
+    },
+    {
+      "w_gan": 0.4,
+      "disagreement_gap": 0.5,
+      "mean_auroc": 0.97126,
+      "auroc_biggan": 0.94472,
+      "auroc_midjourney": 0.97978,
+      "auroc_stable-diffusion": 0.98927
+    },
+    {
+      "w_gan": 0.5,
+      "disagreement_gap": 0.3,
+      "mean_auroc": 0.96967,
+      "auroc_biggan": 0.95128,
+      "auroc_midjourney": 0.97284,
+      "auroc_stable-diffusion": 0.98487
+    },
+    {
+      "w_gan": 0.5,
+      "disagreement_gap": 0.4,
+      "mean_auroc": 0.96969,
+      "auroc_biggan": 0.95159,
+      "auroc_midjourney": 0.97278,
+      "auroc_stable-diffusion": 0.98469
+    },
+    {
+      "w_gan": 0.5,
+      "disagreement_gap": 0.5,
+      "mean_auroc": 0.9698,
+      "auroc_biggan": 0.95152,
+      "auroc_midjourney": 0.97343,
+      "auroc_stable-diffusion": 0.98443
+    },
+    {
+      "w_gan": 0.55,
+      "disagreement_gap": 0.3,
+      "mean_auroc": 0.95779,
+      "auroc_biggan": 0.95401,
+      "auroc_midjourney": 0.95462,
+      "auroc_stable-diffusion": 0.96475
+    },
+    {
+      "w_gan": 0.55,
+      "disagreement_gap": 0.4,
+      "mean_auroc": 0.95796,
+      "auroc_biggan": 0.95424,
+      "auroc_midjourney": 0.95493,
+      "auroc_stable-diffusion": 0.96472
+    },
+    {
+      "w_gan": 0.55,
+      "disagreement_gap": 0.5,
+      "mean_auroc": 0.95804,
+      "auroc_biggan": 0.95364,
+      "auroc_midjourney": 0.9557,
+      "auroc_stable-diffusion": 0.96478
+    },
+    {
+      "w_gan": 0.6,
+      "disagreement_gap": 0.3,
+      "mean_auroc": 0.94374,
+      "auroc_biggan": 0.95521,
+      "auroc_midjourney": 0.93547,
+      "auroc_stable-diffusion": 0.94056
+    },
+    {
+      "w_gan": 0.6,
+      "disagreement_gap": 0.4,
+      "mean_auroc": 0.94397,
+      "auroc_biggan": 0.95533,
+      "auroc_midjourney": 0.93594,
+      "auroc_stable-diffusion": 0.94062
+    },
+    {
+      "w_gan": 0.6,
+      "disagreement_gap": 0.5,
+      "mean_auroc": 0.94473,
+      "auroc_biggan": 0.95462,
+      "auroc_midjourney": 0.93762,
+      "auroc_stable-diffusion": 0.94196
+    },
+    {
+      "w_gan": 0.7,
+      "disagreement_gap": 0.3,
+      "mean_auroc": 0.91689,
+      "auroc_biggan": 0.95683,
+      "auroc_midjourney": 0.89871,
+      "auroc_stable-diffusion": 0.89513
+    },
+    {
+      "w_gan": 0.7,
+      "disagreement_gap": 0.4,
+      "mean_auroc": 0.91851,
+      "auroc_biggan": 0.95692,
+      "auroc_midjourney": 0.9013,
+      "auroc_stable-diffusion": 0.89731
+    },
+    {
+      "w_gan": 0.7,
+      "disagreement_gap": 0.5,
+      "mean_auroc": 0.92329,
+      "auroc_biggan": 0.9558,
+      "auroc_midjourney": 0.90913,
+      "auroc_stable-diffusion": 0.90492
+    }
+  ],
+  "profiles_on_tuning_data": {
+    "balanced": {
+      "threshold": 0.42,
+      "accuracy": 0.9163,
+      "precision": 0.9215,
+      "recall": 0.91,
+      "specificity": 0.9225,
+      "f1_score": 0.9157,
+      "fpr": 0.0775,
+      "fnr": 0.09,
+      "youden_j": 0.8325
+    },
+    "high_precision_ai": {
+      "threshold": 0.58,
+      "accuracy": 0.6679,
+      "precision": 0.9741,
+      "recall": 0.345,
+      "specificity": 0.9908,
+      "f1_score": 0.5095,
+      "fpr": 0.0092,
+      "fnr": 0.655,
+      "youden_j": 0.3358
+    },
+    "high_recall_ai": {
+      "threshold": 0.38,
+      "accuracy": 0.9154,
+      "precision": 0.8838,
+      "recall": 0.9567,
+      "specificity": 0.8742,
+      "f1_score": 0.9188,
+      "fpr": 0.1258,
+      "fnr": 0.0433,
+      "youden_j": 0.8308
+    },
+    "max_f1": {
+      "threshold": 0.4,
+      "accuracy": 0.9196,
+      "precision": 0.9031,
+      "recall": 0.94,
+      "specificity": 0.8992,
+      "f1_score": 0.9212,
+      "fpr": 0.1008,
+      "fnr": 0.06,
+      "youden_j": 0.8392
+    },
+    "youden_j": {
+      "threshold": 0.4,
+      "accuracy": 0.9196,
+      "precision": 0.9031,
+      "recall": 0.94,
+      "specificity": 0.8992,
+      "f1_score": 0.9212,
+      "fpr": 0.1008,
+      "fnr": 0.06,
+      "youden_j": 0.8392
+    }
+  }
+}

@@ -12,7 +12,7 @@ interface AuthCardProps {
 export function AuthCard({
   title,
   subtitle,
-  badge = 'Enterprise AI Forensics',
+  badge = 'Student project',
   children,
   footer,
   className = '',

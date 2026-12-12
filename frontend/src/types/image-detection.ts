@@ -29,7 +29,7 @@ export interface SubModelPrediction {
   verdict: 'REAL' | 'AI_GENERATED';
   confidence: number;
   probabilities: ImageProbabilities;
-  latency_ms: number;
+  latency_ms: number | null;
 }
 
 export interface EnsembleMetadata {
@@ -37,11 +37,13 @@ export interface EnsembleMetadata {
   submodels: SubModelPrediction[];
   consensus_score: number;
   disagreement_variance: number;
+  /** True when the two detectors differ too much; the score is then pulled to 0.5. */
+  members_disagree: boolean;
 }
 
 export interface CalibrationMetadata {
-  temperature: number;
-  calibrated: boolean;
+  method: string;
+  temperature: number | null;
   profile: string;
   operating_threshold: number;
   margin_distance: number;
@@ -54,6 +56,7 @@ export interface ThresholdProfileInfo {
   optimal_threshold: number;
   target_objective: string;
   description: string;
+  /** Error rates measured on the tuning split, not on the test split. */
   expected_fpr: number;
   expected_fnr: number;
 }
@@ -61,13 +64,22 @@ export interface ThresholdProfileInfo {
 export interface ThresholdProfilesResponse {
   profiles: Record<string, ThresholdProfileInfo>;
   default_profile: string;
-  optimal_temperature: number;
+  fitted_on: string;
+}
+
+export interface ImageServiceInfo {
+  service_name: string;
+  model_name: string;
+  model_version: string;
+  device: string;
+  status: string;
 }
 
 export interface ImageDetectionResponse {
   filename: string;
   verdict: 'REAL' | 'AI_GENERATED';
   is_ai: boolean;
+  /** Certainty from 0 to 1 (|2p - 1|, lower when the detectors disagree). Not a probability. */
   confidence: number;
   probabilities: ImageProbabilities;
   image_metadata: ImageMetadata;
@@ -99,6 +111,22 @@ export interface BatchImageErrorItem {
   error_message: string;
 }
 
+/** Batch answer exactly as the image service sends it. */
+export interface RawBatchImageDetectionResponse {
+  batch_id: string;
+  results: Omit<BatchImageItem, 'index'>[];
+  errors: { index: number; filename: string; error_code: string; message: string }[];
+  summary: {
+    total_submitted: number;
+    successful_count: number;
+    failed_count: number;
+  };
+  batch_latency_ms: number;
+  avg_latency_per_image_ms: number;
+  device: string;
+}
+
+/** Batch answer in the shape the gallery uses (see normaliseBatchResponse). */
 export interface BatchImageDetectionResponse {
   batch_size: number;
   successful_count: number;
@@ -137,34 +165,4 @@ export interface ThresholdSimulationResult {
   confidenceTier: ConfidenceTier;
   confidenceLabel: string;
   riskLevel: 'critical' | 'high' | 'moderate' | 'low' | 'minimal';
-}
-
-export interface ChannelDecomposition {
-  redUrl: string;
-  greenUrl: string;
-  blueUrl: string;
-  luminanceUrl: string;
-  highPassUrl: string;
-}
-
-export interface ForensicAuditReport {
-  caseId: string;
-  evidenceHashSha256: string;
-  evidenceFileName: string;
-  timestamp: string;
-  analyst: string;
-  department: string;
-  institution: string;
-  rawVerdict: 'REAL' | 'AI_GENERATED';
-  calibratedVerdict: 'REAL' | 'AI_GENERATED';
-  thresholdUsed: number;
-  confidencePercentage: number;
-  probabilities: ImageProbabilities;
-  imageMetadata: ImageMetadata;
-  latencyMs: number;
-  modelVersion: string;
-  hardwareDevice: string;
-  status: 'CERTIFIED' | 'PRELIMINARY';
-  ensembleMetadata?: EnsembleMetadata | null;
-  calibration?: CalibrationMetadata | null;
 }

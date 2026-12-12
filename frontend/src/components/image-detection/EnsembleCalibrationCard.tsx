@@ -1,12 +1,10 @@
 'use client';
 
 /**
- * EnsembleCalibrationCard.tsx — Multi-Model Ensemble Consensus & Calibration Telemetry
+ * EnsembleCalibrationCard.tsx — What each detector said and how the decision was made
  *
- * Student: Divisha Manak Bohra (23ESKCA038)
- * Sprint: Sprint 3 — Accuracy Optimisation (Week 5 Full-Stack Workbench Integration)
- * Displays ResNet-18 + MobileNetV3-Small soft-voting fusion, consensus agreement,
- * temperature scaling (T* = 0.550), active threshold profile, and confidence tier.
+ * Member: Divisha Manak Bohra (23ESKCA038), Sprint 3 Week 5
+ * Every value comes from the service response.
  */
 
 import React from 'react';
@@ -22,13 +20,13 @@ interface EnsembleCalibrationCardProps {
 }
 
 const MODEL_LABELS: Record<string, { title: string; subtitle: string }> = {
-  resnet18: {
-    title: 'ResNet-18',
-    subtitle: 'Deep Residual Spatial Extractor',
+  cnndetection: {
+    title: 'CNNDetection',
+    subtitle: 'ResNet-50 trained on ProGAN images; looks for GAN artefacts',
   },
-  mobilenet_v3: {
-    title: 'MobileNetV3-Small',
-    subtitle: 'Lightweight Inverted-Residual Backbone',
+  grag2021_ldm: {
+    title: 'Grag2021 (latent diffusion)',
+    subtitle: 'ResNet-50 trained on latent-diffusion images',
   },
 };
 
@@ -59,12 +57,12 @@ export function EnsembleCalibrationCard({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-3">
         <div>
           <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-            <span>🧠</span> Ensemble Consensus &amp; Calibration
+            <span>🧠</span> Detector Breakdown
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
             {ensemble
-              ? 'Weighted Soft-Voting Fusion (ResNet-18 + MobileNetV3-Small) with Temperature Scaling.'
-              : 'Temperature-calibrated operating decision telemetry.'}
+              ? 'Weighted average of two published detectors.'
+              : 'Single-model result.'}
           </p>
         </div>
 
@@ -78,14 +76,14 @@ export function EnsembleCalibrationCard({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
           <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-100">
             <span className="text-[10px] font-semibold uppercase text-gray-500 block">
-              Temperature (T*)
+              Calibration
             </span>
-            <p className="font-mono font-bold text-gray-900 mt-0.5">
-              {calibration.temperature.toFixed(3)}
-            </p>
-            <span className="text-[10px] text-emerald-600 font-medium">
-              {calibration.calibrated ? 'Calibrated (ECE 0.78%)' : 'Raw Logits'}
-            </span>
+            <p className="font-bold text-gray-900 mt-0.5">{calibration.method}</p>
+            {calibration.temperature !== null && (
+              <span className="text-[10px] text-gray-500 font-mono">
+                T = {calibration.temperature.toFixed(3)}
+              </span>
+            )}
           </div>
 
           <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-100">
@@ -96,7 +94,7 @@ export function EnsembleCalibrationCard({
               {calibration.profile.replace('_', ' ')}
             </p>
             <span className="text-[10px] text-gray-500 font-mono">
-              τ* = {calibration.operating_threshold.toFixed(2)}
+              τ = {calibration.operating_threshold.toFixed(2)}
             </span>
           </div>
 
@@ -132,23 +130,27 @@ export function EnsembleCalibrationCard({
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-gray-700 uppercase tracking-wider text-[11px]">
-              Backbone Sub-Model Breakdown ({ensemble.ensemble_strategy})
+              Scores per detector
             </span>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                Consensus: {consensusPct}%
-              </span>
-              <span className="text-[10px] font-mono text-gray-500">
-                σ² = {ensemble.disagreement_variance.toFixed(5)}
+                Agreement: {consensusPct}%
               </span>
             </div>
           </div>
+
+          {ensemble.members_disagree && (
+            <p className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+              The two detectors disagree on this image. The score was pulled towards 50% and the
+              certainty was capped, so treat the verdict as inconclusive.
+            </p>
+          )}
 
           <div className="space-y-2.5">
             {ensemble.submodels.map((sub) => {
               const info = MODEL_LABELS[sub.model_name] || {
                 title: sub.model_name,
-                subtitle: 'Neural Backbone',
+                subtitle: '',
               };
               const isAI = sub.verdict === 'AI_GENERATED';
               const aiPct = (sub.probabilities.ai_generated * 100).toFixed(1);
@@ -180,10 +182,10 @@ export function EnsembleCalibrationCard({
                             : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                         }`}
                       >
-                        {sub.verdict} ({(sub.confidence * 100).toFixed(1)}%)
+                        {isAI ? 'AI' : 'Real'}
                       </span>
                       <p className="text-[10px] text-gray-500 font-mono mt-0.5">
-                        {sub.latency_ms.toFixed(1)} ms
+                        {sub.latency_ms === null ? '' : `${sub.latency_ms.toFixed(1)} ms`}
                       </p>
                     </div>
                   </div>

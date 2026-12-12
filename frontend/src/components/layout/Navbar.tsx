@@ -34,7 +34,7 @@ export function Navbar() {
                 AIForensics
               </span>
               <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Enterprise Suite
+                Student Project
               </span>
             </Link>
 
@@ -62,14 +62,8 @@ export function Navbar() {
           <div className="hidden sm:flex sm:items-center sm:space-x-4">
             {showAuthUser ? (
               (() => {
-                const displayName =
-                  user && !/divisha|dev|aryansh/i.test(user.name)
-                    ? user.name
-                    : 'Alex Rivera';
-                const displayRole =
-                  user && !/skit/i.test(user.role)
-                    ? user.role
-                    : 'Senior Forensics Analyst';
+                const displayName = user?.name ?? '';
+                const displayRole = user?.role ?? '';
                 return (
                   <div className="flex items-center space-x-3">
                     <div className="flex items-center space-x-2.5 bg-gray-50 border border-gray-200 rounded-full py-1 px-3">

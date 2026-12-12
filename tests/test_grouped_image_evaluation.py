@@ -5,41 +5,36 @@ Sprint 2: Baseline Detection Service (Member 1: Divisha Manak Bohra - 23ESKCA038
 Task 3: Testing image inference using grouped input samples (Week 4)
 """
 
-import io
 from pathlib import Path
-from PIL import Image
 import pytest
 
+from src.image_detector.config import MODEL_VERSION_RESNET
 from src.image_detector.evaluator import GroupedImageEvaluator
 from src.image_detector.schemas import (
     GroupedEvaluationReport,
 )
 from src.image_detector.service import ImageDetectionService
+from tests.image_stub import image_bytes, make_stub_service
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = PROJECT_ROOT / "datasets" / "splits" / "manifest.csv"
 
+needs_images = pytest.mark.skipif(
+    not (PROJECT_ROOT / "datasets" / "genimage").is_dir(),
+    reason="needs the dataset images in datasets/",
+)
+
 
 @pytest.fixture(scope="module")
 def service() -> ImageDetectionService:
-    """Fixture providing CPU-bound ImageDetectionService for fast deterministic tests."""
-    return ImageDetectionService(device="cpu")
+    """Real service code with stand-in networks."""
+    return make_stub_service()
 
 
 @pytest.fixture(scope="module")
 def evaluator(service: ImageDetectionService) -> GroupedImageEvaluator:
     """Fixture providing initialized GroupedImageEvaluator."""
     return GroupedImageEvaluator(service=service, default_chunk_size=8)
-
-
-def create_in_memory_image(
-    color: tuple = (120, 180, 240), size: tuple = (64, 64), fmt: str = "PNG"
-) -> bytes:
-    """Helper creating in-memory image bytes."""
-    buf = io.BytesIO()
-    img = Image.new("RGB", size, color=color)
-    img.save(buf, format=fmt)
-    return buf.getvalue()
 
 
 # --------------------------------------------------------------------------
@@ -51,10 +46,6 @@ def test_evaluator_initialization(evaluator: GroupedImageEvaluator):
     """Verifies evaluator service linkage and default configuration."""
     assert evaluator.service is not None
     assert evaluator.default_chunk_size == 8
-    assert evaluator.service.model_version in {
-        "baseline-resnet18-v1.0",
-        "ensemble-resnet18-mobilenetv3-v1.0",
-    }
 
 
 def test_compute_metrics_perfect_predictions(evaluator: GroupedImageEvaluator):
@@ -85,30 +76,24 @@ def test_compute_metrics_perfect_predictions(evaluator: GroupedImageEvaluator):
     assert metrics.throughput_fps == 40.0
 
 
-def test_compute_metrics_skewed_predictions(evaluator: GroupedImageEvaluator):
-    """Tests metric calculations under imperfect / false positive predictions."""
-    y_true = [0, 0, 1, 1]
-    y_pred = [1, 0, 1, 0]  # 1 FP, 1 FN, 1 TP, 1 TN
-    confs = [0.80, 0.85, 0.90, 0.70]
-
+def test_compute_metrics_mixed_predictions(evaluator: GroupedImageEvaluator):
+    """Unequal error counts, so that swapped precision and recall would be noticed."""
+    # 45 TP, 5 FP, 40 TN, 10 FN
     metrics = evaluator.compute_metrics(
-        y_true=y_true,
-        y_pred=y_pred,
-        confidences=confs,
+        y_true=[1] * 45 + [0] * 5 + [0] * 40 + [1] * 10,
+        y_pred=[1] * 45 + [1] * 5 + [0] * 40 + [0] * 10,
+        confidences=[0.95] * 100,
         group_name="Mixed Group",
         group_type="unit_test",
-        total_latency_ms=200.0,
+        total_latency_ms=100.0,
     )
-
-    assert metrics.accuracy == 0.5
-    assert metrics.precision == 0.5
-    assert metrics.recall == 0.5
-    assert metrics.specificity == 0.5
-    assert metrics.f1_score == 0.5
-    assert metrics.confusion_matrix.tp == 1
-    assert metrics.confusion_matrix.tn == 1
-    assert metrics.confusion_matrix.fp == 1
-    assert metrics.confusion_matrix.fn == 1
+    assert metrics.accuracy == 0.85
+    assert metrics.precision == 0.90
+    assert metrics.recall == 0.8182
+    assert metrics.specificity == 0.8889
+    assert metrics.f1_score == 0.8571
+    matrix = metrics.confusion_matrix
+    assert (matrix.tp, matrix.fp, matrix.tn, matrix.fn) == (45, 5, 40, 10)
 
 
 def test_load_manifest_samples(evaluator: GroupedImageEvaluator):
@@ -159,6 +144,7 @@ def test_group_samples_by_key(evaluator: GroupedImageEvaluator):
     assert len(grouped_label["0"]) == 1
 
 
+@needs_images
 def test_evaluate_group_on_manifest_images(evaluator: GroupedImageEvaluator):
     """Evaluates real image files sampled from CIFAKE test split."""
     samples = evaluator.load_manifest_samples(
@@ -177,6 +163,7 @@ def test_evaluate_group_on_manifest_images(evaluator: GroupedImageEvaluator):
     assert 0.0 <= metrics.mean_confidence <= 1.0
 
 
+@needs_images
 def test_evaluate_grouped_dataset_breakdowns(evaluator: GroupedImageEvaluator):
     """Verifies multi-dimensional breakdown report generation."""
     samples = evaluator.load_manifest_samples(
@@ -195,6 +182,7 @@ def test_evaluate_grouped_dataset_breakdowns(evaluator: GroupedImageEvaluator):
     assert len(report.group_breakdowns["by_class"]) == 2
 
 
+@needs_images
 def test_benchmark_group_sizes(evaluator: GroupedImageEvaluator):
     """Tests throughput and latency profiling across different group sizes."""
     samples = evaluator.load_manifest_samples(
@@ -218,8 +206,8 @@ def test_fault_tolerant_grouped_evaluation(
     img2_path = tmp_path / "valid2.png"
     corrupt_path = tmp_path / "corrupt.png"
 
-    img1_path.write_bytes(create_in_memory_image((255, 0, 0)))
-    img2_path.write_bytes(create_in_memory_image((0, 255, 0)))
+    img1_path.write_bytes(image_bytes((255, 0, 0)))
+    img2_path.write_bytes(image_bytes((0, 255, 0)))
     corrupt_path.write_bytes(b"NOT_A_VALID_IMAGE_HEADER")
 
     mixed_samples = [
@@ -260,4 +248,13 @@ def test_report_serialization_and_markdown(
     md_content = md_path.read_text(encoding="utf-8")
     assert "Image Detection Baseline Evaluation Report" in md_content
     assert "Divisha Manak Bohra" in md_content
-    assert "ResNet-18" in md_content
+    assert report.model_version in md_content
+
+
+def test_published_baseline_report():
+    """The saved baseline results exist and describe the ResNet-18."""
+    report = (PROJECT_ROOT / "results" / "image_baseline_evaluation.json").read_text()
+    assert MODEL_VERSION_RESNET in report
+    for key in ("overall_metrics", "group_breakdowns", "by_class"):
+        assert key in report
+    assert (PROJECT_ROOT / "docs" / "image_baseline_results.md").is_file()

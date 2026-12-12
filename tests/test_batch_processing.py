@@ -6,41 +6,32 @@ Task 2: Designing batch-processing logic for multiple image inputs (Week 3)
 """
 
 import base64
-import io
-import time
 from fastapi.testclient import TestClient
 from PIL import Image
 import pytest
 
+from src.image_detector import api
 from src.image_detector.api import create_app
 from src.image_detector.schemas import (
     BatchImageInferenceResponse,
     PredictionVerdict,
 )
 from src.image_detector.service import ImageDetectionService
+from tests.image_stub import image_bytes, make_stub_service
 
 
 @pytest.fixture(scope="module")
 def service() -> ImageDetectionService:
     """Fixture providing initialized ImageDetectionService."""
-    return ImageDetectionService(device="cpu")
+    return make_stub_service()
 
 
-@pytest.fixture(scope="module")
-def test_client() -> TestClient:
+@pytest.fixture
+def test_client(monkeypatch) -> TestClient:
     """Fixture providing FastAPI TestClient for microservice endpoints."""
+    monkeypatch.setattr(api, "_service", make_stub_service())
     app = create_app()
     return TestClient(app)
-
-
-def make_test_image(
-    color: tuple = (100, 150, 200), size: tuple = (64, 64), fmt: str = "PNG"
-) -> bytes:
-    """Helper creating in-memory image bytes."""
-    buf = io.BytesIO()
-    img = Image.new("RGB", size, color=color)
-    img.save(buf, format=fmt)
-    return buf.getvalue()
 
 
 # --------------------------------------------------------------------------
@@ -82,9 +73,9 @@ def test_batch_prediction_homogeneous_pil(service: ImageDetectionService):
 
 def test_batch_prediction_multi_format_bytes(service: ImageDetectionService):
     """Verifies batch processing across mixed bytes formats (PNG, JPEG, WEBP)."""
-    png_bytes = make_test_image((255, 0, 0), fmt="PNG")
-    jpg_bytes = make_test_image((0, 255, 0), fmt="JPEG")
-    webp_bytes = make_test_image((0, 0, 255), fmt="WEBP")
+    png_bytes = image_bytes((255, 0, 0), fmt="PNG")
+    jpg_bytes = image_bytes((0, 255, 0), fmt="JPEG")
+    webp_bytes = image_bytes((0, 0, 255), fmt="WEBP")
 
     inputs = [
         ("image_1.png", png_bytes),
@@ -103,7 +94,7 @@ def test_batch_prediction_multi_format_bytes(service: ImageDetectionService):
 def test_batch_chunking_mechanics(service: ImageDetectionService):
     """Verifies chunking (B <= 32) properly partitions batches across multiple chunks."""
     # 7 images with chunk_size=3 -> 3 chunks: 3 + 3 + 1
-    images = [make_test_image((i * 30, i * 20, i * 10)) for i in range(7)]
+    images = [image_bytes((i * 30, i * 20, i * 10)) for i in range(7)]
     resp = service.predict_batch(images, chunk_size=3)
 
     assert resp.summary.total_submitted == 7
@@ -117,7 +108,7 @@ def test_batch_resilient_partial_failure_handling(service: ImageDetectionService
     Verifies that corrupted or malformed payloads do not abort the batch.
     Valid items must succeed and invalid items must be catalogued in errors.
     """
-    valid_png = make_test_image((50, 100, 150), fmt="PNG")
+    valid_png = image_bytes((50, 100, 150), fmt="PNG")
     corrupted_bytes = b"corrupted_garbage_bytes_data"
     empty_bytes = b""
 
@@ -143,26 +134,6 @@ def test_batch_resilient_partial_failure_handling(service: ImageDetectionService
     assert error_filenames["empty.png"] == "EMPTY_PAYLOAD"
 
 
-def test_batch_throughput_speedup(service: ImageDetectionService):
-    """
-    Verifies that batched tensor forward pass processes items efficiently.
-    """
-    sample = make_test_image((128, 128, 128))
-    images = [sample] * 8
-
-    # Warmup
-    service.predict(sample)
-
-    # Batched execution
-    t0 = time.perf_counter()
-    batch_resp = service.predict_batch(images, chunk_size=8)
-    batch_time = time.perf_counter() - t0
-
-    assert batch_resp.summary.successful_count == 8
-    assert batch_resp.avg_latency_per_image_ms > 0
-    assert batch_time > 0
-
-
 # --------------------------------------------------------------------------
 # API-Level Endpoint Tests
 # --------------------------------------------------------------------------
@@ -170,8 +141,8 @@ def test_batch_throughput_speedup(service: ImageDetectionService):
 
 def test_batch_api_multipart_endpoint(test_client: TestClient):
     """Tests POST /api/detect/image/batch with multipart file list."""
-    img1 = make_test_image((255, 100, 50), fmt="PNG")
-    img2 = make_test_image((50, 200, 100), fmt="JPEG")
+    img1 = image_bytes((255, 100, 50), fmt="PNG")
+    img2 = image_bytes((50, 200, 100), fmt="JPEG")
 
     files = [
         ("files", ("batch_1.png", img1, "image/png")),
@@ -199,7 +170,7 @@ def test_batch_api_multipart_empty_rejection(test_client: TestClient):
 
 def test_batch_api_multipart_limit_enforcement(test_client: TestClient):
     """Verifies that batches exceeding MAX_BATCH_SIZE (32) are rejected with HTTP 400."""
-    dummy_img = make_test_image((10, 20, 30))
+    dummy_img = image_bytes((10, 20, 30))
     oversized_files = [
         ("files", (f"img_{i}.png", dummy_img, "image/png")) for i in range(33)
     ]
@@ -212,7 +183,7 @@ def test_batch_api_multipart_limit_enforcement(test_client: TestClient):
 
 def test_batch_api_base64_endpoint(test_client: TestClient):
     """Tests POST /api/detect/image/batch/base64 with JSON payload."""
-    img_bytes = make_test_image((80, 120, 160), fmt="PNG")
+    img_bytes = image_bytes((80, 120, 160), fmt="PNG")
     b64_str = base64.b64encode(img_bytes).decode("utf-8")
     data_uri = f"data:image/png;base64,{b64_str}"
 

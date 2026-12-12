@@ -1,12 +1,11 @@
 'use client';
 
 /**
- * DecisionBoundaryController.tsx — Dynamic Threshold Calibration & Margin Simulator
+ * DecisionBoundaryController.tsx — Try other decision thresholds on a scored image
  *
- * Student: Divisha Manak Bohra (23ESKCA038)
- * Sprint: Sprint 2 (Week 6 Baseline) + Sprint 3 (Week 5 Calibrated Profiles)
- * Supports 5 backend-calibrated operational profiles (balanced, high_precision,
- * high_recall, max_f1, youden_j) alongside real-time interactive boundary sweeping.
+ * Member: Divisha Manak Bohra (23ESKCA038), Sprint 2 Week 6 and Sprint 3 Week 5
+ * Profiles and their error rates come from the service. Without them only the slider
+ * is shown; no default numbers are built in.
  */
 
 import React, { useMemo } from 'react';
@@ -35,29 +34,29 @@ export function computeThresholdSimulation(
   const margin = Math.abs(pAI - threshold);
 
   let confidenceTier: ConfidenceTier = 'AMBIGUOUS';
-  let confidenceLabel = 'Borderline / Inconclusive Boundary';
+  let confidenceLabel = 'Close to the threshold: inconclusive';
   let riskLevel: 'critical' | 'high' | 'moderate' | 'low' | 'minimal' =
     'moderate';
 
-  if (pAI >= 0.85) {
+  if (pAI >= threshold && margin >= 0.25) {
     confidenceTier = 'HIGH_AI';
-    confidenceLabel = 'High-Confidence Synthetic Generation';
+    confidenceLabel = 'Score is far above the threshold';
     riskLevel = 'critical';
   } else if (pAI >= threshold && margin >= 0.05) {
     confidenceTier = 'SUSPICIOUS_AI';
-    confidenceLabel = 'Synthetic Diffusion Traces Detected';
+    confidenceLabel = 'Score is above the threshold';
     riskLevel = 'high';
-  } else if (pAI <= 0.15) {
+  } else if (pAI < threshold && margin >= 0.25) {
     confidenceTier = 'HIGH_REAL';
-    confidenceLabel = 'High-Confidence Natural Optical Sensor';
+    confidenceLabel = 'Score is far below the threshold';
     riskLevel = 'minimal';
   } else if (pAI < threshold && margin >= 0.05) {
     confidenceTier = 'PLAUSIBLE_REAL';
-    confidenceLabel = 'Plausible Natural Photographic Capture';
+    confidenceLabel = 'Score is below the threshold';
     riskLevel = 'low';
   } else {
     confidenceTier = 'AMBIGUOUS';
-    confidenceLabel = 'Borderline Ambiguous Evidence Zone';
+    confidenceLabel = 'Close to the threshold: inconclusive';
     riskLevel = 'moderate';
   }
 
@@ -71,31 +70,7 @@ export function computeThresholdSimulation(
   };
 }
 
-export const DEFAULT_CALIBRATED_PRESETS: Array<{
-  key: string;
-  label: string;
-  value: number;
-  desc: string;
-}> = [
-  {
-    key: 'high_recall',
-    label: 'High Sensitivity / Recall (0.15)',
-    value: 0.15,
-    desc: 'Forensic sweep — maximize AI capture (Recall ≥ 97.8%)',
-  },
-  {
-    key: 'balanced',
-    label: 'Balanced Baseline (0.47)',
-    value: 0.47,
-    desc: 'Calibrated Equal Error Rate & Max F1 (0.9678)',
-  },
-  {
-    key: 'high_precision',
-    label: 'High Precision / Specificity (0.85)',
-    value: 0.85,
-    desc: 'Prevent false accusations (FPR ≤ 1.0%)',
-  },
-];
+const PRESET_ORDER = ['high_recall', 'balanced', 'high_precision'];
 
 export function DecisionBoundaryController({
   probabilities,
@@ -105,37 +80,25 @@ export function DecisionBoundaryController({
   onThresholdChange,
   onResetThreshold,
 }: DecisionBoundaryControllerProps) {
-  // Normalize AI probability to 0.0 - 1.0 range
-  const pAI =
-    probabilities.ai_generated > 1
-      ? probabilities.ai_generated / 100
-      : probabilities.ai_generated;
+  const pAI = probabilities.ai_generated;
 
   const simulation = useMemo(
     () => computeThresholdSimulation(pAI, currentThreshold),
     [pAI, currentThreshold]
   );
 
-  const presets = useMemo(() => {
-    if (!profiles || Object.keys(profiles).length === 0) {
-      return DEFAULT_CALIBRATED_PRESETS;
-    }
-    const order = ['high_recall', 'balanced', 'high_precision'];
-    return order
-      .filter((k) => profiles[k])
-      .map((k) => {
-        const info = profiles[k];
-        const fallback = DEFAULT_CALIBRATED_PRESETS.find((d) => d.key === k);
-        return {
-          key: k,
-          label: fallback
-            ? `${fallback.label.split('(')[0].trim()} (${info.optimal_threshold.toFixed(2)})`
-            : `${info.name} (${info.optimal_threshold.toFixed(2)})`,
-          value: info.optimal_threshold,
-          desc: info.target_objective || info.description,
-        };
-      });
-  }, [profiles]);
+  const presets = PRESET_ORDER.filter((key) => profiles?.[key]).map((key) => {
+    const info = profiles![key];
+    const fpr = (info.expected_fpr * 100).toFixed(1);
+    const fnr = (info.expected_fnr * 100).toFixed(1);
+    return {
+      key,
+      label: `${info.name} (${info.optimal_threshold.toFixed(2)})`,
+      value: info.optimal_threshold,
+      desc: `On tuning images: ${fpr}% of real photos flagged, ${fnr}% of AI images missed`,
+    };
+  });
+  const balanced = profiles?.balanced?.optimal_threshold;
 
   const isAI = simulation.adjustedVerdict === 'AI_GENERATED';
 
@@ -147,21 +110,21 @@ export function DecisionBoundaryController({
           <div className="flex items-center gap-2">
             <span className="text-base">⚖️</span>
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
-              Decision Boundary &amp; Threshold Simulator
+              Decision Threshold
             </h3>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Switch calibrated Sprint 3 profiles or slide τ in real-time to observe forensic margin shifts.
+            Move the threshold to see how the verdict changes. The image is not scored again.
           </p>
         </div>
 
-        {onResetThreshold && Math.abs(currentThreshold - 0.47) > 0.005 && (
+        {onResetThreshold && balanced !== undefined && Math.abs(currentThreshold - balanced) > 0.005 && (
           <button
             type="button"
             onClick={onResetThreshold}
             className="text-xs text-blue-600 hover:text-blue-700 font-semibold cursor-pointer text-left shrink-0"
           >
-            Reset to Calibrated (0.47)
+            Reset to balanced ({balanced.toFixed(2)})
           </button>
         )}
       </div>
@@ -181,14 +144,14 @@ export function DecisionBoundaryController({
             )}
           </span>
           <span className="text-gray-500 text-[11px]">
-            Calibrated P(AI): <strong className="font-mono">{(pAI * 100).toFixed(1)}%</strong>
+            AI score: <strong className="font-mono">{(pAI * 100).toFixed(1)}%</strong>
           </span>
         </div>
 
         <input
           type="range"
-          min="0.10"
-          max="0.90"
+          min="0.01"
+          max="0.99"
           step="0.01"
           value={currentThreshold}
           onChange={(e) => onThresholdChange(parseFloat(e.target.value), 'custom')}
@@ -196,9 +159,8 @@ export function DecisionBoundaryController({
         />
 
         <div className="flex justify-between text-[10px] text-gray-600 px-0.5">
-          <span>0.10 (Aggressive Detection)</span>
-          <span>0.47 (Calibrated Balanced)</span>
-          <span>0.90 (High Confidence Only)</span>
+          <span>0.01 (flags almost everything)</span>
+          <span>0.99 (flags only very high scores)</span>
         </div>
       </div>
 
@@ -250,7 +212,7 @@ export function DecisionBoundaryController({
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider">
-              Calibrated Verdict: {isAI ? 'AI-GENERATED' : 'AUTHENTIC REAL'}
+              Verdict at this threshold: {isAI ? 'AI-GENERATED' : 'NOT FLAGGED'}
             </p>
             <p className="text-[11px] font-medium opacity-90">
               {simulation.confidenceLabel}
@@ -260,7 +222,7 @@ export function DecisionBoundaryController({
 
         <div className="text-right sm:text-right text-xs">
           <span className="text-[10px] font-semibold uppercase opacity-80 block">
-            Boundary Margin (Δ)
+            Distance to threshold
           </span>
           <span className="font-mono font-bold text-sm">
             {(simulation.margin * 100).toFixed(1)}%

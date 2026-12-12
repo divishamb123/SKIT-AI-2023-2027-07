@@ -5,55 +5,44 @@ import {
   ImageDetectionResponse,
   SelectedImageFile,
 } from '@/types/image-detection';
+import { sha256Hex } from '@/lib/hash';
 
 interface ForensicReportModalProps {
   detection: ImageDetectionResponse;
   selectedFile?: SelectedImageFile;
-  threshold?: number;
+  threshold: number;
   isOpen: boolean;
   onClose: () => void;
 }
 
+const LIMITATIONS =
+  'This is an automated estimate and can be wrong in both directions. ' +
+  'A low score does not prove that an image is a real photograph.';
+
 export function ForensicReportModal({
   detection,
   selectedFile,
-  threshold = 0.47,
+  threshold,
   isOpen,
   onClose,
 }: ForensicReportModalProps) {
-  const [sha256, setSha256] = useState<string>('Computing cryptographic fingerprint...');
+  const [hash, setHash] = useState<{ file: File; value: string } | null>(null);
+  const file = selectedFile?.file;
 
-  // Compute SHA-256 in browser using SubtleCrypto
   useEffect(() => {
-    let isSubscribed = true;
-
-    async function computeHash() {
-      if (!selectedFile?.file) {
-        setSha256('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
-        return;
-      }
-      try {
-        const buffer = await selectedFile.file.arrayBuffer();
-        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-        if (isSubscribed) setSha256(hashHex);
-      } catch {
-        if (isSubscribed)
-          setSha256('SHA256-INSPECTION-HASH-' + detection.request_id.slice(0, 16));
-      }
-    }
-
-    if (isOpen) {
-      computeHash();
-    }
-
+    if (!isOpen || !file) return;
+    let active = true;
+    sha256Hex(file)
+      .catch(() => 'Not available: this browser could not hash the file')
+      .then((value) => {
+        if (active) setHash({ file, value });
+      });
     return () => {
-      isSubscribed = false;
+      active = false;
     };
-  }, [isOpen, selectedFile, detection.request_id]);
+  }, [isOpen, file]);
+
+  const sha256 = hash && hash.file === file ? hash.value : 'Computing…';
 
   if (!isOpen) return null;
 
@@ -68,9 +57,9 @@ export function ForensicReportModal({
       project_id: 'SKIT/AI/2023-2027/07',
       institution: 'Swami Keshvanand Institute of Technology, Management & Gramothan (SKIT)',
       department: 'Computer Science & Engineering (Artificial Intelligence)',
-      investigator: 'Divisha Manak Bohra (23ESKCA038)',
-      report_type: 'Official Digital Media Forensic Inspection Certificate',
-      case_reference_id: detection.request_id,
+      module_developer: 'Divisha Manak Bohra (23ESKCA038)',
+      report_type: 'AI image analysis report (student project, not a certificate)',
+      request_id: detection.request_id,
       timestamp: new Date().toISOString(),
       evidence: {
         filename: detection.filename,
@@ -84,13 +73,13 @@ export function ForensicReportModal({
         hardware_device: detection.device,
         inference_latency_ms: detection.latency_ms,
         threshold_applied: threshold,
-        calibrated_verdict: isAI ? 'AI_GENERATED' : 'REAL',
-        confidence_score: detection.confidence,
+        verdict_at_threshold: isAI ? 'AI_GENERATED' : 'REAL',
+        certainty: detection.confidence,
         probabilities: detection.probabilities,
         calibration: detection.calibration ?? null,
         ensemble_metadata: detection.ensemble_metadata ?? null,
       },
-      audit_certification: 'VERIFIED_CHAIN_OF_CUSTODY',
+      limitations: LIMITATIONS,
     };
 
     const dataStr =
@@ -100,7 +89,7 @@ export function ForensicReportModal({
     dlAnchor.setAttribute('href', dataStr);
     dlAnchor.setAttribute(
       'download',
-      `forensic_certificate_${detection.request_id.slice(0, 8)}.json`
+      `image_analysis_report_${detection.request_id.slice(0, 8)}.json`
     );
     dlAnchor.click();
   };
@@ -116,7 +105,7 @@ export function ForensicReportModal({
         className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-gray-200 my-8"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Certificate Header */}
+        {/* Header */}
         <div className="border-b-2 border-gray-900 pb-4 text-center space-y-1">
           <div className="flex items-center justify-center gap-2">
             <span className="text-2xl">🏛️</span>
@@ -125,10 +114,10 @@ export function ForensicReportModal({
             </span>
           </div>
           <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight uppercase">
-            Digital Media Forensic Investigation Certificate
+            AI Image Analysis Report
           </h2>
           <p className="text-[11px] text-gray-500">
-            Project ID: <strong>SKIT/AI/2023-2027/07</strong> • Member 1:{' '}
+            Project ID: <strong>SKIT/AI/2023-2027/07</strong> • Image module:{' '}
             <strong>Divisha Manak Bohra (23ESKCA038)</strong>
           </p>
         </div>
@@ -136,26 +125,26 @@ export function ForensicReportModal({
         {/* Evidence & Case Overview */}
         <div className="grid grid-cols-2 gap-3 text-xs bg-gray-50 p-4 rounded-2xl border border-gray-200">
           <div>
-            <span className="text-gray-500 font-medium">Case Reference ID</span>
+            <span className="text-gray-500 font-medium">Request ID</span>
             <p className="font-mono font-bold text-gray-900 truncate">
               {detection.request_id}
             </p>
           </div>
           <div>
-            <span className="text-gray-500 font-medium">Evidence File Name</span>
+            <span className="text-gray-500 font-medium">File name</span>
             <p className="font-bold text-gray-900 truncate" title={detection.filename}>
               {detection.filename}
             </p>
           </div>
           <div className="col-span-2">
-            <span className="text-gray-500 font-medium">SHA-256 Cryptographic Hash</span>
+            <span className="text-gray-500 font-medium">SHA-256 of the file</span>
             <p className="font-mono text-[10px] text-gray-700 bg-white p-1.5 rounded border border-gray-200 break-all select-all">
               {sha256}
             </p>
           </div>
         </div>
 
-        {/* Calibrated Forensic Verdict */}
+        {/* Verdict */}
         <div
           className={`p-5 rounded-2xl border-2 text-center space-y-1 ${
             isAI
@@ -164,28 +153,26 @@ export function ForensicReportModal({
           }`}
         >
           <span className="text-xs font-extrabold uppercase tracking-widest block">
-            Official Forensic Classification
+            Result
           </span>
           <p className="text-2xl font-black tracking-tight">
-            {isAI ? 'SYNTHETIC / AI-GENERATED MEDIA' : 'AUTHENTIC OPTICAL PHOTOGRAPH'}
+            {isAI ? 'LIKELY AI-GENERATED' : 'NO SIGNS OF AI GENERATION FOUND'}
           </p>
           <p className="text-xs font-semibold">
-            Confidence: {(detection.confidence * 100).toFixed(2)}% • Threshold (τ):{' '}
+            AI score: {(detection.probabilities.ai_generated * 100).toFixed(1)}% • Certainty:{' '}
+            {(detection.confidence * 100).toFixed(0)}% • Threshold:{' '}
             {threshold.toFixed(2)}
-            {detection.calibration
-              ? ` • T* = ${detection.calibration.temperature.toFixed(3)} (${detection.calibration.confidence_tier})`
-              : ''}
           </p>
         </div>
 
         {/* Technical Attributes Table */}
         <div className="space-y-2 text-xs">
           <h4 className="font-bold text-gray-700 uppercase tracking-wider text-[11px]">
-            Inference & Hardware Telemetry
+            Model details
           </h4>
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-200">
-              <span className="text-gray-500 text-[10px]">Model Architecture</span>
+              <span className="text-gray-500 text-[10px]">Model version</span>
               <p className="font-bold text-gray-900">{detection.model_version}</p>
             </div>
             <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-200">
@@ -193,24 +180,13 @@ export function ForensicReportModal({
               <p className="font-bold text-blue-600">{detection.latency_ms.toFixed(1)} ms</p>
             </div>
             <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-200">
-              <span className="text-gray-500 text-[10px]">Hardware Target</span>
+              <span className="text-gray-500 text-[10px]">Device</span>
               <p className="font-bold text-emerald-600 uppercase">{detection.device}</p>
             </div>
           </div>
         </div>
 
-        {/* Chain-of-Custody Sign-off */}
-        <div className="pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
-          <div>
-            <p className="font-bold text-gray-800">Divisha Manak Bohra</p>
-            <p className="text-[10px]">Lead Image Forensic Modality Analyst (`23ESKCA038`)</p>
-          </div>
-          <div className="text-right">
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-              ✓ Chain-of-Custody Verified
-            </span>
-          </div>
-        </div>
+        <p className="pt-3 border-t border-gray-200 text-[11px] text-gray-600">{LIMITATIONS}</p>
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
@@ -226,7 +202,7 @@ export function ForensicReportModal({
             onClick={handlePrint}
             className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition-colors cursor-pointer"
           >
-            🖨️ Print / Save Certificate PDF
+            🖨️ Print / Save as PDF
           </button>
           <button
             type="button"

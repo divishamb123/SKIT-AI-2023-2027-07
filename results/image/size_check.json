@@ -1,0 +1,16 @@
+{
+  "biggan_images": 400,
+  "real_photos": 400,
+  "biggan_vs_original_photos": {
+    "cnndetection_auroc": 0.9573,
+    "ensemble_auroc": 0.9428
+  },
+  "biggan_vs_photos_shrunk_to_128": {
+    "cnndetection_auroc": 0.9068,
+    "ensemble_auroc": 0.9258
+  },
+  "real_photos_flagged_balanced": {
+    "original": 0.0825,
+    "shrunk_to_128": 0.08
+  }
+}

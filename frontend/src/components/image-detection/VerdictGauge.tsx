@@ -4,8 +4,9 @@ import React from 'react';
 
 interface VerdictGaugeProps {
   verdict: 'REAL' | 'AI_GENERATED';
-  confidence: number; // 0.0 to 1.0 or 0 to 100
-  probabilities?: {
+  /** Certainty from 0 to 1 as returned by the service; not a probability. */
+  confidence: number;
+  probabilities: {
     real: number;
     ai_generated: number;
   };
@@ -20,34 +21,24 @@ export function VerdictGauge({
   latencyMs,
   device,
 }: VerdictGaugeProps) {
-  // Normalize confidence to 0-100 percentage
-  const confPercent = confidence > 1 ? confidence : confidence * 100;
   const isAI = verdict === 'AI_GENERATED';
-
-  // Probabilities in percentage
-  const realPct = probabilities
-    ? (probabilities.real > 1 ? probabilities.real : probabilities.real * 100).toFixed(1)
-    : (!isAI ? confPercent : 100 - confPercent).toFixed(1);
-  const aiPct = probabilities
-    ? (probabilities.ai_generated > 1
-        ? probabilities.ai_generated
-        : probabilities.ai_generated * 100
-      ).toFixed(1)
-    : (isAI ? confPercent : 100 - confPercent).toFixed(1);
+  const aiScore = probabilities.ai_generated * 100;
+  const aiPct = aiScore.toFixed(1);
+  const realPct = (probabilities.real * 100).toFixed(1);
 
   // SVG Gauge Math (radius 70, circumference 2 * pi * 70 = ~439.82)
   const radius = 70;
   const circumference = 2 * Math.PI * radius;
   // Use a 270-degree arc gauge (0.75 of circumference)
   const arcLength = circumference * 0.75;
-  const strokeOffset = arcLength - (confPercent / 100) * arcLength;
+  const strokeOffset = arcLength - (aiScore / 100) * arcLength;
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm p-6 flex flex-col items-center text-center transition-all">
       {/* Top Tag */}
       <div className="flex items-center justify-between w-full mb-4">
         <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-          Forensic Verdict Gauge
+          Verdict
         </span>
         {device && (
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700 uppercase border border-gray-200">
@@ -96,10 +87,13 @@ export function VerdictGauge({
               isAI ? 'text-rose-600' : 'text-emerald-600'
             }`}
           >
-            {confPercent.toFixed(1)}%
+            {aiPct}%
           </span>
           <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mt-0.5">
-            Confidence
+            AI score
+          </span>
+          <span className="text-[10px] text-gray-600 mt-1">
+            Certainty {(confidence * 100).toFixed(0)}%
           </span>
           {latencyMs !== undefined && (
             <span className="text-[10px] text-gray-600 mt-1">
@@ -118,7 +112,7 @@ export function VerdictGauge({
         }`}
       >
         <span className="text-base">{isAI ? '⚠️' : '🛡️'}</span>
-        <span>{isAI ? 'AI-GENERATED MEDIA' : 'AUTHENTIC PHOTOGRAPH'}</span>
+        <span>{isAI ? 'LIKELY AI-GENERATED' : 'NO SIGNS OF AI GENERATION FOUND'}</span>
       </div>
 
       {/* Probability Dual Breakdown Bar */}
@@ -140,8 +134,8 @@ export function VerdictGauge({
           />
         </div>
         <div className="flex justify-between text-[10px] text-gray-600 pt-0.5">
-          <span>Natural Sensor Distribution</span>
-          <span>Synthetic Latent Traces</span>
+          <span>0 = looks real</span>
+          <span>100 = looks AI-generated</span>
         </div>
       </div>
     </div>

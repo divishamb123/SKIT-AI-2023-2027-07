@@ -1,12 +1,13 @@
 import sys
 from pathlib import Path
 
-# Ensure project root is in sys.path when running locally without docker
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+# The folder that holds src/ is /app in the container and the repository root locally.
+for parent in Path(__file__).resolve().parents:
+    if (parent / "src" / "image_detector").is_dir():
+        sys.path.insert(0, str(parent))
+        break
 
-from src.image_detector.api import create_app
+from src.image_detector.api import create_app  # noqa: E402
 
 app = create_app()
 

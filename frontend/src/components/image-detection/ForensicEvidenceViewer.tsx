@@ -165,12 +165,12 @@ export function ForensicEvidenceViewer({
   };
 
   const modes: { id: ViewMode; label: string; icon: string; desc: string }[] = [
-    { id: 'rgb', label: 'Full RGB Spectrum', icon: '🎨', desc: 'Standard composite visible color domain' },
+    { id: 'rgb', label: 'Full RGB Spectrum', icon: '🎨', desc: 'The uploaded image' },
     { id: 'luminance', label: 'Luminance (Y)', icon: '☀️', desc: 'Grayscale intensity distribution' },
-    { id: 'highpass', label: 'Spatial High-Pass', icon: '⚡', desc: 'Latent grid & compression artifact map' },
-    { id: 'red', label: 'Red Channel', icon: '🔴', desc: 'Long-wavelength chromatic layer' },
-    { id: 'green', label: 'Green Channel', icon: '🟢', desc: 'Bayer sensor primary filter channel' },
-    { id: 'blue', label: 'Blue Channel', icon: '🔵', desc: 'Short-wavelength chromatic layer' },
+    { id: 'highpass', label: 'Spatial High-Pass', icon: '⚡', desc: 'Edges and fine texture (simple high-pass filter)' },
+    { id: 'red', label: 'Red Channel', icon: '🔴', desc: 'Red colour values only' },
+    { id: 'green', label: 'Green Channel', icon: '🟢', desc: 'Green colour values only' },
+    { id: 'blue', label: 'Blue Channel', icon: '🔵', desc: 'Blue colour values only' },
   ];
 
   return (
@@ -184,11 +184,11 @@ export function ForensicEvidenceViewer({
           <div className="flex items-center gap-2">
             <span className="text-base">🔬</span>
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
-              Forensic Evidence Visualizer & Channel Decomposition
+              Image Channel Viewer
             </h3>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Inspect frequency domain residuals, Bayer filter noise, and chromatic decomposition.
+            View the uploaded image by colour channel, brightness or fine detail. These views do not affect the score.
           </p>
         </div>
 
@@ -289,7 +289,7 @@ export function ForensicEvidenceViewer({
                   : 'bg-emerald-600 text-white'
               }`}
             >
-              {verdict === 'AI_GENERATED' ? 'Synthetic AI Artifacts' : 'Authentic PRNU Valid'}
+              {verdict === 'AI_GENERATED' ? 'Flagged as AI' : 'Not flagged'}
             </span>
           </div>
         )}
@@ -302,7 +302,9 @@ export function ForensicEvidenceViewer({
           {modes.find((m) => m.id === activeMode)?.desc}
         </p>
         <span className="text-[10px] text-gray-400 font-mono">
-          Resolution: {selectedFile.dimensions?.width || 224}×{selectedFile.dimensions?.height || 224} px
+          Resolution: {selectedFile.dimensions
+            ? `${selectedFile.dimensions.width}×${selectedFile.dimensions.height} px`
+            : 'unknown'}
         </span>
       </div>
     </div>

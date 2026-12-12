@@ -1,6 +1,4 @@
-import { evaluatePasswordRules } from '@/components/auth/PasswordRequirements';
-
-export const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 export function validateEmail(email: string): string | null {
   if (!email || email.trim() === '') {
@@ -21,18 +19,6 @@ export function validateName(name: string): string | null {
   }
   if (!/^[a-zA-Z\s.\-()']+$/.test(name.trim())) {
     return 'Name can only contain letters, spaces, dots, or hyphens.';
-  }
-  return null;
-}
-
-export function validatePassword(password: string): string | null {
-  if (!password) {
-    return 'Password is required.';
-  }
-  const { isSatisfied, rules } = evaluatePasswordRules(password);
-  if (!isSatisfied) {
-    const unmet = rules.filter((r) => !r.met).map((r) => r.label);
-    return `Password does not meet all requirements (${unmet.length} missing).`;
   }
   return null;
 }

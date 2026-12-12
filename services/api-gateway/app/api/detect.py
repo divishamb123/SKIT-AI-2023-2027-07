@@ -461,7 +461,7 @@ async def detect_image_batch_direct(
     return await _proxy_image_service(
         "POST",
         "/api/detect/image/batch",
-        timeout_s=60.0,
+        timeout_s=180.0,
         params=params,
         files=multipart_files,
         log_event="image_batch_proxy_error",

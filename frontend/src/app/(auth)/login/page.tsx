@@ -7,12 +7,14 @@ import { AuthCard } from '@/components/auth/AuthCard';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { FormAlert } from '@/components/ui/FormAlert';
+import { useIsClient } from '@/lib/useIsClient';
 import { validateEmail } from '@/lib/validation';
 import { useAuth } from '@/context/AuthContext';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login, fillDemoCredentials, isAuthenticated, user } = useAuth();
+  const isClient = useIsClient();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,7 +93,7 @@ export default function LoginPage() {
       return;
     }
     setForgotStatus(
-      `Password reset instructions have been dispatched to ${forgotEmail}. Please check your institutional inbox.`
+      'Error: Password reset is not available. This demo sign-in keeps accounts in this browser only, and no email is sent.'
     );
   };
 
@@ -99,8 +101,8 @@ export default function LoginPage() {
     <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-gray-100">
       <AuthCard
         title="Sign in to your account"
-        subtitle="Enterprise Synthetic Media & Content Authenticity Platform"
-        badge="Enterprise Forensics Console"
+        subtitle="Detects AI-generated text, images and audio"
+        badge="Student project"
         footer={
           <p>
             Don&apos;t have an account yet?{' '}
@@ -114,7 +116,7 @@ export default function LoginPage() {
         }
       >
         {/* If already authenticated notice */}
-        {isAuthenticated && user && !formSuccess && (
+        {isClient && isAuthenticated && user && !formSuccess && (
           <div className="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 flex items-center justify-between">
             <div>
               <p className="font-semibold">Currently signed in as:</p>
@@ -231,7 +233,7 @@ export default function LoginPage() {
           {/* Quick Demo Credentials Panel */}
           <div className="pt-4 mt-4 border-t border-gray-100">
             <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider text-center mb-2.5">
-              Quick Sign-In Demo Accounts
+              Demo accounts (sign-in is checked in this browser only)
             </p>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -301,7 +303,7 @@ export default function LoginPage() {
             ) : (
               <form onSubmit={handleForgotSubmit} className="space-y-4">
                 <p className="text-sm text-gray-600">
-                  Enter your registered institutional email address and we will issue password reset instructions.
+                  Enter the email address of your account.
                 </p>
                 <Input
                   id="forgot-email"

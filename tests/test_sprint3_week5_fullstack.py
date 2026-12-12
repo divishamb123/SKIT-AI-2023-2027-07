@@ -1,23 +1,14 @@
 """
-test_sprint3_week5_fullstack.py — Full-Stack Integration Test Suite for Sprint 3 Week 5
+test_sprint3_week5_fullstack.py — Gateway, queue worker, container layout and UI wiring
 
-Member: Divisha Manak Bohra (23ESKCA038)
-Role: Member 1 — Image Detection Modality & Image Interface
-Milestone: Sprint 3 (Accuracy Optimisation) — Week 5
-
-Validates end-to-end full-stack integration across:
-1. Batch inference returning per-item EnsembleMetadata & CalibrationMetadata
-2. API Gateway proxy routes (/image/profiles, /image/direct, /image/direct-batch, /image/direct-base64)
-   forwarding calibrated threshold & profile query parameters
-3. Async stub-consumer telemetry persistence & forwarding
-4. Docker Compose checkpoint volume mounting for fine-tuned vision weights
-5. Frontend TypeScript contracts, EnsembleCalibrationCard, DecisionBoundaryController,
-   ForensicReportModal, and /image-detection page integration
+Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 """
 
 import io
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import types
 from unittest.mock import AsyncMock, patch
@@ -29,12 +20,8 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from src.image_detector.config import (
-    DEFAULT_OPERATING_THRESHOLD,
-    MODEL_VERSION_ENSEMBLE,
-)
-from src.image_detector.schemas import EnsembleMetadata
-from src.image_detector.service import ImageDetectionService
+from src.image_detector.config import MODEL_VERSION_ENSEMBLE
+from tests.image_stub import make_stub_service
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
@@ -127,29 +114,21 @@ def gateway_client():
 
 
 def test_predict_batch_attaches_per_item_ensemble_metadata(sample_png_bytes: bytes):
-    """Verify predict_batch attaches ResNet-18 + MobileNetV3 submodel metadata on each item."""
-    service = ImageDetectionService(enable_ensemble=True)
-    batch_res = service.predict_batch(
+    """Every batch item carries its own detector scores and threshold details."""
+    batch = make_stub_service().predict_batch(
         [("sample_a.png", sample_png_bytes), ("sample_b.png", sample_png_bytes)],
         profile="high_precision",
         chunk_size=2,
     )
-
-    assert batch_res.model_version == MODEL_VERSION_ENSEMBLE
-    assert batch_res.summary.successful_count == 2
-    assert len(batch_res.results) == 2
-
-    for item in batch_res.results:
-        assert item.ensemble_metadata is not None
-        assert isinstance(item.ensemble_metadata, EnsembleMetadata)
-        assert len(item.ensemble_metadata.submodels) == 2
-        assert {m.model_name for m in item.ensemble_metadata.submodels} == {
-            "resnet18",
-            "mobilenet_v3",
-        }
-        assert item.calibration is not None
+    assert batch.model_version == MODEL_VERSION_ENSEMBLE
+    assert len(batch.results) == 2
+    for item in batch.results:
+        assert [m.model_name for m in item.ensemble_metadata.submodels] == [
+            "cnndetection",
+            "grag2021_ldm",
+        ]
         assert item.calibration.profile == "high_precision"
-        assert item.calibration.operating_threshold == pytest.approx(0.8500, abs=0.001)
+        assert item.calibration.operating_threshold == 0.9
 
 
 # --------------------------------------------------------------------------
@@ -164,7 +143,7 @@ def test_gateway_image_profiles_proxy(gateway_client: TestClient):
             "balanced": {
                 "profile_name": "balanced",
                 "name": "Balanced (Equal Error Rate)",
-                "optimal_threshold": DEFAULT_OPERATING_THRESHOLD,
+                "optimal_threshold": 0.5,
                 "target_objective": "Min |FPR - FNR|",
                 "description": "Balanced threshold",
                 "expected_fpr": 0.025,
@@ -172,7 +151,7 @@ def test_gateway_image_profiles_proxy(gateway_client: TestClient):
             }
         },
         "default_profile": "balanced",
-        "optimal_temperature": 0.55,
+        "fitted_on": "tuning split",
     }
     mock_resp = httpx.Response(
         status_code=status.HTTP_200_OK,
@@ -189,7 +168,7 @@ def test_gateway_image_profiles_proxy(gateway_client: TestClient):
     assert resp.status_code == status.HTTP_200_OK
     data = resp.json()
     assert data["default_profile"] == "balanced"
-    assert data["optimal_temperature"] == 0.55
+    assert data["fitted_on"] == "tuning split"
     assert "balanced" in data["profiles"]
 
 
@@ -282,61 +261,64 @@ def test_stub_consumer_preserves_calibration_and_ensemble_telemetry():
     assert 'profile=payload.get("profile")' in content
 
 
-def test_docker_compose_mounts_checkpoints_volume():
-    """Verify docker-compose.yml mounts ./checkpoints read-only inside forensics-image-service."""
-    assert COMPOSE_PATH.is_file()
+def test_docker_compose_runs_the_image_service():
+    """docker-compose.yml starts the service on port 8004 with the weights mounted."""
     content = COMPOSE_PATH.read_text(encoding="utf-8")
 
-    assert "- ./checkpoints:/app/checkpoints:ro" in content
+    for line in (
+        "image-service:",
+        "services/image-service/Dockerfile",
+        "8004:8004",
+        "IMAGE_SERVICE_URL",
+        "- ./checkpoints:/app/checkpoints:ro",
+    ):
+        assert line in content
+
+
+def test_service_starts_from_the_container_layout(tmp_path: Path):
+    """
+    Copy the files the Dockerfile copies and import the app there. In the container
+    main.py is /app/app/main.py, two levels below the folder that holds src/.
+    """
+    dockerfile = PROJECT_ROOT / "services" / "image-service" / "Dockerfile"
+    for line in dockerfile.read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if parts[:1] == ["COPY"] and not parts[1].startswith("--from"):
+            source = PROJECT_ROOT / parts[1]
+            if source.is_dir():
+                shutil.copytree(source, tmp_path / parts[2], dirs_exist_ok=True)
+    assert (tmp_path / "config" / "image_ensemble.json").is_file()
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    code = "import app.main as m; assert m.app.title == 'Image Detection Service'"
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
 
 
 # --------------------------------------------------------------------------
-# 4. Frontend Sprint 3 Week 5 UI & TypeScript Contract Verification
+# 4. Frontend: no invented results
 # --------------------------------------------------------------------------
 
 
-def test_frontend_sprint3_types_and_ensemble_card():
-    """Verify TypeScript interfaces and EnsembleCalibrationCard component completeness."""
-    types_content = (FRONTEND_DIR / "src" / "types" / "image-detection.ts").read_text(
-        encoding="utf-8"
-    )
-    for iface in [
-        "interface SubModelPrediction",
-        "interface EnsembleMetadata",
-        "interface CalibrationMetadata",
-        "interface ThresholdProfileInfo",
-        "interface ThresholdProfilesResponse",
-    ]:
-        assert iface in types_content, f"Missing TypeScript {iface}"
-
-    card_path = (
-        FRONTEND_DIR
-        / "src"
-        / "components"
-        / "image-detection"
-        / "EnsembleCalibrationCard.tsx"
-    )
-    assert card_path.is_file(), "Missing EnsembleCalibrationCard.tsx"
-    card_content = card_path.read_text(encoding="utf-8")
-    assert "export function EnsembleCalibrationCard" in card_content
-    assert "consensus_score" in card_content
-    assert "disagreement_variance" in card_content
-    assert "ResNet-18" in card_content
-    assert "MobileNetV3-Small" in card_content
-    assert "Confidence Tier" in card_content
+@pytest.mark.parametrize("page", ["image-detection", "dashboard"])
+def test_pages_show_only_service_results(page: str):
+    """Result pages must call the service and hold no simulated scores."""
+    source = (FRONTEND_DIR / "src" / "app" / page / "page.tsx").read_text("utf-8")
+    assert "detectImage(" in source
+    assert "describeImageError(" in source
+    for word in ("simulat", "Math.random", "useState<number>(0."):
+        assert word not in source, f"{page} contains '{word}'"
 
 
-def test_frontend_workbench_page_wires_profiles_and_ensemble_card():
-    """Verify /image-detection page integrates getThresholdProfiles, pre-scan selector, and EnsembleCalibrationCard."""
-    page_content = (
-        FRONTEND_DIR / "src" / "app" / "image-detection" / "page.tsx"
-    ).read_text(encoding="utf-8")
-
-    assert "EnsembleCalibrationCard" in page_content
-    assert "getThresholdProfiles" in page_content
-    assert "activeProfile" in page_content
-    assert "DEFAULT_FALLBACK_PROFILES" in page_content
-    assert "useState<number>(0.47)" in page_content
-    assert "detectImage(file, inferOptions)" in page_content
-    assert "detectImageBatch(files, inferOptions)" in page_content
-    assert "$\\tau$" not in page_content
+def test_member_names_match_the_service():
+    """The result card labels the two detectors by the names the API returns."""
+    card = FRONTEND_DIR / "src/components/image-detection/EnsembleCalibrationCard.tsx"
+    source = card.read_text(encoding="utf-8")
+    for member in make_stub_service().detector.weights:
+        assert f"{member}: {{" in source
+    assert "members_disagree" in source
