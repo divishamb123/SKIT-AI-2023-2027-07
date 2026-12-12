@@ -31,7 +31,7 @@ Dates are the commit dates in the repository.
 | 3, week 3 | 21 Nov 2026 | [`256b973`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/commit/256b973) | First training and threshold tuning, since replaced |
 | 3, week 4 | 30 Nov 2026 | [`ea58d40`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/commit/ea58d40) | Connected the ensemble and threshold profiles to the API |
 | 3, week 5 | 05 Dec 2026 | [`7abcd5c`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/commit/7abcd5c) | Results on the website, gateway routes and queue consumer |
-| 3, review | 12 Dec 2026 | Not committed yet | Replaced the ensemble, retrained the baseline, repeated the tuning and tests on separate images, removed simulated results, corrected the reports |
+| 3, review | 12 Dec 2026 | [`10fc78d`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/commit/10fc78d) | Replaced the ensemble, retrained the baseline, repeated the tuning and tests on separate images, removed simulated results, corrected the reports |
 
 ## 2. Corrections to Earlier Reports
 
