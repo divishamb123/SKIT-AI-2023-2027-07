@@ -125,7 +125,7 @@ In Sprint 2, we built the image detection baseline, wrapped it into an API, and 
 - **The Problem:** In production, users or automated pipelines upload dozens of images at once. Sending one request per image is slow, and one broken file should not stop the rest.
 - **Our Batch Solution (`predict_batch()` in [`src/image_detector/service.py`](src/image_detector/service.py)):**
   1. **Tensor Collation:** The images of a batch are stacked into one tensor, `(B, 3, 224, 224)` for the baseline.
-  2. **Batched Forward Pass:** A batch is about 1.3x faster than single images with the ResNet-18 baseline and 1.1x with the Sprint 3 ensemble. The measured times are in the [progress report](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md#speed).
+  2. **Batched Forward Pass:** A batch is about 1.3x faster than single images with the ResNet-18 baseline and 1.1x with the Sprint 3 ensemble. The measured times are in [`results/image/speed.json`](results/image/speed.json).
   3. **Chunking ($B \le 32$):** Larger lists are split into groups of at most 32, and the diffusion detector runs two images at a time to keep memory use low.
   4. **Fault-Isolated Partial Failure:** If a user submits 5 images and image #3 is corrupted or empty, the entire request does **not** fail. Images #1, #2, #4, and #5 are processed successfully, and image #3 is safely captured in the `errors` list with an exact explanation.
 - **Batch API Endpoints:**
@@ -232,7 +232,7 @@ A low score does not prove that an image is a real photo, and many correct AI ve
 - The service and the page were tested together on a laptop. The gateway, queue and Docker containers have not been run together yet with the new detectors.
 - If the service is not running, the page says so and shows no result.
 
-**Correction (December 2026):** earlier versions of this repository reported 98.8% accuracy from a ResNet-18 and MobileNetV3 ensemble. That figure was measured on training images and has been withdrawn. Details are in the [progress report](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md).
+**Correction (December 2026):** earlier versions of this repository reported 98.8% accuracy from a ResNet-18 and MobileNetV3 ensemble. That figure was measured on training images and has been withdrawn. On GenImage images that ensemble did no better than guessing, so it was replaced by the two detectors described above.
 
 ---
 

@@ -18,7 +18,8 @@ This report gives the official role, responsibilities and timeline. The work its
 | Question | Document |
 |---|---|
 | What was built in each sprint, and how to run and test it | [`README.md`](README.md) |
-| Weekly work, commits, corrections, training and speed | [`docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md`](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md) |
+| Baseline training settings and results | [`results/image_training_evaluation.json`](results/image_training_evaluation.json) |
+| Measured speed | [`results/image/speed.json`](results/image/speed.json) |
 | Sprint 2 baseline results | [`docs/image_baseline_results.md`](docs/image_baseline_results.md) |
 | Sprint 3 ensemble results and limits | [`docs/generalization_results.md`](docs/generalization_results.md) |
 
@@ -48,7 +49,7 @@ According to Form-2 (*Roles & Responsibility of Team Members*):
 |---|---|---|---|---|---|
 | **Phase-II (7th Sem)** | **Sprint 1 — Data Preparation & Interface** | Preparing image data and authentication interface | 03-Aug-2026 to 20-Sep-2026 | ● Collecting and organising image datasets for real/AI-generated classification<br/>● Creating balanced train, validation and test splits<br/>● Designing login and registration interface components<br/>● Building responsive authentication screens and handling representative form states | Completed |
 | **Phase-II (7th Sem)** | **Sprint 2 — Baseline Detection Service** | Building the image detection module | 21-Sep-2026 to 08-Nov-2026 | ● Developing an image inference service with a defined input/output interface<br/>● Designing batch-processing logic for multiple image inputs<br/>● Testing image inference using grouped input samples<br/>● Designing image upload and result interaction components | Completed |
-| **Phase-II (7th Sem)** | **Sprint 3 — Accuracy Optimisation** | Refining the image detection module | 09-Nov-2026 to 31-Dec-2026 | ● Building and tuning a model ensemble for improved reliability<br/>● Testing generalisation on unseen image generators<br/>● Tuning classification thresholds using sample test sets | Weeks 1–5 done; see the [progress report](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md) |
+| **Phase-II (7th Sem)** | **Sprint 3 — Accuracy Optimisation** | Refining the image detection module | 09-Nov-2026 to 31-Dec-2026 | ● Building and tuning a model ensemble for improved reliability<br/>● Testing generalisation on unseen image generators<br/>● Tuning classification thresholds using sample test sets | Weeks 1–5 done; see the [results](docs/generalization_results.md) |
 | **Phase-III (8th Sem)**| **Sprint 4 — Explainability Integration** | Adding image explainability | 01-Jan-2027 to 24-Jan-2027 | ● Integrating heat-map generation to highlight influential image regions<br/>● Building an overlay viewer with opacity control and toggle view | ⏳ Scheduled |
 | **Phase-III (8th Sem)**| **Sprint 5 — Image Result & Evidence Interface** | Building image result and evidence presentation components | 25-Jan-2027 to 14-Feb-2027 | ● Designing reusable image-result data structures<br/>● Building image verdict and confidence presentation components<br/>● Designing image evidence presentation workflows<br/>● Testing image-interface behaviour using representative sample data | ⏳ Scheduled |
 | **Phase-III (8th Sem)**| **Sprint 6 — Image Evaluation & Analysis** | Evaluating image detection performance | 15-Feb-2027 to 15-Mar-2027 | ● Preparing a cross-dataset evaluation for the image module<br/>● Generating ROC, DET and confusion matrix visualisations<br/>● Analysing image model behaviour across sources and generalisation limitations<br/>● Documenting image-model findings for project reporting | ⏳ Scheduled |
@@ -61,7 +62,7 @@ The commits were made under:
 - **Author Name:** `Divisha Manak Bohra`
 - **GitHub Account:** `divishamb123`
 - **Repository:** `https://github.com/divishamb123/SKIT-AI-2023-2027-07`
-- **Commits:** listed by week in the [progress report](docs/divisha-bohra/WEEKLY_PROGRESS_REPORT.md#1-work-by-week)
+- **Commits:** see the [commit history](https://github.com/divishamb123/SKIT-AI-2023-2027-07/commits/main)
 
 ---
 *Divisha Manak Bohra (23ESKCA038), 12 December 2026*
