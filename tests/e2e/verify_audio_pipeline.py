@@ -189,7 +189,9 @@ def run_in_process_e2e() -> dict[str, Any]:
             return job_store.get(str(key))
 
         async def execute(self, _query: Any) -> _FakeScalarResult:
-            # Used by GET /api/v1/jobs/{job_id}
+            # Used by QueueConsumer (select Report) and Gateway (select Job)
+            if "reports" in str(_query).lower():
+                return _FakeScalarResult(None)
             latest = next(reversed(job_store.values()), None) if job_store else None
             return _FakeScalarResult(latest)
 
@@ -284,15 +286,7 @@ def run_in_process_e2e() -> dict[str, Any]:
                     "device_used": "cpu",
                 }
 
-        class _DetectionResultRecord:
-            def __init__(self, **kwargs: Any):
-                self.id = uuid.uuid4()
-                self.__dict__.update(kwargs)
-
-        class _ExplanationRecord:
-            def __init__(self, **kwargs: Any):
-                self.id = uuid.uuid4()
-                self.__dict__.update(kwargs)
+        from shared.db.models.report import Report
 
         def _parse_wav_2s(audio_bytes: bytes) -> list[float]:
             with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
@@ -303,10 +297,6 @@ def run_in_process_e2e() -> dict[str, Any]:
 
         fake_session_mod = types.ModuleType("shared.db.session")
         fake_session_mod.async_session_maker = lambda: _InMemoryAsyncSession()
-        fake_det_mod = types.ModuleType("shared.db.models.detection_result")
-        fake_det_mod.DetectionResult = _DetectionResultRecord
-        fake_exp_mod = types.ModuleType("shared.db.models.explanation")
-        fake_exp_mod.Explanation = _ExplanationRecord
         fake_preproc_mod = types.ModuleType("app.services.audio_preprocessor")
         fake_preproc_cls = MagicMock()
         fake_preproc_cls.process_bytes = MagicMock(side_effect=_parse_wav_2s)
@@ -323,8 +313,6 @@ def run_in_process_e2e() -> dict[str, Any]:
             "sys.modules",
             {
                 "shared.db.session": fake_session_mod,
-                "shared.db.models.detection_result": fake_det_mod,
-                "shared.db.models.explanation": fake_exp_mod,
                 "app.services.audio_preprocessor": fake_preproc_mod,
                 "app.services.spectrogram_visualizer": fake_spec_mod,
                 "app.services.anomaly_detector": fake_anom_mod,
@@ -340,6 +328,9 @@ def run_in_process_e2e() -> dict[str, Any]:
         consumer.s3_client.get_object.side_effect = lambda Bucket, Key: {
             "Body": MagicMock(read=MagicMock(return_value=object_store[Key]))
         }
+        consumer.s3_client.put_object.side_effect = (
+            lambda Bucket, Key, Body, **_kw: object_store.update({Key: Body})
+        )
         consumer.visualizer = MagicMock()
         consumer.visualizer.generate = AsyncMock(return_value=b"fake-png")
 
@@ -354,21 +345,12 @@ def run_in_process_e2e() -> dict[str, Any]:
         incoming_msg.ack.assert_awaited_once()
         incoming_msg.nack.assert_not_called()
 
-        # Verify persisted DetectionResult & Explanation carry high_security calibration
-        det_records = [
-            r for r in persisted_records if isinstance(r, _DetectionResultRecord)
-        ]
-        exp_records = [
-            r for r in persisted_records if isinstance(r, _ExplanationRecord)
-        ]
-        assert len(det_records) == 1
-        assert len(exp_records) == 1
-        cal_meta = exp_records[0].artifact_data["calibration"]
-        assert cal_meta["active_mode"] == "high_security"
-        assert abs(cal_meta["active_threshold"] - 2.4) < 1e-6
+        # Verify real Report record + persisted Job telemetry carry high_security calibration
+        report_records = [r for r in persisted_records if isinstance(r, Report)]
+        assert len(report_records) == 1
         assert (
-            cal_meta["calibrated_verdict"] == "spoof"
-        )  # 2.0 <= 2.4 under high_security
+            report_records[0].minio_object_key == f"spectrograms/{job_id}/melspec.png"
+        )
 
         # Poll final job state via real API Gateway GET /api/v1/jobs/{job_id}
         poll_res = client.get(f"/api/v1/jobs/{job_id}")
@@ -376,6 +358,28 @@ def run_in_process_e2e() -> dict[str, Any]:
         poll_body = poll_res.json()
         assert poll_body["status"] == "completed"
         assert poll_body["modality"] == "audio"
+        assert poll_body["error_message"] is None
+        parsed_res = poll_body["result"]
+        cal_meta = parsed_res["calibration"]
+        assert cal_meta["active_mode"] == "high_security"
+        assert abs(cal_meta["active_threshold"] - 2.4) < 1e-6
+        assert (
+            cal_meta["calibrated_verdict"] == "spoof"
+        )  # 2.0 <= 2.4 under high_security
+
+        # Verify spectrogram artifact endpoint returns real stored PNG bytes
+        import app.api.jobs as jobs_module
+
+        async def _fake_download(key: str) -> bytes:
+            return object_store[key]
+
+        with patch.object(
+            jobs_module.storage, "download_file", side_effect=_fake_download
+        ):
+            art_res = client.get(f"/api/v1/jobs/{job_id}/artifact")
+            assert art_res.status_code == 200, art_res.text
+            assert art_res.headers["content-type"].startswith("image/png")
+            assert art_res.content == b"fake-png"
 
         return {
             "job_id": job_id,
@@ -384,7 +388,7 @@ def run_in_process_e2e() -> dict[str, Any]:
             "active_mode": cal_meta["active_mode"],
             "active_threshold": cal_meta["active_threshold"],
             "calibrated_verdict": cal_meta["calibrated_verdict"],
-            "ai_probability": det_records[0].ai_probability,
+            "ai_probability": parsed_res["ai_probability"],
         }
     finally:
         gateway_app.dependency_overrides.clear()

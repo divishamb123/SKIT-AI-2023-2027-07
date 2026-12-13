@@ -198,18 +198,13 @@ async def get_audio_thresholds():
     }
 
 
-@router.post("/audio", status_code=status.HTTP_202_ACCEPTED)
-@limiter.limit("20/minute")
-async def detect_audio(
-    request: Request,
-    file: UploadFile = File(...),
-    threshold_mode: str | None = Query(
-        default=None,
-        description="Calibration operating profile: balanced, high_security, or forensic",
-    ),
-    db: AsyncSession = Depends(get_async_session),
-    current_user: dict[str, Any] = Depends(get_current_user),
-):
+def _validate_audio_mode_and_file(
+    threshold_mode: str | None,
+    file_bytes: bytes,
+    filename: str | None,
+    content_type: str | None,
+) -> tuple[str, str]:
+    """Validate audio threshold_mode, byte budget, and normalized MIME type."""
     selected_mode = (
         (threshold_mode or settings.AUDIO_DEFAULT_THRESHOLD_MODE).strip().lower()
     )
@@ -222,23 +217,20 @@ async def detect_audio(
             ),
         )
 
-    # 1. Validate file size
-    file_bytes = await file.read()
     if len(file_bytes) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"File too large. Max size is {MAX_FILE_SIZE / 1024 / 1024} MB.",
         )
 
-    # 2. Validate MIME type using python-magic with M4A ISO-BMFF container normalization
     if magic is not None:
         mime_type = magic.from_buffer(file_bytes, mime=True)
     else:
-        mime_type = file.content_type or "audio/wav"
+        mime_type = content_type or "audio/wav"
 
     ext = ""
-    if file.filename and "." in file.filename:
-        ext = "." + file.filename.rsplit(".", 1)[-1].lower()
+    if filename and "." in filename:
+        ext = "." + filename.rsplit(".", 1)[-1].lower()
     if mime_type == "video/mp4" and ext == ".m4a":
         mime_type = "audio/mp4"
 
@@ -247,6 +239,111 @@ async def detect_audio(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail=f"Unsupported file type '{mime_type}'. Allowed audio formats only.",
         )
+    return selected_mode, mime_type
+
+
+async def _proxy_audio_service(
+    method: str,
+    path: str,
+    *,
+    timeout_s: float = 30.0,
+    params: dict[str, Any] | None = None,
+    files: Any = None,
+    allow_503_body: bool = False,
+) -> Any:
+    """Forward a request to audio-service with uniform error mapping."""
+    from fastapi.responses import JSONResponse
+
+    target_url = f"{settings.AUDIO_SERVICE_URL.rstrip('/')}{path}"
+    async with httpx.AsyncClient(timeout=timeout_s) as client:
+        try:
+            resp = await client.request(method, target_url, params=params, files=files)
+            if (
+                allow_503_body
+                and resp.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+            ):
+                try:
+                    return JSONResponse(content=resp.json(), status_code=503)
+                except Exception:
+                    pass
+            if resp.status_code >= 400:
+                try:
+                    error_detail = resp.json().get("detail", resp.text)
+                except Exception:
+                    error_detail = resp.text
+                raise HTTPException(status_code=resp.status_code, detail=error_detail)
+            return resp.json()
+        except HTTPException:
+            raise
+        except httpx.RequestError as exc:
+            logger.error("audio_service_unavailable", error=str(exc), url=target_url)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Audio detection service unavailable: {exc}",
+            )
+        except Exception as exc:
+            logger.error("audio_detection_proxy_error", error=str(exc))
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to process audio detection: {exc}",
+            )
+
+
+@router.get("/audio/health")
+@limiter.limit("60/minute")
+async def get_audio_service_health(request: Request):
+    """Proxy live AASIST-L readiness and threshold status from audio-service."""
+    return await _proxy_audio_service(
+        "GET", "/internal/health", timeout_s=10.0, allow_503_body=True
+    )
+
+
+@router.post("/audio/direct")
+@limiter.limit("20/minute")
+async def detect_audio_direct(
+    request: Request,
+    file: UploadFile = File(...),
+    threshold_mode: str | None = Query(
+        default=None,
+        description="Calibration operating profile: balanced, high_security, or forensic",
+    ),
+):
+    """Synchronously analyze an uploaded audio file via audio-service."""
+    file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded audio file is empty.",
+        )
+    selected_mode, mime_type = _validate_audio_mode_and_file(
+        threshold_mode, file_bytes, file.filename, file.content_type
+    )
+    return await _proxy_audio_service(
+        "POST",
+        "/internal/detect",
+        timeout_s=60.0,
+        params={"threshold_mode": selected_mode},
+        files={"file": (file.filename or "audio.wav", file_bytes, mime_type)},
+    )
+
+
+@router.post("/audio", status_code=status.HTTP_202_ACCEPTED)
+@limiter.limit("20/minute")
+async def detect_audio(
+    request: Request,
+    file: UploadFile = File(...),
+    threshold_mode: str | None = Query(
+        default=None,
+        description="Calibration operating profile: balanced, high_security, or forensic",
+    ),
+    db: AsyncSession = Depends(get_async_session),
+    current_user: dict[str, Any] = Depends(get_current_user),
+):
+    # 1. Read + validate file size, threshold_mode, and MIME type
+    file_bytes = await file.read()
+    selected_mode, mime_type = _validate_audio_mode_and_file(
+        threshold_mode, file_bytes, file.filename, file.content_type
+    )
 
     # 3. Generate UUID-based MinIO object key
     object_key = f"{uuid.uuid4()}-{file.filename}"

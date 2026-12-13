@@ -5,7 +5,7 @@
 **GitHub:** Dev-learner-17 (`devkhandelwal61@gmail.com`)
 **Role:** Team Lead — backend engineering, audio detection service, fusion layer
 **Repository:** https://github.com/divishamb123/SKIT-AI-2023-2027-07
-**Last updated:** 04 December 2026
+**Last updated:** 13 December 2026
 
 ---
 
@@ -94,7 +94,8 @@ All my commits are under:
 | Week 4 | Cross-generator & In-the-Wild acoustic-channel generalisation study across unseen attacks `A07–A19` (`N=71,237`) and real `AASIST-L.pth` channel stress (`Clean`, `8 kHz Telephony`, `MP3`, `OGG`, `SNR 15 dB`, `Gain/Clipping`) + visualization | `scripts/evaluate_audio_in_the_wild.py`, `results/audio_in_the_wild_metrics.json`, `docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`, `docs/figures/audio_generalization_gap.png` | Done (`49480a8`) |
 | Week 4 | Audio domain-shift & In-the-Wild unit + invariant tests | `tests/unit/test_audio_generalization.py` | Done — 5/5 pass |
 | Week 5 | Hardened RabbitMQ retry, backoff, timeout (`asyncio.wait_for`), explicit DLX (`forensics.dlx` / `forensics.audio.dlx`) `nack(requeue=False)`, malformed/empty audio `ValueError` guards, true 2s WAV E2E pipeline verifier, and full CI wiring | `services/audio-service/app/services/queue_consumer.py`, `audio_preprocessor.py`, `tests/unit/test_audio_worker_retry.py`, `tests/e2e/verify_audio_pipeline.py`, `tests/unit/test_audio_pipeline_e2e.py`, `services/audio-service/tests/test_audio_service.py`, `.github/workflows/ci.yml` | Done (`49480a8`) |
-| Week 6 | Docker/packaging audit (`boto3` in `audio-service/requirements.txt`, `libmagic1` in `api-gateway/Dockerfile`, `docker compose config` validated), `.m4a`/AAC/WebM container normalization + `ffmpeg` fallback in `AudioPreprocessor`, master Sprint 3 sign-off audit suite & verifier | `services/audio-service/requirements.txt`, `services/api-gateway/Dockerfile`, `services/api-gateway/app/api/detect.py`, `audio_preprocessor.py`, `scripts/verify_sprint3_final_audio.py`, `tests/unit/test_sprint3_audio_final_audit.py` | Done |
+| Week 6 | Docker/packaging audit (`boto3` in `audio-service/requirements.txt`, `libmagic1` in `api-gateway/Dockerfile`, `docker compose config` validated), `.m4a`/AAC/WebM container normalization + `ffmpeg` fallback in `AudioPreprocessor`, master Sprint 3 sign-off audit suite & verifier | `services/audio-service/requirements.txt`, `services/api-gateway/Dockerfile`, `services/api-gateway/app/api/detect.py`, `audio_preprocessor.py`, `scripts/verify_sprint3_final_audio.py`, `tests/unit/test_sprint3_audio_final_audit.py` | Done (`cade78e`) |
+| Week 7 | Fixed live PostgreSQL ORM schema alignment in `queue_consumer.py` (replaced phantom `DetectionResult`/`Explanation` imports with real `shared.db.models.job.Job` + `Report` JSON telemetry & `uuid.UUID` lookup), added `python-multipart` to `audio-service/requirements.txt` & verified container-layout import, added synchronous `POST /internal/detect` + Gateway `/audio/direct`, `/audio/health`, enriched `GET /jobs/{id}` `result` + `/artifact` routes, and launched `/audio-detection` Next.js workbench UI + Vitest tests (`5/5` pass, `next build` & `eslint` clean) | `services/audio-service/app/services/queue_consumer.py`, `services/audio-service/app/main.py`, `services/api-gateway/app/api/jobs.py`, `detect.py`, `frontend/src/app/audio-detection/page.tsx`, `frontend/src/lib/api.ts`, `frontend/src/lib/__tests__/audio-api.test.ts` | Done |
 
 **Key results & design decisions:**
 - EER threshold τ = 1.7633 sourced directly from `results/asvspoof_baseline_metrics.json` (71,237 utterances); verified EER = **0.9917%** (≤ 1.0% Form-2 target)

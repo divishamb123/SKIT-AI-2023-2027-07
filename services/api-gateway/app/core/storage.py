@@ -53,5 +53,22 @@ class StorageService:
             logger.error("minio_upload_error", object_name=object_name, error=str(e))
             raise
 
+    async def download_file(self, object_name: str) -> bytes:
+        """Download raw object bytes from MinIO."""
+        response = None
+        try:
+            response = self.client.get_object(
+                bucket_name=self.bucket_name,
+                object_name=object_name,
+            )
+            return response.read()
+        except S3Error as e:
+            logger.error("minio_download_error", object_name=object_name, error=str(e))
+            raise
+        finally:
+            if response is not None:
+                response.close()
+                response.release_conn()
+
 
 storage = StorageService()

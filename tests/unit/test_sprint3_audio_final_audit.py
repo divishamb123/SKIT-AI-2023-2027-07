@@ -102,6 +102,7 @@ def test_sprint3_docker_requirements_compose_and_ci_parity():
     audio_reqs = (AUDIO_SVC_DIR / "requirements.txt").read_text(encoding="utf-8")
     for dep in (
         "boto3",
+        "python-multipart",
         "aio_pika",
         "librosa",
         "torch",
@@ -110,6 +111,14 @@ def test_sprint3_docker_requirements_compose_and_ci_parity():
         "matplotlib",
     ):
         assert dep in audio_reqs, f"audio-service/requirements.txt missing {dep!r}"
+
+    qc_src = (AUDIO_SVC_DIR / "app" / "services" / "queue_consumer.py").read_text(
+        encoding="utf-8"
+    )
+    assert "shared.db.models.detection_result" not in qc_src
+    assert "shared.db.models.explanation" not in qc_src
+    assert "shared.db.models.job" in qc_src
+    assert "shared.db.models.report" in qc_src
 
     gw_reqs = (API_GW_DIR / "requirements.txt").read_text(encoding="utf-8")
     assert "slowapi" in gw_reqs
@@ -145,3 +154,59 @@ def test_sprint3_docker_requirements_compose_and_ci_parity():
         "verify_audio_pipeline.py --in-process",
     ):
         assert required_step_token in ci_src, f"CI missing {required_step_token!r}"
+
+
+def test_audio_frontend_uses_real_gateway_with_no_simulated_results():
+    """Audio detection page must call backend routes directly and hold no mock scores."""
+    audio_page = (
+        REPO_ROOT / "frontend" / "src" / "app" / "audio-detection" / "page.tsx"
+    ).read_text(encoding="utf-8")
+    assert "detectAudioDirect(" in audio_page
+    assert "describeAudioError(" in audio_page
+    for forbidden in ("simulat", "Math.random", "useState<number>(0."):
+        assert forbidden not in audio_page
+
+
+def test_audio_service_imports_from_container_layout(tmp_path: Path):
+    """Verify Dockerfile COPY layout and live container import when full runtime deps exist."""
+    import importlib.util
+    import os
+    import shutil
+    import subprocess
+
+    dockerfile = AUDIO_SVC_DIR / "Dockerfile"
+    for line in dockerfile.read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if parts[:1] == ["COPY"] and not parts[1].startswith("--from"):
+            src_dir = REPO_ROOT / parts[1]
+            if src_dir.is_dir():
+                shutil.copytree(src_dir, tmp_path / parts[2], dirs_exist_ok=True)
+
+    assert (tmp_path / "app" / "main.py").is_file()
+    assert (tmp_path / "app" / "services" / "queue_consumer.py").is_file()
+    assert (tmp_path / "shared" / "db" / "models" / "report.py").is_file()
+
+    if any(
+        importlib.util.find_spec(pkg) is None
+        for pkg in ("torch", "boto3", "sqlalchemy")
+    ) or (
+        importlib.util.find_spec("python_multipart") is None
+        and importlib.util.find_spec("multipart") is None
+    ):
+        return  # Partial local/CI venv without full container runtime deps
+
+    clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    clean_env.setdefault("POSTGRES_PASSWORD", "test")
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import app.main as m; assert m.app.title == 'Audio Detection Service'",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr

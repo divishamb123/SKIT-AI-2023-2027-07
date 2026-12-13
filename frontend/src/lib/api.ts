@@ -1,6 +1,13 @@
 import axios from 'axios';
 import { DetectionVerdict } from '@/components/types';
 import {
+  AudioDetectionResponse,
+  AudioJobStatusResponse,
+  AudioServiceInfo,
+  AudioThresholdMode,
+  AudioThresholdProfilesResponse,
+} from '@/types/audio-detection';
+import {
   ImageDetectionResponse,
   BatchImageDetectionResponse,
   ImageServiceInfo,
@@ -196,4 +203,73 @@ export async function detectImageBatch(
     }
   );
   return normaliseBatchResponse(response.data);
+}
+
+// --------------------------------------------------------------------------
+// Audio Detection (Team Lead: Dev Khandelwal - Sprint 2 & Sprint 3)
+// --------------------------------------------------------------------------
+
+/** Fetch available AASIST-L calibrated audio threshold profiles. */
+export async function getAudioThresholdProfiles(): Promise<AudioThresholdProfilesResponse> {
+  const response = await apiClient.get<AudioThresholdProfilesResponse>(
+    '/v1/detect/audio/thresholds',
+    { timeout: 15000 }
+  );
+  return response.data;
+}
+
+/** Check live AASIST-L readiness and active decision threshold via the API Gateway. */
+export async function getAudioServiceInfo(): Promise<AudioServiceInfo> {
+  const response = await apiClient.get<AudioServiceInfo>('/v1/detect/audio/health', {
+    timeout: 15000,
+  });
+  return response.data;
+}
+
+/** Synchronously analyze an uploaded audio file with the chosen threshold profile. */
+export async function detectAudioDirect(
+  file: File,
+  thresholdMode: AudioThresholdMode = 'balanced'
+): Promise<AudioDetectionResponse> {
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+
+  const response = await apiClient.post<AudioDetectionResponse>(
+    '/v1/detect/audio/direct',
+    formData,
+    {
+      params: { threshold_mode: thresholdMode },
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 60000,
+    }
+  );
+  return response.data;
+}
+
+/** Fetch status and parsed detection result for an async queued job. */
+export async function getJobStatus(jobId: string): Promise<AudioJobStatusResponse> {
+  const response = await apiClient.get<AudioJobStatusResponse>(`/v1/jobs/${jobId}`, {
+    timeout: 15000,
+  });
+  return response.data;
+}
+
+/** Readable message for a failed audio detection request. */
+export function describeAudioError(err: unknown): string {
+  if (!axios.isAxiosError(err)) {
+    return 'An unexpected error occurred while analyzing the audio.';
+  }
+  if (!err.response) {
+    return (
+      `The audio gateway at ${API_URL} did not answer (${err.message}). ` +
+      'No prediction is available. Start the API Gateway and audio-service and try again.'
+    );
+  }
+  const detail = err.response.data?.detail || err.response.data?.error;
+  if (typeof detail === 'string') {
+    return detail;
+  }
+  return `The audio detection service returned HTTP ${err.response.status}.`;
 }

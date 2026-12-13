@@ -203,3 +203,64 @@ def test_detect_audio_rejects_non_audio_video_mp4(client: TestClient):
         assert resp.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
         mock_upload.assert_not_called()
         mock_publish.assert_not_called()
+
+
+def test_get_audio_service_health_forwards_degraded_and_healthy(client: TestClient):
+    """GET /api/v1/detect/audio/health forwards upstream status/JSON including HTTP 503."""
+    import httpx
+
+    req = httpx.Request("GET", "http://audio-service:8003/internal/health")
+    mock_degraded = httpx.Response(
+        status_code=503,
+        json={
+            "status": "degraded",
+            "model_loaded": False,
+            "threshold_mode": "balanced",
+        },
+        request=req,
+    )
+    with patch("httpx.AsyncClient.request", new_callable=AsyncMock) as mock_req:
+        mock_req.return_value = mock_degraded
+        resp = client.get("/api/v1/detect/audio/health")
+        assert resp.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        assert resp.json()["status"] == "degraded"
+
+
+def test_detect_audio_direct_forwards_threshold_mode(client: TestClient):
+    """POST /api/v1/detect/audio/direct validates MIME/mode and forwards to /internal/detect."""
+    import httpx
+
+    wav_bytes = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 32
+    req = httpx.Request("POST", "http://audio-service:8003/internal/detect")
+    mock_ok = httpx.Response(
+        status_code=200,
+        json={
+            "verdict": "LIKELY_HUMAN",
+            "ai_probability": 0.12,
+            "confidence_score": 0.88,
+            "calibrated_verdict": "bonafide",
+            "calibrated_probability": 0.88,
+            "confidence_tier": "medium",
+            "active_mode": "forensic",
+            "active_threshold": 0.8,
+            "raw_score": 3.79,
+            "processing_time_ms": 14,
+            "device_used": "cpu",
+            "model_name": "AASIST-L",
+            "anomaly_flags": [],
+        },
+        request=req,
+    )
+    with (
+        patch.object(detect_module, "magic", None),
+        patch("httpx.AsyncClient.request", new_callable=AsyncMock) as mock_req,
+    ):
+        mock_req.return_value = mock_ok
+        resp = client.post(
+            "/api/v1/detect/audio/direct?threshold_mode=forensic",
+            files={"file": ("probe.wav", io.BytesIO(wav_bytes), "audio/wav")},
+        )
+        assert resp.status_code == status.HTTP_200_OK
+        assert resp.json()["active_mode"] == "forensic"
+        _, kwargs = mock_req.call_args
+        assert kwargs["params"] == {"threshold_mode": "forensic"}

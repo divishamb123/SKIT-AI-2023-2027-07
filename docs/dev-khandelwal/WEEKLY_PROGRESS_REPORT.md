@@ -311,6 +311,19 @@ Sprint 3: **100% — COMPLETE** (+15%)
 
 ---
 
+### Week 6 — 11–13 December 2026 (Live ORM Parity, Direct Audio Proxy & `/audio-detection` UI)
+
+**Form-2 task:** Full-stack backend-frontend alignment, real database schema parity & Sprint 3 hardening.
+
+Work done:
+- Resolved live PostgreSQL ORM mismatch in [`services/audio-service/app/services/queue_consumer.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/audio-service/app/services/queue_consumer.py): removed unmigrated `DetectionResult` / `Explanation` imports and persisted structured JSON detection telemetry cleanly onto `Job` (`JobStatus.PROCESSING`/`COMPLETED`/`FAILED`, `uuid.UUID` keys) and idempotent `Report(ReportType.JSON)` records referencing `spectrogram_key`, matching `001_initial_migration.py` and `stub-consumer`
+- Added `python-multipart>=0.0.9` to [`services/audio-service/requirements.txt`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/audio-service/requirements.txt) and added a container-layout import test mirroring `services/audio-service/Dockerfile`
+- Added `POST /internal/detect` on [`services/audio-service/app/main.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/audio-service/app/main.py), `GET /api/v1/detect/audio/health` + `POST /api/v1/detect/audio/direct` on [`services/api-gateway/app/api/detect.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/api/detect.py), and enriched `GET /api/v1/jobs/{job_id}` (`result` + `started_at`/`completed_at`) + `GET /api/v1/jobs/{job_id}/artifact` on [`services/api-gateway/app/api/jobs.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/api/jobs.py)
+- Built real, unmocked [`/audio-detection`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/frontend/src/app/audio-detection/page.tsx) Next.js workbench page (threshold mode selector, `<audio>` playback preview, degraded HTTP 503 reporting, raw logit & confidence tier display) with typed client helpers in [`frontend/src/lib/api.ts`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/frontend/src/lib/api.ts) and Vitest suite [`frontend/src/lib/__tests__/audio-api.test.ts`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/frontend/src/lib/__tests__/audio-api.test.ts), wired into `Navbar` and the Home page
+- Verified `frontend` Vitest (`27/27` pass), `next build`, `eslint`, Python `black`/`ruff`, CI pytest suite, ML pytest suite, and `--in-process` E2E verifier
+
+---
+
 ## Verification Links
 
 - Repository: https://github.com/divishamb123/SKIT-AI-2023-2027-07
@@ -319,4 +332,4 @@ Sprint 3: **100% — COMPLETE** (+15%)
 - Audio accuracy optimization: [`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md)
 - Audio generalisation study: [`docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md)
 
-*Last updated: 04 December 2026 — Dev Khandelwal (23ESKCA035)*
+*Last updated: 13 December 2026 — Dev Khandelwal (23ESKCA035)*

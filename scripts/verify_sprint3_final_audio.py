@@ -159,12 +159,32 @@ qc_src = (audio_svc / "app" / "services" / "queue_consumer.py").read_text(
 ci_src = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 
 check(
-    "audio-service requirements.txt & Dockerfile match imports (incl. boto3 & ffmpeg)",
+    "audio-service requirements.txt & Dockerfile match imports (incl. boto3, multipart & ffmpeg)",
     all(
         pkg in req_txt
-        for pkg in ("boto3", "aio_pika", "librosa", "torch", "torchaudio")
+        for pkg in (
+            "boto3",
+            "python-multipart",
+            "aio_pika",
+            "librosa",
+            "torch",
+            "torchaudio",
+        )
     )
+    and "detection_result" not in qc_src
+    and "shared.db.models.report" in qc_src
     and "ffmpeg" in (audio_svc / "Dockerfile").read_text(encoding="utf-8"),
+)
+jobs_src = (
+    REPO_ROOT / "services" / "api-gateway" / "app" / "api" / "jobs.py"
+).read_text(encoding="utf-8")
+audio_ui = REPO_ROOT / "frontend" / "src" / "app" / "audio-detection" / "page.tsx"
+check(
+    "Gateway /audio/direct, /jobs/{id} result/artifact & /audio-detection UI wired honestly",
+    "/audio/direct" in detect_src
+    and "/{job_id}/artifact" in jobs_src
+    and audio_ui.is_file()
+    and "detectAudioDirect(" in audio_ui.read_text(encoding="utf-8"),
 )
 check(
     "Worker & preprocessor harden DLX NACK, timeout, and empty/container audio fallbacks",

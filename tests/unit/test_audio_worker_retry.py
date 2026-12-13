@@ -38,14 +38,41 @@ except ImportError:
 
 
 def _load_queue_consumer_module():
-    """Load QueueConsumer module cleanly with mocked DB, S3, and visualization deps."""
-    mock_job_cls = MagicMock()
-    mock_det_cls = MagicMock()
-    mock_exp_cls = MagicMock()
+    """Load QueueConsumer module cleanly with real Job/Report schemas when sqlalchemy is installed."""
+    extra_sys_modules: dict[str, types.ModuleType] = {}
+    try:
+        from shared.db.models.job import Job, JobStatus
+        from shared.db.models.report import Report, ReportStatus, ReportType
+    except ImportError:
+        import enum
+
+        class JobStatus(str, enum.Enum):
+            QUEUED = "queued"
+            PROCESSING = "processing"
+            COMPLETED = "completed"
+            FAILED = "failed"
+
+        class ReportType(str, enum.Enum):
+            JSON = "json"
+
+        class ReportStatus(str, enum.Enum):
+            COMPLETED = "completed"
+
+        Job = MagicMock()
+        Report = MagicMock()
+        fake_sa = types.ModuleType("sqlalchemy")
+        fake_sa.select = MagicMock(
+            return_value=MagicMock(where=MagicMock(return_value="mock-select"))
+        )
+        extra_sys_modules["sqlalchemy"] = fake_sa
+        extra_sys_modules["shared.db.models"] = types.ModuleType("shared.db.models")
 
     mock_session_cm = MagicMock()
     mock_session = MagicMock()
     mock_session.get = AsyncMock(return_value=None)
+    mock_session.execute = AsyncMock(
+        return_value=MagicMock(scalar_one_or_none=MagicMock(return_value=None))
+    )
     mock_session.add = MagicMock()
     mock_session.flush = AsyncMock()
     mock_session.commit = AsyncMock()
@@ -67,11 +94,13 @@ def _load_queue_consumer_module():
     fake_anom_mod.detect_audio_anomalies = MagicMock(return_value=[])
 
     fake_job_mod = types.ModuleType("shared.db.models.job")
-    fake_job_mod.Job = mock_job_cls
-    fake_det_mod = types.ModuleType("shared.db.models.detection_result")
-    fake_det_mod.DetectionResult = mock_det_cls
-    fake_exp_mod = types.ModuleType("shared.db.models.explanation")
-    fake_exp_mod.Explanation = mock_exp_cls
+    fake_job_mod.Job = Job
+    fake_job_mod.JobStatus = JobStatus
+
+    fake_report_mod = types.ModuleType("shared.db.models.report")
+    fake_report_mod.Report = Report
+    fake_report_mod.ReportStatus = ReportStatus
+    fake_report_mod.ReportType = ReportType
 
     fake_boto3 = types.ModuleType("boto3")
     fake_boto3.client = MagicMock()
@@ -79,10 +108,10 @@ def _load_queue_consumer_module():
     with patch.dict(
         "sys.modules",
         {
+            **extra_sys_modules,
             "shared.db.session": fake_session_mod,
             "shared.db.models.job": fake_job_mod,
-            "shared.db.models.detection_result": fake_det_mod,
-            "shared.db.models.explanation": fake_exp_mod,
+            "shared.db.models.report": fake_report_mod,
             "app.services.audio_preprocessor": fake_preproc_mod,
             "app.services.spectrogram_visualizer": fake_spec_mod,
             "app.services.anomaly_detector": fake_anom_mod,

@@ -28,16 +28,17 @@ import asyncio
 import json
 import logging
 import os
+import uuid
 from datetime import datetime, timezone
 from typing import Any
 
 import aio_pika
 import boto3
 from aio_pika import IncomingMessage
+from sqlalchemy import select
 
-from shared.db.models.detection_result import DetectionResult
-from shared.db.models.explanation import Explanation
-from shared.db.models.job import Job
+from shared.db.models.job import Job, JobStatus
+from shared.db.models.report import Report, ReportStatus, ReportType
 from shared.db.session import async_session_maker
 
 from app.services.anomaly_detector import detect_audio_anomalies
@@ -140,9 +141,20 @@ class QueueConsumer:
         """Compute exponential back-off delay in seconds for the current attempt."""
         return self.retry_base_delay_s * (2**retry_count)
 
+    @staticmethod
+    def _resolve_job_key(job_id: str) -> uuid.UUID | str | None:
+        """Convert valid UUID strings to uuid.UUID; reject empty/poison ids."""
+        if not job_id or job_id == "unknown":
+            return None
+        try:
+            return uuid.UUID(str(job_id))
+        except ValueError:
+            return str(job_id)
+
     async def _mark_failed(self, job_id: str, reason: str) -> None:
         """Persist FAILED status to the database when a valid job_id was parsed."""
-        if not job_id or job_id == "unknown":
+        job_key = self._resolve_job_key(job_id)
+        if job_key is None:
             logger.error(
                 "Poison audio message failed without job_id (skipping DB update): %s",
                 reason,
@@ -150,9 +162,9 @@ class QueueConsumer:
             return
 
         async with async_session_maker() as session:
-            job = await session.get(Job, job_id)
+            job = await session.get(Job, job_key)
             if job:
-                job.status = "failed"
+                job.status = JobStatus.FAILED
                 job.error_message = reason
                 job.completed_at = datetime.now(timezone.utc)
                 await session.commit()
@@ -244,10 +256,12 @@ class QueueConsumer:
             # ----------------------------------------------------------
             # Mark job as processing
             # ----------------------------------------------------------
+            job_key = self._resolve_job_key(job_id)
             async with async_session_maker() as session:
-                job = await session.get(Job, job_id)
+                job = await session.get(Job, job_key) if job_key is not None else None
                 if job:
-                    job.status = "processing"
+                    job.status = JobStatus.PROCESSING
+                    job.retry_count = retry_count
                     job.started_at = datetime.now(timezone.utc)
                     await session.commit()
 
@@ -314,7 +328,7 @@ class QueueConsumer:
                 )
 
             # ----------------------------------------------------------
-            # Persist detection result + mark job completed
+            # Persist detection telemetry + Report + mark job completed
             # ----------------------------------------------------------
             calibration_meta = {
                 "active_mode": result.get("active_mode"),
@@ -324,37 +338,46 @@ class QueueConsumer:
                 "confidence_tier": result.get("confidence_tier"),
                 "raw_score": result.get("raw_score"),
             }
+            summary_payload = {
+                "modality": "audio",
+                "verdict": result["verdict"],
+                "ai_probability": result["ai_probability"],
+                "confidence_score": result["confidence_score"],
+                "model_name": "AASIST-L",
+                "processing_time_ms": result["processing_time_ms"],
+                "device_used": result["device_used"],
+                "calibration": calibration_meta,
+                "anomaly_flags": flags,
+                "spectrogram_object_key": spectrogram_key,
+            }
             async with async_session_maker() as session:
-                job = await session.get(Job, job_id)
+                job = await session.get(Job, job_key) if job_key is not None else None
                 if job:
-                    det = DetectionResult(
-                        job_id=job.id,
-                        modality="audio",
-                        ai_probability=result["ai_probability"],
-                        confidence_score=result["confidence_score"],
-                        verdict=result["verdict"],
-                        model_name="AASIST-L",
-                        processing_time_ms=result["processing_time_ms"],
-                        device_used=result["device_used"],
+                    existing_stmt = select(Report).where(
+                        Report.job_id == job.id,
+                        Report.report_type == ReportType.JSON,
                     )
-                    session.add(det)
-                    await session.flush()
-
-                    if options.get("explain", True):
-                        exp = Explanation(
-                            result_id=det.id,
-                            method="SPECTROGRAM",
-                            artifact_type="image_png",
-                            artifact_object_key=spectrogram_key,
-                            artifact_data={
-                                "anomaly_flags": flags,
-                                "calibration": calibration_meta,
-                            },
+                    existing_res = await session.execute(existing_stmt)
+                    report = existing_res.scalar_one_or_none()
+                    if report is None:
+                        report = Report(
+                            job_id=job.id,
+                            report_type=ReportType.JSON,
+                            status=ReportStatus.COMPLETED,
+                            minio_object_key=spectrogram_key,
+                            generation_time_ms=int(result["processing_time_ms"]),
+                            generated_at=datetime.now(timezone.utc),
                         )
-                        session.add(exp)
+                        session.add(report)
+                    else:
+                        report.status = ReportStatus.COMPLETED
+                        report.minio_object_key = spectrogram_key
+                        report.generation_time_ms = int(result["processing_time_ms"])
+                        report.generated_at = datetime.now(timezone.utc)
 
-                    job.status = "completed"
+                    job.status = JobStatus.COMPLETED
                     job.completed_at = datetime.now(timezone.utc)
+                    job.error_message = json.dumps(summary_payload)
                     await session.commit()
 
             await message.ack()
