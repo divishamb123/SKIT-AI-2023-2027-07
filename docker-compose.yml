@@ -99,6 +99,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-forensics_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-forensics_db}
+      POSTGRES_HOST: postgres  # alembic/env.py builds its address from this
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-forensics_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-forensics_db}
     command: >
       sh -c "alembic -c shared/db/alembic.ini upgrade head"
@@ -116,7 +117,7 @@ services:
       - forensics_net
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-forensics_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-forensics_db}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URI: redis://redis:6379/0
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-secret}
     ports:
       - "8006:8006"
@@ -200,6 +201,8 @@ services:
     networks:
       - forensics_net
     environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-forensics_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-forensics_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-secret}  # must match auth-service
       AUTH_SERVICE_URL: http://auth-service:8006/api/v1/auth
       TEXT_SERVICE_URL: http://text-service:8007
       IMAGE_SERVICE_URL: http://image-service:8004

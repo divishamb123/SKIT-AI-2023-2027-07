@@ -40,21 +40,45 @@ logger = structlog.get_logger()
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
+# Same limit and profile names as the image service, so a queued job cannot be accepted
+# here and then rejected by the worker.
+MAX_IMAGE_FILE_SIZE = 15 * 1024 * 1024  # 15 MB
+ALLOWED_IMAGE_PROFILES = {
+    "balanced",
+    "high_precision",
+    "high_recall",
+    "max_f1",
+    "youden_j",
+}
+
 
 @router.post("/image", status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("20/minute")
 async def detect_image(
     request: Request,
     file: UploadFile = File(...),
+    threshold: float | None = Query(default=None, ge=0.01, le=0.99),
+    profile: str | None = Query(default=None),
     db: AsyncSession = Depends(get_async_session),
     current_user: dict[str, Any] = Depends(get_current_user),
 ):
+    if profile is not None:
+        profile = profile.strip().lower()
+        if profile not in ALLOWED_IMAGE_PROFILES:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    f"Unknown profile '{profile}'. "
+                    f"Allowed values: {sorted(ALLOWED_IMAGE_PROFILES)}"
+                ),
+            )
+
     # 1. Validate file size
     file_bytes = await file.read()
-    if len(file_bytes) > MAX_FILE_SIZE:
+    if len(file_bytes) > MAX_IMAGE_FILE_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File too large. Max size is {MAX_FILE_SIZE / 1024 / 1024} MB.",
+            detail=f"File too large. Max size is {MAX_IMAGE_FILE_SIZE // 1024 // 1024} MB.",
         )
 
     # 2. Validate MIME type using python-magic with content-type fallback
@@ -100,6 +124,7 @@ async def detect_image(
         "job_id": str(new_job.id),
         "object_key": object_key,
         "modality": "image",
+        **_build_image_query_params(threshold, profile),
     }
 
     try:

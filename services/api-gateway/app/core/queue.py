@@ -19,6 +19,11 @@ class QueueService:
         try:
             self.connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
             self.channel = await self.connection.channel()
+            # RabbitMQ drops a message sent to a queue that does not exist yet, so an
+            # image uploaded before the consumer's first start would be lost.
+            await self.channel.declare_queue(
+                settings.QUEUE_IMAGE_DETECTION, durable=True
+            )
             logger.info("rabbitmq_connected")
         except Exception as e:
             logger.error("rabbitmq_connection_error", error=str(e))

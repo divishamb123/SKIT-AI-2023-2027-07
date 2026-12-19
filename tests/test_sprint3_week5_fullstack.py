@@ -10,10 +10,9 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import types
 from unittest.mock import AsyncMock, patch
 
-from fastapi import FastAPI, status
+from fastapi import status
 from fastapi.testclient import TestClient
 import httpx
 import numpy as np
@@ -25,7 +24,6 @@ from tests.image_stub import make_stub_service
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
-GATEWAY_DIR = PROJECT_ROOT / "services" / "api-gateway"
 CONSUMER_PATH = PROJECT_ROOT / "services" / "stub-consumer" / "main.py"
 COMPOSE_PATH = PROJECT_ROOT / "docker-compose.yml"
 
@@ -41,71 +39,6 @@ def sample_png_bytes() -> bytes:
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
-
-
-@pytest.fixture(scope="module")
-def gateway_client():
-    """Initialize FastAPI TestClient wrapping the real API Gateway detect router."""
-    os.environ.setdefault("JWT_SECRET_KEY", "test_secret_key")
-    os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
-    os.environ.setdefault("MINIO_SECRET_KEY", "test_minio_secret")
-    os.environ.setdefault("IMAGE_SERVICE_URL", "http://mock-image-service:8004")
-
-    saved_modules = dict(sys.modules)
-    added_path = False
-    if str(GATEWAY_DIR) not in sys.path:
-        sys.path.insert(0, str(GATEWAY_DIR))
-        added_path = True
-
-    for mod in list(sys.modules.keys()):
-        if mod == "app" or mod.startswith("app."):
-            del sys.modules[mod]
-
-    # Provide lightweight stubs only for container-only infra libs if absent locally
-    for stub_name in ("slowapi", "slowapi.util", "minio", "minio.error", "aio_pika"):
-        if stub_name not in sys.modules:
-            try:
-                __import__(stub_name)
-            except ImportError:
-                stub = types.ModuleType(stub_name)
-                if stub_name in ("slowapi", "minio"):
-                    stub.__path__ = []
-                if stub_name == "slowapi":
-
-                    class _NoopLimiter:
-                        def __init__(self, *args, **kwargs):
-                            pass
-
-                        def limit(self, *args, **kwargs):
-                            return lambda fn: fn
-
-                    stub.Limiter = _NoopLimiter
-                elif stub_name == "slowapi.util":
-                    stub.get_remote_address = lambda *args, **kwargs: "127.0.0.1"
-                elif stub_name == "minio":
-                    stub.Minio = lambda *args, **kwargs: None
-                elif stub_name == "minio.error":
-                    stub.S3Error = Exception
-                elif stub_name == "aio_pika":
-                    stub.connect_robust = AsyncMock()
-                    stub.DeliveryMode = types.SimpleNamespace(PERSISTENT=2)
-                    stub.Message = object
-                sys.modules[stub_name] = stub
-
-    from app.api.detect import router as detect_router
-
-    test_app = FastAPI()
-    test_app.include_router(detect_router, prefix="/api/v1/detect")
-    client = TestClient(test_app)
-    try:
-        yield client
-    finally:
-        for mod in list(sys.modules.keys()):
-            if mod not in saved_modules:
-                del sys.modules[mod]
-        sys.modules.update(saved_modules)
-        if added_path and str(GATEWAY_DIR) in sys.path:
-            sys.path.remove(str(GATEWAY_DIR))
 
 
 # --------------------------------------------------------------------------

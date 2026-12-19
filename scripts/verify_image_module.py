@@ -39,6 +39,7 @@ TESTS = [
     "tests/test_threshold_tuning.py",
     "tests/test_sprint3_week4_integration.py",
     "tests/test_sprint3_week5_fullstack.py",
+    "tests/test_sprint3_week6_pipeline.py",
 ]
 
 

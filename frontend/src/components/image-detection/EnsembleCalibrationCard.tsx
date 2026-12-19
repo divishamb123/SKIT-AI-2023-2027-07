@@ -54,7 +54,7 @@ export function EnsembleCalibrationCard({
   return (
     <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm p-6 space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
         <div>
           <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
             <span>🧠</span> Detector Breakdown
@@ -73,7 +73,7 @@ export function EnsembleCalibrationCard({
 
       {/* Temperature Calibration & Confidence Tier Strip */}
       {calibration && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-100">
             <span className="text-[10px] font-semibold uppercase text-gray-500 block">
               Calibration
