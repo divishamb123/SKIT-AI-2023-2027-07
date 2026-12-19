@@ -23,6 +23,7 @@ import asyncio
 import json
 import os
 import traceback
+import uuid
 from datetime import datetime, timezone
 
 import aio_pika
@@ -101,7 +102,7 @@ async def process_message(message: aio_pika.IncomingMessage) -> None:
 
             # ── 1. Mark job as PROCESSING ──────────────────────────────────
             async with async_session_maker() as session:
-                job = await session.get(Job, job_id)
+                job = await session.get(Job, uuid.UUID(job_id))
                 if not job:
                     logger.error("image_job_not_found", job_id=job_id)
                     await message.reject(requeue=False)
@@ -146,11 +147,12 @@ async def process_message(message: aio_pika.IncomingMessage) -> None:
 
             # ── 4. Mark job COMPLETED and store verdict ────────────────────
             async with async_session_maker() as session:
-                job = await session.get(Job, job_id)
+                job = await session.get(Job, uuid.UUID(job_id))
                 if job:
                     job.status = JobStatus.COMPLETED
                     job.completed_at = datetime.now(timezone.utc)
-                    # Store calibrated verdict summary and telemetry
+                    # The jobs table has no result column. The gateway reads this JSON
+                    # back and returns it as "result" in GET /api/v1/jobs/{id}.
                     summary_payload = {
                         "verdict": verdict,
                         "confidence": confidence,
@@ -200,7 +202,7 @@ async def _fail_job(job_id: str | None, error_message: str) -> None:
         return
     try:
         async with async_session_maker() as session:
-            job = await session.get(Job, job_id)
+            job = await session.get(Job, uuid.UUID(job_id))
             if job:
                 job.status = JobStatus.FAILED
                 job.error_message = error_message

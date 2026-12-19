@@ -207,7 +207,7 @@ In Sprint 2, we built the image detection baseline, wrapped it into an API, and 
 
 ---
 
-## 📖 Plain-English Guide: What We Have Done in Sprint 3 (Weeks 1 to 5)
+## 📖 Plain-English Guide: What We Have Done in Sprint 3 (Weeks 1 to 6)
 
 ### The Ensemble
 - The service combines two published detectors: **CNNDetection**, which looks for traces left by GANs, and **Grag2021-LDM**, which looks for traces left by diffusion models. Each one is weak on the other's images.
@@ -229,8 +229,21 @@ A low score does not prove that an image is a real photo, and many correct AI ve
 
 ### Weeks 4 and 5: Connecting Everything
 - The API, the API gateway, the queue consumer and the `/image-detection` page all get their results from the ensemble. Each of them can pass on a threshold or a profile; without one, the balanced profile is used.
-- The service and the page were tested together on a laptop. The gateway, queue and Docker containers have not been run together yet with the new detectors.
 - If the service is not running, the page says so and shows no result.
+
+### Week 6: Image Jobs from Upload to Result
+Week 6 checked the queued route: upload to the gateway, wait in the queue, get scored, read the result. Several faults were found and fixed:
+- **Result:** `GET /api/v1/jobs/{id}` returns the finished verdict in a `result` field (added by Dev Khandelwal); the Week 6 tests check it for image jobs.
+- **Settings:** `POST /api/v1/detect/image` now accepts `threshold` and `profile`. Before, only the direct routes did. An unknown profile or a file above 15 MB is refused at upload.
+- **Queue:** the gateway creates the image queue when it starts, so an upload made before the consumer first starts is not lost.
+- **Docker settings:** `docker-compose.yml` did not give the gateway its login key and database address, the migration step its database host, or the login service its Redis address under the right name.
+- **Website:** the `/health` page shows the live state of the image service instead of a fixed "Not Connected".
+
+**What was tested:** [`tests/test_sprint3_week6_pipeline.py`](tests/test_sprint3_week6_pipeline.py) runs the real gateway routes, consumer and image API in one process, with stand-ins for RabbitMQ, MinIO and the two neural networks, and SQLite in place of PostgreSQL. The website and the image service were also run together with the real weights.
+
+**Not tested yet:** the Docker containers have not been started together with these fixes.
+
+**Verification:** Run `python3 scripts/verify_image_module.py`.
 
 **Correction (December 2026):** earlier versions of this repository reported 98.8% accuracy from a ResNet-18 and MobileNetV3 ensemble. That figure was measured on training images and has been withdrawn. On GenImage images that ensemble did no better than guessing, so it was replaced by the two detectors described above.
 
@@ -267,6 +280,7 @@ The files linked in the guide above are not repeated here.
 | [`scripts/verify_image_module.py`](scripts/verify_image_module.py) | Checks the weights, the published numbers and the running service against each other. |
 | [`tests/test_sprint3_week4_integration.py`](tests/test_sprint3_week4_integration.py) | Tests for the profiles and errors of the API. |
 | [`tests/test_sprint3_week5_fullstack.py`](tests/test_sprint3_week5_fullstack.py) | Tests for the gateway, the queue consumer, the container layout and the pages. |
+| [`tests/test_sprint3_week6_pipeline.py`](tests/test_sprint3_week6_pipeline.py) | Tests for an image job from upload to result, and for the Docker settings. |
 | [`tests/test_generalization_unseen.py`](tests/test_generalization_unseen.py) | Recomputes the published numbers from the stored scores. |
 | [`tests/test_threshold_tuning.py`](tests/test_threshold_tuning.py) | Tests for choosing the thresholds. |
 
