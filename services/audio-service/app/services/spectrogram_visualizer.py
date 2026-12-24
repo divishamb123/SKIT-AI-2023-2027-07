@@ -17,6 +17,8 @@ class SpectrogramVisualizer:
         return await asyncio.to_thread(self._gen_sync, audio_bytes, ai_probability)
 
     def _gen_sync(self, audio_bytes: bytes, ai_probability: float) -> bytes:
+        if not audio_bytes:
+            raise ValueError("Empty audio input: received 0 bytes")
         waveform, sr = torchaudio.load(io.BytesIO(audio_bytes))
         if waveform.shape[0] > 1:
             waveform = waveform.mean(dim=0)

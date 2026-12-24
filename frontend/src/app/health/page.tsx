@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { ImageServiceStatusRow } from '@/components/image-detection/ImageServiceStatusRow';
+import { AudioServiceStatusRow } from '@/components/audio-detection/AudioServiceStatusRow';
 
 export default function HealthPage() {
   return (
@@ -26,6 +27,7 @@ export default function HealthPage() {
               <span className="text-sm text-gray-500">Not Connected (Placeholder)</span>
             </div>
             <ImageServiceStatusRow />
+            <AudioServiceStatusRow />
             <div className="flex items-center justify-between py-3">
               <div className="flex items-center">
                 <div className="h-2.5 w-2.5 rounded-full bg-gray-300 mr-2"></div>

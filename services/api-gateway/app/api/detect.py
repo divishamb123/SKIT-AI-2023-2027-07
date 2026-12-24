@@ -242,6 +242,12 @@ def _validate_audio_mode_and_file(
             ),
         )
 
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded audio file is empty.",
+        )
+
     if len(file_bytes) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
@@ -335,11 +341,6 @@ async def detect_audio_direct(
 ):
     """Synchronously analyze an uploaded audio file via audio-service."""
     file_bytes = await file.read()
-    if not file_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Uploaded audio file is empty.",
-        )
     selected_mode, mime_type = _validate_audio_mode_and_file(
         threshold_mode, file_bytes, file.filename, file.content_type
     )

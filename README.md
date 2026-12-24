@@ -430,6 +430,20 @@ Detailed Sprint 1 documentation and architecture available in [`docs/dev-khandel
 - **Generalisation & In-the-Wild Stress Study:** Evaluated all 13 unseen `A07–A19` systems + 6 real `AASIST-L.pth` acoustic channels (`Clean`, `8 kHz Telephony`, `MP3`, `OGG`, `SNR 15 dB Noise`, `Consumer Gain/Clipping`) in [`docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`](docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) and [`results/audio_in_the_wild_metrics.json`](results/audio_in_the_wild_metrics.json).
 - **Resilience & E2E Verification:** Hardened retry exponential back-off, `asyncio.wait_for` timeouts, and explicit bound `forensics.dlx` / `forensics.audio.dlx` dead-letter routing in [`services/audio-service/app/services/queue_consumer.py`](services/audio-service/app/services/queue_consumer.py), with full verification via [`scripts/verify_sprint3_final_audio.py`](scripts/verify_sprint3_final_audio.py) and [`tests/e2e/verify_audio_pipeline.py`](tests/e2e/verify_audio_pipeline.py).
 
+### Audio Detection — Setup, Run & Verify (`audio-service` + `/audio-detection`)
+- **Weights (optional for degraded HTTP 503 mode):** place `AASIST-L.pth` at `./models/aasist_l_v1.0/AASIST-L.pth` (or set `AASIST_WEIGHTS_PATH`).
+- **Start via Docker Compose:** copy [`.env.example`](.env.example) to `.env`, set secrets, then run:
+  ```bash
+  docker compose up -d postgres rabbitmq redis minio init-db audio-service api-gateway
+  ```
+- **Frontend workbench & live health:** start `frontend` (`cd frontend && npm run dev`), then open **[http://localhost:3000/audio-detection](http://localhost:3000/audio-detection)** and **[http://localhost:3000/health](http://localhost:3000/health)**.
+- **Verify audio pipeline & benchmarks:**
+  ```bash
+  pytest tests/unit/test_api_gateway_audio.py tests/unit/test_threshold_calibration.py tests/unit/test_audio_threshold_metrics.py tests/unit/test_audio_worker_retry.py tests/unit/test_audio_generalization.py tests/unit/test_audio_pipeline_e2e.py tests/unit/test_sprint3_audio_final_audit.py tests/unit/test_audio_week7_pipeline.py
+  python scripts/verify_sprint3_final_audio.py
+  python tests/e2e/verify_audio_pipeline.py --in-process
+  ```
+
 ---
 
 ## 🚀 Execution & Verification Instructions

@@ -324,6 +324,21 @@ Work done:
 
 ---
 
+### Week 7 — 24 December 2026 (PR #11 Audio/Gateway Parity, Live `/health` Status & Sprint 4 Spectrogram Prep)
+
+**Form-2 task:** Final pre-Sprint-4 audio/gateway parity, Compose/env alignment, live health telemetry & Mel-spectrogram verification prep.
+
+Work done:
+- Added `AUDIO_WORKER_DLX_EXCHANGE`, `AUDIO_WORKER_DLX_QUEUE`, and `AUDIO_WORKER_DLX_ROUTING_KEY` settings in [`services/api-gateway/app/core/config.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/core/config.py) and implemented `QueueService.ensure_audio_queue()` in [`services/api-gateway/app/core/queue.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/core/queue.py) (called from `startup_event()` in [`services/api-gateway/app/main.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/main.py) and lazily on first audio publish in `publish_message()`). Declares `forensics.dlx`, bound `forensics.audio.dlx`, and `forensics.audio.detect` with DLX args matching `QueueConsumer.start()` to prevent lost early uploads and RabbitMQ `PRECONDITION_FAILED`, while preserving `connect()`'s single `image-detection-queue` declaration contract
+- Moved the 0-byte audio rejection (`HTTP 400`) into shared `_validate_audio_mode_and_file()` in [`services/api-gateway/app/api/detect.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/api-gateway/app/api/detect.py) so both queued `POST /api/v1/detect/audio` and direct `POST /api/v1/detect/audio/direct` reject empty uploads before hitting MinIO, PostgreSQL, RabbitMQ, or `audio-service`
+- Brought [`docker-compose.yml`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docker-compose.yml) and [`.env.example`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/.env.example) into audio parity (`AUDIO_WORKER_DLX_*`, `MINIO_BUCKET_UPLOADS`, `audio-service` → `minio` healthy dependency, `api-gateway` → `audio-service` dependency, `NEXT_PUBLIC_API_URL`)
+- Added live [`AudioServiceStatusRow`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/frontend/src/components/audio-detection/AudioServiceStatusRow.tsx) on [`frontend/src/app/health/page.tsx`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/frontend/src/app/health/page.tsx) displaying `ready` (green), `degraded` HTTP 503 (amber), and `down` (red) states from `getAudioServiceInfo()`
+- Guarded [`SpectrogramVisualizer._gen_sync()`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/services/audio-service/app/services/spectrogram_visualizer.py) against empty bytes and added [`tests/unit/test_audio_week7_pipeline.py`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/tests/unit/test_audio_week7_pipeline.py) (wired into [`.github/workflows/ci.yml`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/.github/workflows/ci.yml)), verifying DLX parity, once-per-channel audio topology setup, queued/direct 0-byte HTTP 400 rejection, Compose/env parity, `/health` audio status row, and real mono 16 kHz / stereo 44.1 kHz PNG Mel-spectrogram generation for Sprint 4
+- Added Audio execution & verification instructions under the Sprint 3 section of [`README.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/README.md)
+- Verified post-edit: `black --check .` (112 files clean), `ruff check .` (clean), `docker compose config -q` (clean), CI venv (`93 passed, 6 skipped, 38 subtests`), ML venv (`93 passed, 4 skipped, 38 subtests` + `test_audio_service.py` `5/5`), all Sprint verifiers (`verify_sprint3_week1_audio.py` `22/22`, `verify_sprint3_week2_audio.py` `10/10`, `verify_sprint3_week3_audio.py` `11/11`, `verify_audio_pipeline.py --in-process` PASS, `verify_sprint3_final_audio.py` `11/11`, `verify_sprint2_week5_audio.py` PASS), and frontend (`vitest` `27/27`, `eslint` clean, `next build` `11/11` routes)
+
+---
+
 ## Verification Links
 
 - Repository: https://github.com/divishamb123/SKIT-AI-2023-2027-07
@@ -332,4 +347,4 @@ Work done:
 - Audio accuracy optimization: [`docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md)
 - Audio generalisation study: [`docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md`](https://github.com/divishamb123/SKIT-AI-2023-2027-07/blob/main/docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md)
 
-*Last updated: 13 December 2026 — Dev Khandelwal (23ESKCA035)*
+*Last updated: 24 December 2026 — Dev Khandelwal (23ESKCA035)*

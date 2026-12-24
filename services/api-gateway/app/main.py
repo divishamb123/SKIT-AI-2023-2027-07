@@ -55,6 +55,7 @@ async def startup_event():
     logger.info("api_gateway_starting", version=settings.VERSION)
     storage.initialize()
     await queue_service.connect()
+    await queue_service.ensure_audio_queue()
 
 
 @app.on_event("shutdown")

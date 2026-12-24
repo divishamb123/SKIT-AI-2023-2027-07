@@ -154,6 +154,9 @@ services:
       AUDIO_WORKER_RETRY_BASE_DELAY_S: ${AUDIO_WORKER_RETRY_BASE_DELAY_S:-1.0}
       AUDIO_WORKER_INFERENCE_TIMEOUT_S: ${AUDIO_WORKER_INFERENCE_TIMEOUT_S:-30.0}
       AUDIO_WORKER_DOWNLOAD_TIMEOUT_S: ${AUDIO_WORKER_DOWNLOAD_TIMEOUT_S:-20.0}
+      AUDIO_WORKER_DLX_EXCHANGE: ${AUDIO_WORKER_DLX_EXCHANGE:-forensics.dlx}
+      AUDIO_WORKER_DLX_QUEUE: ${AUDIO_WORKER_DLX_QUEUE:-forensics.audio.dlx}
+      AUDIO_WORKER_DLX_ROUTING_KEY: ${AUDIO_WORKER_DLX_ROUTING_KEY:-dlx.failed}
     volumes:
       # Place pretrained weights in ./models/aasist_l_v1.0/ on the host.
       # The service starts in degraded mode if the directory is absent.
@@ -164,6 +167,8 @@ services:
       postgres:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      minio:
         condition: service_healthy
       init-db:
         condition: service_completed_successfully
@@ -208,10 +213,14 @@ services:
       IMAGE_SERVICE_URL: http://image-service:8004
       AUDIO_SERVICE_URL: http://audio-service:8003
       AUDIO_DEFAULT_THRESHOLD_MODE: ${AUDIO_THRESHOLD_MODE:-balanced}
+      AUDIO_WORKER_DLX_EXCHANGE: ${AUDIO_WORKER_DLX_EXCHANGE:-forensics.dlx}
+      AUDIO_WORKER_DLX_QUEUE: ${AUDIO_WORKER_DLX_QUEUE:-forensics.audio.dlx}
+      AUDIO_WORKER_DLX_ROUTING_KEY: ${AUDIO_WORKER_DLX_ROUTING_KEY:-dlx.failed}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-forensics}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
       MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BUCKET_UPLOADS: ${MINIO_BUCKET:-forensics-uploads}
     ports:
       - "8000:8000"
     depends_on:
@@ -220,6 +229,8 @@ services:
       text-service:
         condition: service_started
       image-service:
+        condition: service_started
+      audio-service:
         condition: service_started
       rabbitmq:
         condition: service_healthy

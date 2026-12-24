@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     RABBITMQ_URL: str
     QUEUE_IMAGE_DETECTION: str = "image-detection-queue"
     QUEUE_AUDIO_DETECTION: str = "forensics.audio.detect"
+    AUDIO_WORKER_DLX_EXCHANGE: str = "forensics.dlx"
+    AUDIO_WORKER_DLX_QUEUE: str = "forensics.audio.dlx"
+    AUDIO_WORKER_DLX_ROUTING_KEY: str = "dlx.failed"
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
