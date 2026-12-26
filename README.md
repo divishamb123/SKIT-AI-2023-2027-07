@@ -207,7 +207,7 @@ In Sprint 2, we built the image detection baseline, wrapped it into an API, and 
 
 ---
 
-## 📖 Plain-English Guide: What We Have Done in Sprint 3 (Weeks 1 to 6)
+## 📖 Plain-English Guide: What We Have Done in Sprint 3 (Weeks 1 to 7)
 
 ### The Ensemble
 - The service combines two published detectors: **CNNDetection**, which looks for traces left by GANs, and **Grag2021-LDM**, which looks for traces left by diffusion models. Each one is weak on the other's images.
@@ -241,7 +241,13 @@ Week 6 checked the queued route: upload to the gateway, wait in the queue, get s
 
 **What was tested:** [`tests/test_sprint3_week6_pipeline.py`](tests/test_sprint3_week6_pipeline.py) runs the real gateway routes, consumer and image API in one process, with stand-ins for RabbitMQ, MinIO and the two neural networks, and SQLite in place of PostgreSQL. The website and the image service were also run together with the real weights.
 
-**Not tested yet:** the Docker containers have not been started together with these fixes.
+### Week 7: Final Checks (26 December 2026)
+- **Fix:** the queued route accepted an empty image file and the job failed later. It now answers `400` at upload, like the direct route.
+- **Stored scores:** 240 tuning and test images were scored again with the real weights. Every detector output matched the stored one.
+- **Running service:** 64 test images (16 real, 16 per generator) were sent over HTTP. The scores matched the stored ones, and wrong files got the right error codes.
+- **Website:** a single image and a batch were analysed on `/image-detection` with the real weights.
+
+**Not tested yet:** the Docker containers have not been started together. `docker-compose.yml` names `minio/minio:latest`, which could not be found on Docker Hub on 26 December 2026, so file storage needs another image first. The queued route was therefore tested only with stand-ins for RabbitMQ and MinIO.
 
 **Verification:** Run `python3 scripts/verify_image_module.py`.
 

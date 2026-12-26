@@ -226,6 +226,7 @@ def test_bad_requests_are_refused_before_queueing(pipeline):
     assert pipeline.upload(query="?profile=typo").status_code == 422
     assert pipeline.upload(query="?threshold=1.5").status_code == 422
     assert pipeline.upload(b"0" * (MAX_FILE_SIZE_BYTES + 1)).status_code == 413
+    assert pipeline.upload(b"").status_code == 400
     assert pipeline.queue == []
     assert pipeline.files == {}
 
