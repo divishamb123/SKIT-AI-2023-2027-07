@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { DetectionVerdict } from '@/components/types';
 import {
   AudioDetectionResponse,
@@ -24,7 +24,37 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // the sign-in session is kept in cookies
 });
+
+let refreshing: Promise<unknown> | null = null;
+
+/** Renew the session. Requests that fail together share one renewal, since each refresh
+ * token works only once. */
+function refreshSession(): Promise<unknown> {
+  refreshing ??= apiClient.post('/v1/auth/refresh').finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+/** Access lasts 15 minutes. On a 401, renew the session once and repeat the request. */
+export async function retryAfterRefresh(error: AxiosError) {
+  const config = error.config as (InternalAxiosRequestConfig & { retried?: boolean }) | undefined;
+  const isSignIn = /\/auth\/(login|register|refresh|logout)$/.test(config?.url ?? '');
+  if (!config || error.response?.status !== 401 || config.retried || isSignIn) {
+    throw error;
+  }
+  try {
+    await refreshSession();
+  } catch {
+    throw error;
+  }
+  config.retried = true;
+  return apiClient.request(config);
+}
+
+apiClient.interceptors.response.use(undefined, retryAfterRefresh);
 
 export const imageApiClient = axios.create({
   baseURL: IMAGE_SERVICE_URL,
@@ -35,13 +65,29 @@ export const imageApiClient = axios.create({
 // --------------------------------------------------------------------------
 export async function detectText(text: string): Promise<DetectionVerdict> {
   const response = await apiClient.post('/v1/detect/text', { text });
-  const { label, confidence, model_version } = response.data;
+  const { label, confidence, model_version, ai_probability, threshold } = response.data;
   return {
     isAI: label === 'ai',
     confidence,
     label: label === 'ai' ? 'AI Generated' : 'Human Written',
     modelVersion: model_version,
+    aiProbability: ai_probability,
+    threshold,
   };
+}
+
+/** State of the API gateway and of the text model, for the health page. */
+export async function getGatewayHealth(): Promise<{ version: string }> {
+  const response = await apiClient.get('/internal/health', {
+    baseURL: API_URL.replace(/\/api\/?$/, ''),
+    timeout: 15000,
+  });
+  return response.data;
+}
+
+export async function getTextServiceInfo(): Promise<{ model_version: string; threshold: number }> {
+  const response = await apiClient.get('/v1/detect/text/health', { timeout: 15000 });
+  return response.data;
 }
 
 // --------------------------------------------------------------------------

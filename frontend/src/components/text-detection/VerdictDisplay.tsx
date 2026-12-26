@@ -30,7 +30,8 @@ export function VerdictDisplay({ verdict, isLoading }: VerdictDisplayProps) {
     );
   }
 
-  const confidencePercentage = Math.round(verdict.confidence * 100);
+  const aiScore = verdict.aiProbability ?? (verdict.isAI ? verdict.confidence : 1 - verdict.confidence);
+  const scorePercentage = (aiScore * 100).toFixed(1);
   const barColor = verdict.isAI ? 'bg-red-500' : 'bg-green-500';
   const headerColor = verdict.isAI ? 'text-red-700' : 'text-green-700';
 
@@ -48,17 +49,19 @@ export function VerdictDisplay({ verdict, isLoading }: VerdictDisplayProps) {
           
           <div className="space-y-4">
             <div className="flex justify-between text-sm font-medium">
-              <span className="text-gray-600">Confidence Score</span>
-              <span className="text-gray-900 text-lg">{confidencePercentage}%</span>
+              <span className="text-gray-600">AI score</span>
+              <span className="text-gray-900 text-lg">{scorePercentage}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
               <div 
                 className={`${barColor} h-4 rounded-full transition-all duration-1000 ease-out`}
-                style={{ width: `${confidencePercentage}%` }}
+                style={{ width: `${scorePercentage}%` }}
               />
             </div>
             <p className="text-sm text-gray-500 text-center mt-4">
-              Our model is <span className="font-semibold">{confidencePercentage}%</span> confident that this text was written by <span className="font-semibold">{verdict.isAI ? 'an AI' : 'a human'}</span>.
+              {verdict.threshold !== undefined &&
+                `Texts scoring ${(verdict.threshold * 100).toFixed(1)}% or more are marked as AI. `}
+              The detector can be wrong, so do not use this result as proof.
             </p>
             {verdict.modelVersion && (
               <p className="text-xs text-gray-400 text-center mt-2 font-mono">

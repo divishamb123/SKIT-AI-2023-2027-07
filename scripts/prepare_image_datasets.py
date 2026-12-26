@@ -16,7 +16,7 @@ Design Invariants:
    - Never trained or validated on. Marked exclusively as 'holdout' to prevent data leakage.
    - Evaluates out-of-distribution generalization (Midjourney, BigGAN, Stable Diffusion, Real).
 3. Determinism:
-   - Fixed random seed (SEED = 42) ensures 100% byte-reproducible splits across environments.
+   - Fixed random seed (SEED = 42) gives the same splits on every run.
 
 Usage:
     python scripts/prepare_image_datasets.py

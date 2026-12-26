@@ -9,4 +9,6 @@ class TextDetectionRequest(BaseModel):
 class TextDetectionResponse(BaseModel):
     label: Literal["ai", "human"]
     confidence: float
+    ai_probability: float
+    threshold: float
     model_version: str

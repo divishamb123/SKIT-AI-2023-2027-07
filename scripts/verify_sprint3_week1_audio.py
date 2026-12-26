@@ -352,8 +352,7 @@ print(f"  FAIL         : {failed}")
 print()
 
 if failed == 0:
-    print(f"  *** ALL {passed}/{total} SPRINT 3 WEEK 1 CHECKS PASSED ***")
-    print("  Sprint 3 progress: 14% (Week 1 complete)")
+    print(f"  {passed}/{total} checks passed")
     print()
     sys.exit(0)
 else:

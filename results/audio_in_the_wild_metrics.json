@@ -7,12 +7,12 @@
   "high_security_threshold": 2.4,
   "forensic_threshold": 0.8,
   "seed": 42,
-  "full_eval_unseen_summary": {
-    "total_unseen_samples": 71237,
+  "full_eval_summary": {
+    "total_samples": 71237,
     "bonafide_samples": 7355,
-    "unseen_spoof_samples": 63882,
-    "hardest_unseen_system": "A18",
-    "easiest_unseen_system": "A14"
+    "spoof_samples": 63882,
+    "hardest_attack": "A18",
+    "easiest_attack": "A14"
   },
   "per_generator": {
     "A07": {
@@ -271,7 +271,7 @@
   },
   "acoustic_stress": {
     "seen_dev_clean": {
-      "description": "Unmodified 16 kHz lossless studio FLAC",
+      "description": "Unmodified 16 kHz FLAC",
       "total_samples": 120,
       "bonafide_samples": 60,
       "spoof_samples": 60,
@@ -353,9 +353,9 @@
         "bonafide_f1": 1.0
       }
     },
-    "unseen_eval_by_channel": {
+    "eval_by_channel": {
       "clean_studio_16khz": {
-        "description": "Unmodified 16 kHz lossless studio FLAC",
+        "description": "Unmodified 16 kHz FLAC",
         "total_samples": 130,
         "bonafide_samples": 65,
         "spoof_samples": 65,
@@ -878,7 +878,7 @@
       "bonafide_f1": 1.0
     },
     "out_of_domain_degraded_eval": {
-      "cohort": "Pooled In-the-Wild Channel Stress (8 kHz, MP3, OGG, SNR 15 dB, Gain/Clip)",
+      "cohort": "Pooled simulated changes (8 kHz, MP3, OGG, SNR 15 dB, Gain/Clip)",
       "threshold": 1.7633,
       "total_samples": 650,
       "bonafide_samples": 325,
@@ -963,7 +963,7 @@
       "max_degradation_pp": 17.8462,
       "severity": "significant"
     },
-    "seen_vs_unseen_gap": {
+    "dev_vs_eval_gap": {
       "accuracy_drop_percent": -0.8333,
       "far_increase_percent": 0.0,
       "frr_increase_percent": -1.6667,
@@ -998,7 +998,7 @@
     "bonafide_f1": 1.0
   },
   "out_of_domain": {
-    "cohort": "Pooled In-the-Wild Channel Stress (8 kHz, MP3, OGG, SNR 15 dB, Gain/Clip)",
+    "cohort": "Pooled simulated changes (8 kHz, MP3, OGG, SNR 15 dB, Gain/Clip)",
     "threshold": 1.7633,
     "total_samples": 650,
     "bonafide_samples": 325,
@@ -1083,7 +1083,7 @@
     "max_degradation_pp": 17.8462,
     "severity": "significant"
   },
-  "seen_vs_unseen_gap": {
+  "dev_vs_eval_gap": {
     "accuracy_drop_percent": -0.8333,
     "far_increase_percent": 0.0,
     "frr_increase_percent": -1.6667,
@@ -1091,11 +1091,5 @@
     "bonafide_f1_drop": -0.008403,
     "max_degradation_pp": 0.0,
     "severity": "minimal"
-  },
-  "external_in_the_wild": {
-    "available": false,
-    "status": "not_mounted",
-    "expected_format": "Release-in-the-Wild directory containing meta.csv + audio files",
-    "cli_flag": "--in_the_wild_dir <path>"
   }
 }

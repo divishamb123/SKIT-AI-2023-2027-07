@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * Audio Detection Page — AASIST-L deepfake & voice-clone verification
+ * Audio Detection Page — AASIST-L fake-voice detection
  *
- * Every prediction, threshold profile, and readiness state comes directly from the
- * backend audio service via the API Gateway. No scores are invented on the client.
+ * All results, thresholds and the service status come from the audio service through the
+ * API gateway.
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -25,27 +25,6 @@ import {
 const MAX_AUDIO_SIZE_BYTES = 20 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(['wav', 'flac', 'ogg', 'mp3', 'm4a', 'aac', 'webm']);
 
-const FALLBACK_PROFILES: Record<AudioThresholdMode, AudioThresholdProfile> = {
-  balanced: {
-    mode: 'balanced',
-    threshold: 1.7633,
-    description: 'EER operating point — balanced FAR and FRR for general verification.',
-    target_metric: 'EER = 0.992% (FAR = 0.991%, FRR = 0.993%, Acc = 99.01%)',
-  },
-  high_security: {
-    mode: 'high_security',
-    threshold: 2.4,
-    description: 'Low FAR — stricter threshold so spoofs and VC clones do not slip through.',
-    target_metric: 'Measured FAR = 0.625%, FRR = 1.740%, Spoof F1 = 0.9959',
-  },
-  forensic: {
-    mode: 'forensic',
-    threshold: 0.8,
-    description: 'Low FRR (< 0.5%) — preserves authentic speech on noisy recordings.',
-    target_metric: 'Measured FRR = 0.462% (< 0.5%), FAR = 2.450%, Acc = 97.76%',
-  },
-};
-
 type ServiceState =
   | { status: 'checking' }
   | { status: 'ready'; info: AudioServiceInfo }
@@ -61,7 +40,7 @@ function formatFileSize(bytes: number): string {
 
 export default function AudioDetectionPage() {
   const [service, setService] = useState<ServiceState>({ status: 'checking' });
-  const [profiles, setProfiles] = useState<Record<string, AudioThresholdProfile>>(FALLBACK_PROFILES);
+  const [profiles, setProfiles] = useState<Record<string, AudioThresholdProfile>>({});
   const [selectedMode, setSelectedMode] = useState<AudioThresholdMode>('balanced');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -87,7 +66,7 @@ export default function AudioDetectionPage() {
         }
       })
       .catch(() => {
-        // Keep documented calibrated defaults when the gateway is stopped offline
+        // The status line reports an unreachable gateway
       });
 
     getAudioServiceInfo()
@@ -153,11 +132,17 @@ export default function AudioDetectionPage() {
     }
   };
 
-  const activeProfile = profiles[selectedMode] || FALLBACK_PROFILES[selectedMode];
+  const activeProfile = profiles[selectedMode] as AudioThresholdProfile | undefined;
   const isSpoof = result?.calibrated_verdict === 'spoof' || (result ? result.ai_probability >= 0.5 : false);
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4 sm:px-6 lg:px-8 space-y-8 min-h-screen">
+      <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <span className="font-semibold">Often wrong on everyday recordings.</span> In our tests on
+        two other datasets, 87% and 97% of real voices were marked as fake with the balanced
+        setting. Do not treat a &quot;fake&quot; result as proof.
+      </p>
+
       {/* Header & Live Readiness Banner */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-200 pb-6">
         <div>
@@ -165,7 +150,7 @@ export default function AudioDetectionPage() {
             Audio Deepfake &amp; Voice Clone Detection
           </h1>
           <p className="mt-1 text-sm text-gray-600">
-            Powered by AASIST-L graph spectro-temporal attention with calibrated ASVspoof 2019 LA thresholds (EER 0.992%).
+            AASIST-L, a published model, with thresholds tuned on ASVspoof 2019 LA (equal error rate 0.992% on that dataset).
           </p>
         </div>
 
@@ -181,7 +166,7 @@ export default function AudioDetectionPage() {
         >
           {service.status === 'checking' && 'Checking audio-service status…'}
           {service.status === 'ready' &&
-            `Ready · ${service.info.device || 'cpu'} · τ=${service.info.decision_threshold ?? activeProfile.threshold}`}
+            `Ready · ${service.info.device || 'cpu'} · τ=${service.info.decision_threshold ?? activeProfile?.threshold ?? '–'}`}
           {service.status === 'degraded' && `Degraded mode (503): ${service.reason}`}
           {service.status === 'down' && 'Audio backend unreachable — start gateway & audio-service'}
         </div>
@@ -201,11 +186,11 @@ export default function AudioDetectionPage() {
         <div className="lg:col-span-6 space-y-6 bg-white p-6 rounded-2xl border border-gray-200 shadow-xs">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">
-              1. Calibration Operating Profile
+              1. Choose a threshold
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {(['balanced', 'high_security', 'forensic'] as AudioThresholdMode[]).map((mode) => {
-                const prof = profiles[mode] || FALLBACK_PROFILES[mode];
+                const prof = profiles[mode] as AudioThresholdProfile | undefined;
                 const isSelected = selectedMode === mode;
                 return (
                   <button
@@ -223,15 +208,15 @@ export default function AudioDetectionPage() {
                         {mode.replace('_', ' ')}
                       </span>
                       <span className="text-[11px] font-mono text-blue-700 font-semibold">
-                        τ={prof.threshold}
+                        {prof && `τ=${prof.threshold}`}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-gray-600 leading-snug">{prof.target_metric}</p>
+                    <p className="mt-1 text-[11px] text-gray-600 leading-snug">{prof?.target_metric}</p>
                   </button>
                 );
               })}
             </div>
-            <p className="mt-2 text-xs text-gray-500">{activeProfile.description}</p>
+            <p className="mt-2 text-xs text-gray-500">{activeProfile?.description}</p>
           </div>
 
           <div>
@@ -251,7 +236,7 @@ export default function AudioDetectionPage() {
               <span className="text-xs text-gray-500 mt-1">
                 {selectedFile
                   ? `${formatFileSize(selectedFile.size)} · ready for AASIST-L analysis`
-                  : 'WAV, FLAC, MP3, OGG, M4A, AAC, WebM · max 20 MB'}
+                  : 'WAV, FLAC, MP3, OGG, M4A, AAC, WebM · max 20 MB · only the first 4 seconds are scored'}
               </span>
               <input
                 id="audio-file-input"
@@ -264,7 +249,7 @@ export default function AudioDetectionPage() {
 
             {audioPreviewUrl && (
               <div className="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-[11px] font-semibold text-gray-500 mb-1.5">Local Waveform Playback</p>
+                <p className="text-[11px] font-semibold text-gray-500 mb-1.5">Preview</p>
                 <audio controls src={audioPreviewUrl} className="w-full h-9" />
               </div>
             )}
@@ -276,15 +261,15 @@ export default function AudioDetectionPage() {
             onClick={handleAnalyze}
             className="w-full py-3 px-4 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            {isAnalyzing ? 'Running AASIST-L Inference…' : 'Analyze Audio Authenticity'}
+            {isAnalyzing ? 'Running AASIST-L Inference…' : 'Analyze audio'}
           </button>
         </div>
 
-        {/* Right: Real Detection Results */}
+        {/* Right: result */}
         <div className="lg:col-span-6 bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">
-              Forensic Verdict &amp; Calibration Readout
+              Result
             </h2>
 
             {result ? (
@@ -302,7 +287,7 @@ export default function AudioDetectionPage() {
                         {result.verdict} ({result.calibrated_verdict})
                       </p>
                       <p className="text-2xl font-extrabold mt-0.5">
-                        {isSpoof ? 'Synthetic / Spoofed Voice Detected' : 'Natural Human Speech Verified'}
+                        {isSpoof ? 'Marked as a fake voice' : 'Not marked as fake'}
                       </p>
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/80 border border-current uppercase">
@@ -312,11 +297,11 @@ export default function AudioDetectionPage() {
 
                   <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                     <div className="bg-white/75 rounded-lg p-3">
-                      <span className="text-gray-600 block">AI / Spoof Probability</span>
+                      <span className="text-gray-600 block">Model score for a fake voice</span>
                       <span className="text-lg font-bold">{(result.ai_probability * 100).toFixed(2)}%</span>
                     </div>
                     <div className="bg-white/75 rounded-lg p-3">
-                      <span className="text-gray-600 block">Calibrated Human Prob.</span>
+                      <span className="text-gray-600 block">Score for a real voice</span>
                       <span className="text-lg font-bold">
                         {(result.calibrated_probability * 100).toFixed(2)}%
                       </span>
@@ -332,7 +317,7 @@ export default function AudioDetectionPage() {
                     </span>
                   </div>
                   <div className="flex justify-between px-4 py-2.5">
-                    <span className="text-gray-500">Raw Bonafide Logit vs Threshold</span>
+                    <span className="text-gray-500">Raw score and threshold</span>
                     <span className="font-mono font-semibold text-gray-900">
                       {result.raw_score.toFixed(4)} vs τ={result.active_threshold} ({result.active_mode})
                     </span>
@@ -343,35 +328,17 @@ export default function AudioDetectionPage() {
                       {result.filename} ({formatFileSize(result.file_size_bytes)})
                     </span>
                   </div>
-                  <div className="px-4 py-2.5">
-                    <span className="text-gray-500 block mb-1">Acoustic Anomaly Flags</span>
-                    {result.anomaly_flags.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5">
-                        {result.anomaly_flags.map((flag) => (
-                          <span
-                            key={flag}
-                            className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[11px]"
-                          >
-                            {flag}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-gray-700">None flagged</span>
-                    )}
-                  </div>
                 </div>
               </div>
             ) : (
               <div className="py-16 text-center text-sm text-gray-400 border border-dashed border-gray-200 rounded-xl">
-                Upload an audio clip and click &ldquo;Analyze Audio Authenticity&rdquo; to see live AASIST-L scores.
+                Upload an audio clip and click &ldquo;Analyze audio&rdquo; to see live AASIST-L scores.
               </div>
             )}
           </div>
 
           <p className="mt-6 text-[11px] text-gray-500">
-            Note: In noisy environments (`SNR ≈ 15 dB`), the balanced boundary may reject authentic speech; switch to{' '}
-            <code className="font-mono">forensic</code> mode (τ=0.8) or re-check clean audio.
+            Background noise makes real voices look fake. In our test with added noise, 83% of real voices were marked as fake, and 68% with the forensic threshold.
           </p>
         </div>
       </div>

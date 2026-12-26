@@ -1,24 +1,17 @@
 """
-prepare_text_dataset.py — Sprint 1 & Sprint 3 Part 2: NLP Dataset Preparation & Unseen Holdout Partitioning
+prepare_text_dataset.py — Sprint 1 text data set, with optional holdout (Sprint 3 Part 2)
 
-Purpose:
-Downloads a deterministic, balanced, and reproducible train/validation/test split
-from the Robust AI Detection (RAID) benchmark on Hugging Face, or repartitions an
-existing manifest with an honest, out-of-domain holdout split (--holdout-generator / --holdout-domain).
+Builds a balanced train, validation and test split from the RAID benchmark on Hugging Face.
+--holdout-generator or --holdout-domain moves one AI model or one topic into a separate file
+and writes a new main manifest without it. Use both new files together: the main manifest
+keeps the held-out texts if it is not rebuilt.
 
-Sprint 3 Part 2 Capabilities:
-- Adds --holdout-generator: isolates an entire AI generator (e.g. 'chatgpt' or 'mistral')
-  from train and val splits, saving it to a separate unseen test manifest (text_holdout_test.csv)
-  paired with clean human controls.
-- Adds --holdout-domain: checks and isolates a domain; if the manifest contains only a single
-  domain ('abstracts'), reports plainly and recommends generator holdout.
-- Adds --input-manifest: allows fast, offline repartitioning directly from an existing manifest.
-- Preserves 100% of the default behavior when run without holdout arguments.
+The fine-tuned model uses scripts/build_text_finetune_dataset.py instead, because this split
+shares texts between training and test (docs/text_dataset_audit.md).
 
 Usage:
     python scripts/prepare_text_dataset.py
     python scripts/prepare_text_dataset.py --holdout-generator chatgpt
-    python scripts/prepare_text_dataset.py --holdout-generator mistral --holdout-output datasets/splits/text_holdout_test.csv
 """
 
 import argparse
@@ -42,7 +35,6 @@ SEED = 42
 SAMPLES_PER_CLASS = 10000  # Total = 20,000 rows
 TRAIN_FRAC = 0.8
 VAL_FRAC = 0.1
-TEST_FRAC = 0.1
 
 HF_DATASET_ID = "liamdugan/raid"
 
@@ -68,19 +60,19 @@ FIELDNAMES = [
 # --------------------------------------------------------------------------
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Prepare balanced text detection dataset with optional unseen holdout splits."
+        description="Prepare balanced text detection dataset with an optional holdout."
     )
     parser.add_argument(
         "--holdout-generator",
         type=str,
         default=None,
-        help="AI generator to exclude completely from train/val and write to unseen test set (e.g., 'chatgpt').",
+        help="AI generator to exclude completely from train/val and write to the holdout file (e.g., 'chatgpt').",
     )
     parser.add_argument(
         "--holdout-domain",
         type=str,
         default=None,
-        help="Domain to exclude from train/val and write to unseen test set.",
+        help="Domain to exclude from train/val and write to the holdout file.",
     )
     parser.add_argument(
         "--input-manifest",
@@ -98,7 +90,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--holdout-output",
         type=str,
         default=str(DEFAULT_HOLDOUT_PATH),
-        help=f"Path to write unseen holdout test manifest CSV (default: {DEFAULT_HOLDOUT_PATH}).",
+        help=f"Path to write holdout manifest CSV (default: {DEFAULT_HOLDOUT_PATH}).",
     )
     parser.add_argument(
         "--seed",
@@ -344,7 +336,7 @@ def construct_splits(human_sample: list, ai_sample: list):
 
 
 # --------------------------------------------------------------------------
-# Sprint 3 Part 2: Unseen Holdout Partitioning
+# Holdout
 # --------------------------------------------------------------------------
 def partition_manifest_holdout(
     rows: List[Dict[str, Any]],
@@ -352,11 +344,10 @@ def partition_manifest_holdout(
     holdout_domain: Optional[str] = None,
     train_frac: float = TRAIN_FRAC,
     val_frac: float = VAL_FRAC,
-    test_frac: float = TEST_FRAC,
     seed: int = SEED,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Partitions rows into an in-domain dataset and an unseen holdout test dataset.
+    Partitions rows into an in-domain dataset and a holdout test dataset.
 
     Rules & Invariants:
     1. If neither holdout_generator nor holdout_domain is provided, returns (rows, []).
@@ -370,7 +361,7 @@ def partition_manifest_holdout(
        - Deterministically samples an equal count of human records (label=0) for holdout_rows
          with split='test' to guarantee 50/50 class balance.
        - Stratifies remaining AI generators and remaining Human records across train, val,
-         and in-domain test splits according to train_frac / val_frac / test_frac.
+         and in-domain test splits according to train_frac and val_frac.
        - Guarantees zero leakage: the held-out generator has 0 records in train or val.
     """
     if not holdout_generator and not holdout_domain:
@@ -521,7 +512,7 @@ def main(argv: Optional[List[str]] = None):
     args = parse_args(argv)
 
     print("=" * 70)
-    print("Sprint 3 Part 2: NLP Dataset Preparation & Unseen Holdout Partitioning")
+    print("Text dataset preparation")
     print(f"Author: Aryansh Agarwal (23ESKCA021) | Random Seed: {args.seed}")
     print("=" * 70)
 
@@ -560,7 +551,6 @@ def main(argv: Optional[List[str]] = None):
         holdout_domain=args.holdout_domain,
         train_frac=TRAIN_FRAC,
         val_frac=VAL_FRAC,
-        test_frac=TEST_FRAC,
         seed=args.seed,
     )
 
@@ -572,7 +562,7 @@ def main(argv: Optional[List[str]] = None):
 
     if holdout_rows:
         holdout_file = Path(args.holdout_output)
-        print(f"      Writing unseen holdout test manifest to: {holdout_file}")
+        print(f"      Writing holdout manifest to: {holdout_file}")
         write_manifest_csv(holdout_file, holdout_rows)
         print(f"      Successfully saved {len(holdout_rows):,} holdout rows.")
 
@@ -610,7 +600,7 @@ def main(argv: Optional[List[str]] = None):
         total_ho = len(holdout_rows)
         ho_h = sum(1 for r in holdout_rows if int(r["label"]) == 0)
         ho_a = sum(1 for r in holdout_rows if int(r["label"]) == 1)
-        print("\nUnseen Holdout Test Set:")
+        print("\nHoldout set:")
         print(f"  * Total Holdout Rows: {total_ho:,} (split='test')")
         print(f"  * Human Control (0):  {ho_h:>7,} ({ho_h/total_ho*100:.1f}%)")
         print(f"  * Held-out AI (1):    {ho_a:>7,} ({ho_a/total_ho*100:.1f}%)")
@@ -618,7 +608,7 @@ def main(argv: Optional[List[str]] = None):
         print(f"  * Held-out AI Generator(s): {dict(ho_gens.most_common())}")
 
     print("=" * 70)
-    print("NLP Data Preparation & Holdout Partition completed successfully.\n")
+    print("Done.\n")
 
 
 if __name__ == "__main__":

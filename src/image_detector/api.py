@@ -1,7 +1,7 @@
 """
 api.py — FastAPI Router for Image Detection Service
 
-Production REST API endpoints for single and batched image forensic analysis.
+Routes for scoring one image or a batch.
 """
 
 import base64

@@ -1,29 +1,27 @@
-# Audio Detection API Contract
+# Audio Detection API
 
-**Service:** API Gateway (`services/api-gateway`)
+**Service:** API gateway (`services/api-gateway`)  
 **Author:** Dev Khandelwal (23ESKCA035)
 
----
-
-## POST /api/v1/detect/audio
-
-Upload an audio file for deepfake detection.
-
-**Auth:** JWT Bearer token required
-
-**Query Parameter (optional):**
-
-| Parameter | Type | Default | Allowed Values |
-|---|---|---|---|
-| `threshold_mode` | string | `balanced` | `balanced` ($\tau = 1.7633$), `high_security` ($\tau = 2.4$), `forensic` ($\tau = 0.8$) |
-
-**Request:** `multipart/form-data`
-
-| Field | Type | Constraints |
+| Route | Sign-in needed | Purpose |
 |---|---|---|
-| `file` | binary | Max 20 MB. Allowed types: `audio/wav`, `audio/x-wav`, `audio/flac`, `audio/ogg`, `audio/mpeg`, `audio/mp3`, `audio/mp4` / `audio/x-m4a` (`.m4a`), `audio/aac`, `audio/webm` |
+| `POST /api/v1/detect/audio` | Yes | Queue a file and get a job number |
+| `GET /api/v1/jobs/{job_id}` | Yes, as owner | Status and result of a job |
+| `GET /api/v1/jobs/{job_id}/artifact` | Yes, as owner | Spectrogram of a finished audio job (PNG) |
+| `POST /api/v1/detect/audio/direct` | No | Score a file at once; nothing is stored |
+| `GET /api/v1/detect/audio/thresholds` | No | The three threshold profiles |
+| `GET /api/v1/detect/audio/health` | No | `200` when the model is loaded, `503` when it is not |
 
-**Response 202 Accepted:**
+Sign-in uses the `access_token` cookie that `/api/v1/auth/login` sets.
+
+## Input for Both Upload Routes
+
+- Form field `file`: WAV, FLAC, OGG, MP3, M4A, AAC or WebM, at most 20 MB.
+- Query parameter `threshold_mode` (optional): `balanced` (1.7633, default), `high_security` (2.4) or `forensic` (0.8). A clip counts as real when its raw score is above the threshold.
+
+## `POST /api/v1/detect/audio`
+
+Answer `202`:
 ```json
 {
   "job_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -33,74 +31,72 @@ Upload an audio file for deepfake detection.
 }
 ```
 
-**What happens after 202:**
-1. File is stored in MinIO under a UUID-based key
-2. A job record is created in PostgreSQL with status `queued`
-3. A message is published to RabbitMQ queue `forensics.audio.detect` with `options.threshold_mode`
-4. The audio-service worker picks up the job, runs AASIST-L inference + `ThresholdCalibrator`, and updates the job status to `completed` or `failed`
+The file goes to MinIO, the job to PostgreSQL and a message to the queue `forensics.audio.detect`. The audio service then sets the job to `completed` or `failed`.
 
-**Check job result:** `GET /api/v1/jobs/{job_id}`
+## `GET /api/v1/jobs/{job_id}`
 
-**Error responses:**
-
-| Code | Meaning |
-|---|---|
-| 401 | Missing or invalid JWT |
-| 413 | File exceeds 20 MB |
-| 415 | Unsupported MIME type |
-| 422 | Invalid `threshold_mode` query parameter |
-| 429 | Rate limit exceeded (20 requests/minute) |
-| 500 | MinIO upload or RabbitMQ publish failed |
-
----
-
-## GET /api/v1/detect/audio/thresholds
-
-Returns all supported AASIST-L threshold operating profiles, default mode, temperature, and ASVspoof 2019 LA baseline EER reference.
-
----
-
-## GET /api/v1/detect/audio/health & POST /api/v1/detect/audio/direct
-
-Synchronous gateway proxy routes for live frontend workbench inspection:
-- `GET /api/v1/detect/audio/health` — forwards `audio-service /internal/health` (`200` healthy / `503` degraded when weights absent)
-- `POST /api/v1/detect/audio/direct?threshold_mode=balanced|high_security|forensic` — validates audio format + size, forwards multipart upload to `POST /internal/detect`, and returns `verdict`, `ai_probability`, `calibrated_verdict`, `calibrated_probability`, `confidence_tier`, `active_threshold`, `raw_score`, and `anomaly_flags` immediately without RabbitMQ.
-
-**Audio Service Internal Endpoints:**
-- `GET /internal/health` — includes `threshold_mode` and `decision_threshold`
-- `GET /internal/threshold` — returns active calibrator state and full profile specifications
-- `POST /internal/detect` — synchronous multipart inference endpoint used by Gateway direct proxy
-
----
-
-## GET /api/v1/jobs/{job_id} & GET /api/v1/jobs/{job_id}/artifact
-
-Returns current status and parsed completion telemetry of a detection job, plus its MinIO spectrogram PNG when generated.
-
-**Auth:** JWT Bearer token required (must own the job)
-
-**Response 200 (`GET /api/v1/jobs/{job_id}`):**
+Example of a finished job (the example scores follow from `raw_score` 1.2):
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "status": "completed",
   "modality": "audio",
   "file_name": "sample.wav",
-  "created_at": "2026-10-15T10:30:00Z",
-  "started_at": "2026-10-15T10:30:01Z",
-  "completed_at": "2026-10-15T10:30:02Z",
+  "created_at": "2026-12-26T10:30:00Z",
+  "started_at": "2026-12-26T10:30:01Z",
+  "completed_at": "2026-12-26T10:30:02Z",
   "result": {
     "modality": "audio",
     "verdict": "LIKELY_AI",
-    "ai_probability": 0.914,
+    "ai_probability": 0.6900,
+    "confidence_score": 0.6900,
+    "model_name": "AASIST-L",
+    "processing_time_ms": 170,
+    "device_used": "cpu",
     "calibration": {
       "active_mode": "high_security",
       "active_threshold": 2.4,
-      "calibrated_verdict": "spoof"
+      "calibrated_verdict": "spoof",
+      "calibrated_probability": 0.310026,
+      "confidence_tier": "low",
+      "raw_score": 1.2
     },
+    "anomaly_flags": [],
     "spectrogram_object_key": "spectrograms/550e8400-e29b-41d4-a716-446655440000/melspec.png"
   },
   "error_message": null
 }
 ```
-- `GET /api/v1/jobs/{job_id}/artifact` streams the MinIO spectrogram PNG (`image/png`) recorded in `result.spectrogram_object_key` / `Report`.
+
+A failed job has `status` `failed`, `result` `null` and the reason in `error_message`. The direct route returns the same scores without the `calibration` level.
+
+## Result Fields
+
+| Field | Meaning |
+|---|---|
+| `raw_score` | Model output for "real voice". Higher means more likely real |
+| `calibrated_verdict` | `bonafide` (real) or `spoof` (fake) at the chosen threshold |
+| `calibrated_probability` | Score for a real voice, 0 to 1; 0.5 at the threshold. The scale was set by hand, so it is not a measured probability |
+| `confidence_tier` | `high`, `medium` or `low` |
+| `ai_probability` | 1 minus `calibrated_probability` |
+| `verdict` | `ai_probability` in words: `AI_GENERATED` (0.8 or more), `LIKELY_AI` (0.6), `INCONCLUSIVE` (0.4), `LIKELY_HUMAN` (0.2), otherwise `HUMAN_GENERATED` |
+| `anomaly_flags` | Simple signal rules that were never validated. Do not use them as evidence |
+
+## Errors
+
+| Code | Meaning |
+|---|---|
+| 400 | The file is empty |
+| 401 | Not signed in (queued route and jobs) |
+| 404 | Unknown job, or a job of another user |
+| 409 | Spectrogram requested before the job is completed |
+| 413 | File above 20 MB |
+| 415 | Not an audio file |
+| 422 | Unknown `threshold_mode`, or audio that cannot be read (direct route) |
+| 429 | More than 20 uploads per minute |
+| 500 | Storage or queue failed |
+| 503 | Audio service or model not available (direct route) |
+
+## Inside the Audio Service (port 8003)
+
+`GET /internal/health`, `GET /internal/threshold` and `POST /internal/detect` serve the gateway routes above.

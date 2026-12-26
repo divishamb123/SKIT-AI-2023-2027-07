@@ -90,7 +90,7 @@ def main():
         f.write("# Text Detection Baseline Results\n\n")
         f.write("**Model:** `microsoft/deberta-v3-base` (PRETRAINED ONLY)\n\n")
         f.write(
-            "This document records the baseline accuracy and metrics for the completely untrained (pretrained only) DeBERTa-v3-base model on the `test` split of our RAID-based text dataset. Because the model has not yet been fine-tuned for the binary AI vs. Human text classification task, its performance is expected to be near random chance (~50%). Fine-tuning is explicitly scheduled for Sprint 3.\n\n"
+            "This document records the baseline accuracy and metrics for the completely untrained (pretrained only) DeBERTa-v3-base model on the `test` split of our RAID-based text dataset. It scores the first 100 human and 100 AI texts of that split. The final layer starts at random values, so the result is guessing (~50% accuracy) and changes from run to run. The trained model is described in [text_finetuning.md](text_finetuning.md).\n\n"
         )
         f.write("## Metrics\n")
         f.write(f"- **Accuracy:** {acc:.4f}\n")

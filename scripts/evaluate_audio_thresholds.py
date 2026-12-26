@@ -9,13 +9,14 @@ uncalibrated softmax argmax baseline across the 71,237 ASVspoof 2019 LA evaluati
 utterances stored in results/asvspoof_baseline_scores.csv.
 
 Outputs:
-  - Verified EER against the <= 1.0% Form-2 target
+  - EER, compared with the <= 1.0% Form-2 target
   - Exact ROC-AUC, PR-AUC (spoof & bonafide), DET/ROC curve operating points
   - Per-profile confusion matrices, FAR, FRR, HTER, precision, recall, F1, accuracy
   - Calibration quality metrics (Brier score, ECE, confidence-tier accuracy)
   - Saves structured results to results/audio_threshold_tuning_metrics.json
 
-Uses pure Python stdlib + math so it runs cleanly across all project environments.
+The thresholds are chosen and measured on the same clips; scripts/evaluate_audio_independent.py
+checks them on held-out clips and on other datasets. Needs only the standard library.
 """
 
 import argparse

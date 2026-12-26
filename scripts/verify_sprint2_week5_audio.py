@@ -323,15 +323,11 @@ for deliverable, checks in deliverable_map.items():
 
 print()
 if all_deliverables_pass:
-    print(
-        "  *** ALL SPRINT 2 DELIVERABLES VERIFIED --- Sprint 2 is COMPLETE (100%) ***"
-    )
+    print("  All checks passed. They cover the files, code paths and stored benchmark.")
     print()
     sys.exit(0)
 else:
     print("  [FAIL] One or more Sprint 2 deliverables have failing checks.")
-    print(
-        "     Review the FAIL entries above and fix before marking Sprint 2 complete."
-    )
+    print("     See the FAIL entries above.")
     print()
     sys.exit(1)

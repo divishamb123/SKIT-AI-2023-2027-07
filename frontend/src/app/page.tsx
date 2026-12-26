@@ -11,7 +11,7 @@ export default function HomePage() {
             Detect AI-Generated Content
           </h1>
           <p className="max-w-xl mt-5 mx-auto text-xl text-gray-500">
-            A comprehensive multi-model system for verifying the authenticity of text, images, and audio. Ensure trust in digital media.
+            Estimates whether a text, an image or a voice recording was made by AI. Results can be wrong and are not proof.
           </p>
           <div className="mt-8 flex justify-center gap-4">
             <Link href="/dashboard">
@@ -35,7 +35,7 @@ export default function HomePage() {
               <div className="bg-white p-6 rounded-lg shadow-sm h-full">
                 <div className="text-blue-500 text-4xl mb-4">📝</div>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">Text Analysis</h3>
-                <p className="text-gray-500">Detect LLM-generated text from GPT, Llama, and other modern language models.</p>
+                <p className="text-gray-500">Scores English text with a model trained on GPT, Llama, Mistral and other generators up to 2023.</p>
               </div>
             </Link>
             <Link href="/image-detection" className="block hover:shadow-md transition-shadow">
@@ -49,7 +49,7 @@ export default function HomePage() {
               <div className="bg-white p-6 rounded-lg shadow-sm h-full">
                 <div className="text-blue-500 text-4xl mb-4">🎙️</div>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">Audio Analysis</h3>
-                <p className="text-gray-500">Verify voice authenticity and detect deepfake synthetic speech using calibrated AASIST-L.</p>
+                <p className="text-gray-500">Scores voice recordings with the published AASIST-L model. Often wrong on everyday recordings.</p>
               </div>
             </Link>
           </div>

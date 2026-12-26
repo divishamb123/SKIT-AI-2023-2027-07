@@ -338,7 +338,7 @@ def main() -> None:
     # -------------------------------------------------------------------
     # Dataset verification – must pass before any inference
     # -------------------------------------------------------------------
-    total_files, matched_ids, missing_ids = verify_dataset(eval_flac_dir, protocol_ids)
+    _, matched_ids, missing_ids = verify_dataset(eval_flac_dir, protocol_ids)
     # O(N) duplicate detection
     id_counts = Counter(protocol_ids)
     dup_ids = [uid for uid, cnt in id_counts.items() if cnt > 1]

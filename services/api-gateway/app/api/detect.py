@@ -173,10 +173,7 @@ AUDIO_THRESHOLD_PROFILES = {
     "balanced": {
         "mode": "balanced",
         "threshold": 1.7633,
-        "description": (
-            "EER operating point — balanced FAR and FRR. "
-            "Use for general-purpose detection."
-        ),
+        "description": ("Both error rates equal on ASVspoof 2019. " "Default."),
         "target_metric": (
             "EER = 0.992% (FAR = 0.991%, FRR = 0.993%, Acc = 99.01%) "
             "on ASVspoof 2019 LA eval (71,237 samples)"
@@ -186,8 +183,7 @@ AUDIO_THRESHOLD_PROFILES = {
         "mode": "high_security",
         "threshold": 2.4,
         "description": (
-            "Low FAR — reduced false acceptance of spoofs. "
-            "Use when spoofs must not slip through (e.g. access control)."
+            "Misses fewer fake voices, " "but marks more real voices as fake."
         ),
         "target_metric": (
             "Measured FAR = 0.625%, FRR = 1.740%, Spoof F1 = 0.9959 "
@@ -198,11 +194,10 @@ AUDIO_THRESHOLD_PROFILES = {
         "mode": "forensic",
         "threshold": 0.8,
         "description": (
-            "Low FRR (< 0.5%) — preserves genuine human speech and minimizes "
-            "false spoof rejections on authentic recordings."
+            "Marks fewer real voices as fake, " "but misses more fake voices."
         ),
         "target_metric": (
-            "Measured FRR = 0.462% (< 0.5%), FAR = 2.450%, Acc = 97.76% "
+            "Measured FRR = 0.462%, FAR = 2.450%, Acc = 97.76% "
             "on ASVspoof 2019 LA eval"
         ),
     },
@@ -432,6 +427,25 @@ async def detect_audio(
         "threshold_mode": selected_mode,
         "message": "Audio successfully uploaded and queued for detection.",
     }
+
+
+@router.get("/text/health")
+@limiter.limit("60/minute")
+async def get_text_service_health(request: Request):
+    """Readiness of the text model, passed on from text-service."""
+    from fastapi.responses import JSONResponse
+
+    target_url = f"{settings.TEXT_SERVICE_URL.rstrip('/')}/health"
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(target_url)
+        return JSONResponse(content=resp.json(), status_code=resp.status_code)
+    except (httpx.RequestError, ValueError) as exc:
+        logger.error("text_service_unavailable", error=str(exc), url=target_url)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Text detection service unavailable.",
+        )
 
 
 @router.post("/text", response_model=TextDetectionResponse)

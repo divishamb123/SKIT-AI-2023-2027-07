@@ -1,7 +1,7 @@
 """
 schemas.py — Strictly Defined Input/Output Interface for Image Detection Service
 
-Production Pydantic schema contracts for single and batched image forensic inference.
+Request and response fields for one image and for batches.
 """
 
 from datetime import datetime, timezone

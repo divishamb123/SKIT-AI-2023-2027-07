@@ -23,35 +23,19 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [understood, setUnderstood] = useState(false);
 
   // Field validation errors
   const [nameError, setNameError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [termsError, setTermsError] = useState<string | null>(null);
+  const [understoodError, setUnderstoodError] = useState<string | null>(null);
 
   // Form states
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
-
-  // Autofill sample data for quick evaluation
-  const handleAutofillDemo = () => {
-    const randomId = Math.floor(100 + Math.random() * 900);
-    setName('Morgan Brooks');
-    setEmail(`analyst_${randomId}@aiforensics.io`);
-    setPassword('SecurePass@2026');
-    setConfirmPassword('SecurePass@2026');
-    setAgreeTerms(true);
-    setNameError(null);
-    setEmailError(null);
-    setPasswordError(null);
-    setConfirmError(null);
-    setTermsError(null);
-    setFormError(null);
-  };
 
   const handleBlurEmail = () => {
     if (email) setEmailError(validateEmail(email));
@@ -78,13 +62,13 @@ export default function RegisterPage() {
     const { isSatisfied } = evaluatePasswordRules(password);
     const pErr = isSatisfied ? null : 'Password does not meet all security requirements.';
     const cErr = validatePasswordMatch(password, confirmPassword);
-    const tErr = !agreeTerms ? 'You must agree to the research & ethics guidelines.' : null;
+    const tErr = !understood ? 'Please confirm this to continue.' : null;
 
     setNameError(nErr);
     setEmailError(eErr);
     setPasswordError(pErr);
     setConfirmError(cErr);
-    setTermsError(tErr);
+    setUnderstoodError(tErr);
 
     if (nErr || eErr || pErr || cErr || tErr) {
       return;
@@ -115,7 +99,7 @@ export default function RegisterPage() {
     <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-gray-100">
       <AuthCard
         title="Create your account"
-        subtitle="Access the multi-model synthetic content detection platform"
+        subtitle="Detects AI-generated text, images and audio"
         badge="Student project"
         footer={
           <p>
@@ -129,11 +113,6 @@ export default function RegisterPage() {
           </p>
         }
       >
-        <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          This is a demo. Your account is saved without encryption in this browser only,
-          so do not use a real password.
-        </p>
-
         {formError && (
           <FormAlert
             type="error"
@@ -180,7 +159,7 @@ export default function RegisterPage() {
             id="register-email"
             name="email"
             type="email"
-            label="Corporate / Organization Email"
+            label="Email address"
             placeholder="analyst@aiforensics.io"
             value={email}
             onChange={(e) => {
@@ -256,29 +235,25 @@ export default function RegisterPage() {
             }
           />
 
-          {/* Terms checkbox */}
+          {/* Confirmation checkbox */}
           <div>
             <label className="flex items-start text-xs text-gray-600 cursor-pointer select-none">
               <input
                 type="checkbox"
-                checked={agreeTerms}
+                checked={understood}
                 onChange={(e) => {
-                  setAgreeTerms(e.target.checked);
-                  if (termsError) setTermsError(null);
+                  setUnderstood(e.target.checked);
+                  if (understoodError) setUnderstoodError(null);
                 }}
                 disabled={isSubmitting}
                 className="mt-0.5 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
               />
               <span className="ml-2">
-                I agree to the{' '}
-                <span className="font-semibold text-gray-800">
-                  Forensic Media Verification Terms of Service
-                </span>{' '}
-                and ethical usage standards.
+                I understand that results are estimates, can be wrong and are not proof.
               </span>
             </label>
-            {termsError && (
-              <p className="mt-1 text-xs text-red-600 font-medium">{termsError}</p>
+            {understoodError && (
+              <p className="mt-1 text-xs text-red-600 font-medium">{understoodError}</p>
             )}
           </div>
 
@@ -292,17 +267,6 @@ export default function RegisterPage() {
           >
             {isSubmitting ? 'Creating Account...' : 'Complete Registration'}
           </Button>
-
-          {/* Demo Autofill Shortcut */}
-          <div className="pt-3 border-t border-gray-100 text-center">
-            <button
-              type="button"
-              onClick={handleAutofillDemo}
-              className="text-xs text-blue-600 hover:text-blue-700 font-medium hover:underline cursor-pointer"
-            >
-              Fill with sample evaluator data
-            </button>
-          </div>
         </form>
       </AuthCard>
     </div>

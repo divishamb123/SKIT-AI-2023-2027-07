@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from shared.db.base import Base
+from shared.db.base import Base, utc_now
 
 
 class ReportType(str, enum.Enum):
@@ -46,10 +46,21 @@ class Report(Base):
         UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False
     )
     report_type: Mapped[ReportType] = mapped_column(
-        Enum(ReportType, name="report_type", native_enum=True), nullable=False
+        Enum(
+            ReportType,
+            name="report_type",
+            native_enum=True,
+            values_callable=lambda obj: [e.value for e in obj],
+        ),
+        nullable=False,
     )
     status: Mapped[ReportStatus] = mapped_column(
-        Enum(ReportStatus, name="report_status", native_enum=True),
+        Enum(
+            ReportStatus,
+            name="report_status",
+            native_enum=True,
+            values_callable=lambda obj: [e.value for e in obj],
+        ),
         nullable=False,
         default=ReportStatus.PENDING,
     )
@@ -66,7 +77,7 @@ class Report(Base):
         DateTime(timezone=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow
+        DateTime(timezone=True), nullable=False, default=utc_now
     )
 
     # Relationships

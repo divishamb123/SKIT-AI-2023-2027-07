@@ -8,10 +8,13 @@ logger = structlog.get_logger()
 
 
 @router.post("", response_model=TextDetectionResponse)
-async def detect_text(request: TextDetectionRequest):
+def detect_text(request: TextDetectionRequest):
     if not request.text.strip():
         logger.warning("empty_text_request")
         raise HTTPException(status_code=400, detail="Text cannot be empty.")
+
+    if not detector.is_ready():
+        raise HTTPException(status_code=503, detail=detector.error)
 
     try:
         result = detector.predict(request.text)

@@ -66,7 +66,12 @@ async def login(
         )
 
     # Generate tokens
-    token_data = {"sub": str(user.id), "email": user.email, "role": user.role}
+    token_data = {
+        "sub": str(user.id),
+        "name": user.name,
+        "email": user.email,
+        "role": user.role,
+    }
     access_token = security.create_access_token(data=token_data)
     refresh_token = security.create_refresh_token(data={"sub": str(user.id)})
 
@@ -133,7 +138,12 @@ async def refresh_token(
         )
 
     # Generate new tokens
-    token_data = {"sub": str(user.id), "email": user.email, "role": user.role}
+    token_data = {
+        "sub": str(user.id),
+        "name": user.name,
+        "email": user.email,
+        "role": user.role,
+    }
     new_access_token = security.create_access_token(data=token_data)
     new_refresh_token = security.create_refresh_token(data={"sub": str(user.id)})
 

@@ -12,6 +12,8 @@ describe('detectText adapter', () => {
       data: {
         label: 'ai',
         confidence: 0.985,
+        ai_probability: 0.985,
+        threshold: 0.4,
         model_version: 'microsoft/deberta-v3-base-pretrained',
       },
     });
@@ -26,6 +28,8 @@ describe('detectText adapter', () => {
       confidence: 0.985,
       label: 'AI Generated',
       modelVersion: 'microsoft/deberta-v3-base-pretrained',
+      aiProbability: 0.985,
+      threshold: 0.4,
     });
   });
 

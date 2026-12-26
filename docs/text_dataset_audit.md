@@ -2,20 +2,20 @@
 
 **Project ID:** `SKIT/AI/2023-2027/07`  
 **Author:** Aryansh Agarwal (`23ESKCA021`) — Frontend Architecture & Text Detection Module  
-**Manifest File:** `datasets\splits\text_manifest.csv`  
+**Manifest File:** `datasets/splits/text_manifest.csv`  
 **Total Records:** `20,000`  
 **Columns:** `dataset, split, label, generator, domain, attack, id, text`  
 
 ---
 
-## 1. Executive Summary & Plain-English Metadata Assessment
+## 1. Contents of the File
 
-This audit inspects the text manifest (`text_manifest.csv`) constructed in Sprint 1 from the Robust AI Detection (RAID) benchmark to identify split balances, sequence lengths, metadata fidelity, and data leakage before production fine-tuning.
+This audit checks the text manifest that Sprint 1 built from the RAID benchmark: balance, text lengths, and texts shared between the training, validation and test parts.
 
-### Metadata Column Availability:
-- **Generator Information:** **YES** (contains `human` and 11 distinct AI generative architectures: `chatgpt`, `cohere`, `cohere-chat`, `gpt2`, `gpt3`, `gpt4`, `llama-chat`, `mistral`, `mistral-chat`, `mpt`, `mpt-chat`)
+### Columns
+- **Generator Information:** **YES** (contains `human` and 11 AI models: `chatgpt`, `cohere`, `cohere-chat`, `gpt2`, `gpt3`, `gpt4`, `llama-chat`, `mistral`, `mistral-chat`, `mpt`, `mpt-chat`)
 - **Domain Information:** **YES** (contains 1 domain: `abstracts` across all rows)
-- **Dataset / Source Information:** **YES** (`dataset` column contains `raid`, `attack` contains adversarial perturbation types)
+- **Dataset / Source Information:** **YES** (`dataset` column contains `raid`, `attack` contains the type of text attack)
 
 ---
 
@@ -43,13 +43,13 @@ This audit inspects the text manifest (`text_manifest.csv`) constructed in Sprin
 
 ---
 
-## 4. Generator & Domain Stratification (Sprint 1 Allocation Flaw)
+## 4. Generator & Domain Stratification (Sprint 1 Fault)
 
 > [!IMPORTANT]
-> **Key Audit Finding:** In Sprint 1, the AI records were populated generator-by-generator and split
-> sequentially by index (`0..7999 -> train`, `8000..8999 -> val`, `9000..9999 -> test`) rather than shuffled
-> or stratified. Consequently, `train` only observed the first 9 generators, `val` observed `mistral-chat`
-> and `mpt`, while `test` consisted solely of `mpt` and `mpt-chat`!
+> In Sprint 1 the AI records were added one generator after another and split
+> sequentially by index (`0..7999 -> train`, `8000..8999 -> val`, `9000..9999 -> test`) instead of shuffled
+> or balanced. As a result, `train` has only the first 9 generators, `val` has `mistral-chat`
+> and `mpt`, and `test` has only `mpt` and `mpt-chat`.
 
 ### Generator Allocation Across Splits:
 
@@ -95,9 +95,9 @@ This audit inspects the text manifest (`text_manifest.csv`) constructed in Sprin
 - **AI (`label=1`):** Train-Val = `0`, Train-Test = `0`, Val-Test = `0`
 
 > [!NOTE]
-> All exact cross-split leakage originates exclusively in the **Human** class because RAID includes
-> repeated source abstracts that received multiple adversarial perturbations. The AI class had zero exact
-> cross-split leakage because generators were separated by split slice.
+> All identical texts shared between parts are **human** texts. RAID lists each source abstract several
+> times, once per text attack. No AI text is shared, because each part has mostly different
+> generators.
 
 ### B. Normalized Duplicates (Lowercase, Punctuation & Whitespace Stripped)
 - **Total Normalized Duplicate Rows:** `3,656` (16,344 unique normalized texts)
@@ -110,14 +110,23 @@ This audit inspects the text manifest (`text_manifest.csv`) constructed in Sprin
 - **Test Samples Near-Identical to Train ($\ge 0.85$):** `607` / 2,000 (30.4%)
 
 > [!CAUTION]
-> Approximately **30% of validation and test samples** have $\ge 85\%$ token similarity with training items.
-> Evaluating on this naive split leads to artificially inflated accuracy and hides model brittleness against genuinely unseen text.
+> About **30% of the validation and test texts** nearly repeat a training text.
+> Accuracy measured on this split would look better than it is on new texts.
 
 ---
 
-## 6. Architecture of the Honest Unseen Holdout Split
+## 6. What Replaced This Split
 
-To establish a realistic benchmark that accurately measures out-of-domain generalization:
-1. **Isolated Holdout File (`text_holdout_test.csv`):** An entire generative model (e.g., `chatgpt` or `mistral`) is completely excised from `train` and `val`, paired with clean human controls, and saved to an independent holdout file.
-2. **Clean In-Domain Split (`text_manifest.csv`):** The remaining generators are stratified evenly across `train`, `val`, and in-domain `test` with zero overlap.
-3. **Dual Metric Reporting:** In Sprint 3 Part 3, models will be evaluated on both in-domain test accuracy AND out-of-domain holdout accuracy, preventing false confidence from data leakage.
+The Sprint 1 manifest is kept as a record and is **not** used for the fine-tuned model. An earlier "holdout" file, `text_holdout_test.csv`, was removed on 26 December 2026: all of its 1,820 rows were copies of rows in this manifest, 1,659 of them from the training part.
+
+[`scripts/build_text_finetune_dataset.py`](../scripts/build_text_finetune_dataset.py) builds the set that is used instead, from the same benchmark:
+
+| | Sprint 1 split | Fine-tuning split |
+|---|---|---|
+| Topics | abstracts | abstracts, books, news, poetry, recipes, reddit, wiki; reviews held out |
+| Texts | 20,000 with RAID's text attacks | 16,217 without attacks |
+| Sources shared by training and test | many | 0 |
+| Test texts that nearly repeat a training text | 607 of 2,000 (3-word overlap of 85% or more) | 2 of 1,474 (5-word overlap of 50% or more) |
+| AI models in training | 9 of 11, by position in the file | 10 of 11 in equal numbers; ChatGPT held out |
+
+[`tests/test_text_finetune_split.py`](../tests/test_text_finetune_split.py) checks the shared sources, the held-out groups and the balance.

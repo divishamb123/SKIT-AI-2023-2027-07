@@ -25,7 +25,10 @@ Operating profiles (thresholds tuned from EER evaluation, Sprint 3):
 
 Sprint 3 — Accuracy Optimisation
 Dev Khandelwal (23ESKCA035)
-Baseline EER source: results/asvspoof_baseline_metrics.json (19-Aug-2026)
+Source: results/asvspoof_baseline_metrics.json
+
+The thresholds fit ASVspoof 2019 only. On two other datasets most real voices were marked
+as fake with every profile (docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md).
 """
 
 import math
@@ -112,14 +115,13 @@ class ThresholdCalibrator:
 
     # EER operating threshold — from actual ASVspoof 2019 LA EVAL run.
     # Source: results/asvspoof_baseline_metrics.json
-    # Run date: 19-Aug-2026 on 71,237 utterances, AASIST-L pretrained weights.
+    # 71,237 utterances, published AASIST-L weights.
     EER_THRESHOLD: float = 1.7633
     EER_PERCENT: float = 0.992
 
     # Temperature for probability calibration (logit-scale units).
-    # Chosen so that a ±1.5 logit shift from the boundary maps to roughly
-    # P ≈ 0.73 (MEDIUM confidence), which matches empirical score spreads
-    # observed on ASVspoof 2019 LA.
+    # A shift of 1.5 from the threshold gives P = 0.73 (medium confidence).
+    # Set by hand, not fitted.
     DEFAULT_TEMPERATURE: float = 1.5
 
     # Available operating profiles.
@@ -127,10 +129,7 @@ class ThresholdCalibrator:
         ThresholdMode.BALANCED: ThresholdProfile(
             mode=ThresholdMode.BALANCED,
             threshold=1.7633,
-            description=(
-                "EER operating point — balanced FAR and FRR. "
-                "Use for general-purpose detection."
-            ),
+            description=("Both error rates equal on ASVspoof 2019. " "Default."),
             target_metric=(
                 "EER = 0.992% (FAR = 0.991%, FRR = 0.993%, Acc = 99.01%) "
                 "on ASVspoof 2019 LA eval (71,237 samples)"
@@ -140,8 +139,7 @@ class ThresholdCalibrator:
             mode=ThresholdMode.HIGH_SECURITY,
             threshold=2.4,
             description=(
-                "Low FAR — reduced false acceptance of spoofs. "
-                "Use when spoofs must not slip through (e.g. access control)."
+                "Misses fewer fake voices, " "but marks more real voices as fake."
             ),
             target_metric=(
                 "Measured FAR = 0.625%, FRR = 1.740%, Spoof F1 = 0.9959 "
@@ -152,11 +150,10 @@ class ThresholdCalibrator:
             mode=ThresholdMode.FORENSIC,
             threshold=0.8,
             description=(
-                "Low FRR (< 0.5%) — preserves genuine human speech and minimizes "
-                "false spoof rejections on authentic recordings."
+                "Marks fewer real voices as fake, " "but misses more fake voices."
             ),
             target_metric=(
-                "Measured FRR = 0.462% (< 0.5%), FAR = 2.450%, Acc = 97.76% "
+                "Measured FRR = 0.462%, FAR = 2.450%, Acc = 97.76% "
                 "on ASVspoof 2019 LA eval"
             ),
         ),

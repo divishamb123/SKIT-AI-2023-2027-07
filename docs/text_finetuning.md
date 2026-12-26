@@ -1,116 +1,82 @@
-# Text Model Fine-Tuning Pipeline & Serving Guide
+# Fine-Tuned Text Model
 
-**Project ID:** `SKIT/AI/2023-2027/07`  
-**Modality:** Text Detection  
-**Model Architecture:** `microsoft/deberta-v3-base`  
-**Dataset Benchmark:** Robust AI Detection (RAID) Benchmark  
+**Model:** `microsoft/deberta-v3-base` with a two-class layer (0 = human, 1 = AI)
+**Data:** RAID benchmark, built by [`scripts/build_text_finetune_dataset.py`](../scripts/build_text_finetune_dataset.py)
+**Trained:** 26 December 2026 on an Apple M4 laptop (11,708 texts, 2 passes, 91 minutes). Form-2 planned a cloud GPU; the [Colab notebook](../notebooks/text_finetune_colab.ipynb) runs the same steps on one but has not been run.
 
----
+## Results
 
-## 📌 1. Overview & Forensic Objective
+All numbers come from [`results/text_finetuned_evaluation.json`](../results/text_finetuned_evaluation.json); every single score is in [`results/text_finetuned_scores.csv`](../results/text_finetuned_scores.csv). A text is marked as AI when its score is 0.8977 or more. That threshold gave the best accuracy on the validation part, and the test parts were not used to choose anything.
 
-The text detection module classifies submitted textual content as either **Human Written** (`0`) or **AI Generated** (`1`). While Sprint 2 established the microservice baseline using pretrained `microsoft/deberta-v3-base`, Sprint 3 introduces the fine-tuning pipeline to specialize DeBERTa's bidirectional disentangled attention representations on adversarial and diverse generative AI patterns.
+| Texts | Human / AI | Accuracy | AUROC | Human texts marked as AI | AI texts missed |
+|---|---|---|---|---|---|
+| Validation (threshold chosen here) | 712 / 712 | 95.5% | 0.989 | 3.2% | 5.8% |
+| Test: new documents | 737 / 737 | 94.4% | 0.990 | 4.5% | 6.7% |
+| Unseen AI model: ChatGPT | 737 / 255 | 96.6% | 0.997 | 4.5% | 0.4% |
+| Unseen topic: reviews | 678 / 678 | 64.1% | 0.926 | 70.2% | 1.6% |
+| Test texts cut to 50 words | 737 / 737 | 87.7% | 0.945 | 14.5% | 10.0% |
 
-### Label Specification
-- `0`: `human` (Human written literature, news, academic abstracts, recipes, poems)
-- `1`: `ai` (AI generated text across 11 generative models: ChatGPT, GPT-4, Claude, LLaMA, Mistral, Cohere, etc.)
+"Unseen AI model" compares ChatGPT texts with the human texts of the test part, so its human column repeats the one above it. With the usual threshold of 0.5, test accuracy would be 94.3%.
 
----
+**By AI model (test)**
 
-## 🗂️ 2. Dataset Organisation & Inputs
-
-The pipeline trains on the deterministic dataset split generated in Sprint 1:
-- **Location:** [`datasets/splits/text_manifest.csv`](../datasets/splits/text_manifest.csv)
-- **Partitions:**
-  - `train`: 16,000 samples (50% human / 50% AI)
-  - `val`: 2,000 samples (50% human / 50% AI)
-  - `test`: 2,000 samples (50% human / 50% AI, held out for final benchmark)
-- **Zero Leakage:** Strictly disjoint splits generated with fixed seed `42`.
-
----
-
-## 🚀 3. Execution Environments
-
-### Mode A: Google Colab GPU (Full Training — Recommended)
-Full training of DeBERTa-v3 on 18,000 train+val samples requires GPU acceleration (NVIDIA T4, V100, or A100).
-1. Open the interactive Colab notebook: [`notebooks/text_finetune_colab.ipynb`](../notebooks/text_finetune_colab.ipynb).
-2. Set runtime type to **T4 GPU** (`Runtime > Change runtime type > T4 GPU`).
-3. Execute the cells to clone the repository, install dependencies from `services/text-service/training/requirements-train.txt`, and run `finetune.py`.
-4. Download the generated `deberta_v3_finetuned.zip` archive containing the fine-tuned weights, tokenizer, and `metrics.json`.
-
-### Mode B: Local CPU Smoke-Testing
-For CI/CD and developer verification without running hours of compute on a laptop:
-```bash
-python services/text-service/training/finetune.py \
-    --max-samples 64 \
-    --epochs 1 \
-    --batch-size 4 \
-    --max-length 64 \
-    --output-dir services/text-service/outputs/smoke-test
-```
-This executes the entire pipeline (manifest parsing, tokenization, PyTorch forward/backward pass, validation evaluation, metric calculation, checkpoint serialization, and `metrics.json` export) in under two minutes on CPU.
-
----
-
-## ⚙️ 4. Hyperparameter Choices & Rationale
-
-| Hyperparameter | Default | Design Rationale |
+| AI model | Texts | Missed |
 |---|---|---|
-| `--model-name` | `microsoft/deberta-v3-base` | State-of-the-art disentangled attention mechanism superior to standard BERT/RoBERTa for forensic linguistic pattern discovery. |
-| `--epochs` | `3` | Empirically sufficient for convergence on 16k samples without catastrophic forgetting or overfitting. |
-| `--batch-size` | `8` | Fits comfortably within 16 GB Colab T4 GPU VRAM while maintaining stable AdamW gradient estimates. |
-| `--learning-rate` | `2e-5` | Standard fine-tuning rate for DeBERTa with linear decay and AdamW optimizer. |
-| `--max-length` | `512` | Captures long document context up to DeBERTa's default positional embedding limit. |
-| `--weight-decay` | `0.01` | L2 regularization applied to non-bias/LayerNorm parameters to prevent overfitting. |
-| `metric_for_best_model` | `macro_f1` | Macro F1 balances performance evenly across both classes regardless of minor partition fluctuations. |
+| cohere | 72 | 19.4% |
+| cohere-chat | 71 | 7.0% |
+| gpt2 | 75 | 14.7% |
+| gpt3 | 72 | 1.4% |
+| gpt4 | 71 | 0.0% |
+| llama-chat | 75 | 1.3% |
+| mistral | 75 | 6.7% |
+| mistral-chat | 76 | 2.6% |
+| mpt | 74 | 13.5% |
+| mpt-chat | 76 | 0.0% |
 
----
+**By topic (test)**
 
-## 📊 5. Output Artifacts & Metrics Specification
+| Topic | Human / AI | Accuracy | Human texts marked as AI | AI texts missed |
+|---|---|---|---|---|
+| abstracts | 124 / 124 | 97.2% | 0.8% | 4.8% |
+| books | 105 / 105 | 92.9% | 4.8% | 9.5% |
+| news | 95 / 95 | 92.6% | 2.1% | 12.6% |
+| poetry | 107 / 107 | 92.5% | 10.3% | 4.7% |
+| recipes | 108 / 108 | 98.2% | 1.8% | 1.8% |
+| reddit | 94 / 94 | 93.1% | 8.5% | 5.3% |
+| wiki | 104 / 104 | 93.8% | 3.9% | 8.6% |
 
-Upon training completion, the output directory (`--output-dir`) contains:
-- `model.safetensors` (or `pytorch_model.bin`): fine-tuned model weights.
-- `config.json`: architecture configuration with explicit `id2label` and `label2id`.
-- `tokenizer.json`, `spm.model`, `special_tokens_map.json`: tokenizer assets.
-- `metrics.json`: structured evaluation results matching the schema:
+## Limits
 
-```json
-{
-  "train_loss": 0.3421,
-  "eval_loss": 0.2845,
-  "eval_accuracy": 0.8950,
-  "eval_macro_f1": 0.8948,
-  "timestamp": "2026-10-15T19:30:00.000000+00:00",
-  "model_name": "microsoft/deberta-v3-base",
-  "epochs": 3,
-  "batch_size": 8,
-  "learning_rate": 0.00002,
-  "max_samples": null,
-  "max_length": 512,
-  "device": "cuda"
-}
+- **It often fails on topics it was not trained on.** 70.2% of human-written reviews are marked as AI. The other seven topics were in the training data, so their results are the good case. Scores still rank reviews fairly well (AUROC 0.926), but the threshold does not fit them.
+- **Short texts are harder.** Cut to 50 words, 14.5% of human texts are marked as AI, against 4.5% at full length.
+- **Some AI models are missed more often:** Cohere (19.4%), GPT-2 (14.7%) and MPT (13.5%).
+- RAID is English only and has no texts from AI models released after 2023. Reworded or altered AI texts were not tested.
+
+A result is a hint, never proof that someone used AI.
+
+## How It Works
+
+- **Data:** eight topics, texts without RAID's text attacks. Human and AI texts written for the same source stay in one part. ChatGPT and all reviews are kept out of training and validation. The old split is not used because its test texts leak into training ([audit](text_dataset_audit.md)).
+- **Training:** the word embeddings and the 4 lowest layers are frozen, which saves memory. 30% of the training texts are shortened to 30–150 words so that the model also sees short texts. The pass with the best validation score is kept: the first (macro F1 0.947); the second was worse (0.897).
+- **Long texts:** the service reads up to 8 windows of 256 tokens (about 1,500 words) and averages their scores.
+- **No model, no answer:** without a trained model the service answers `503` and the website says so. Before, it answered with an untrained model, which was guessing.
+
+## Reproduce
+
+The weights (738 MB) are not in Git.
+
+```bash
+pip install -r services/text-service/training/requirements-train.txt
+python scripts/build_text_finetune_dataset.py
+python services/text-service/training/finetune.py \
+    --manifest-path datasets/raid/text_finetune.csv \
+    --output-dir services/text-service/outputs/deberta-v3-base-finetuned \
+    --epochs 2 --batch-size 8 --max-length 256 \
+    --warmup-ratio 0.1 --crop-prob 0.3 --freeze-layers 4
+rm results/text_finetuned_scores.csv   # otherwise the stored scores are used
+python scripts/evaluate_text_finetuned.py
 ```
 
----
+The last step also writes `decision.json` with the threshold into the model folder. The service loads that folder by default; `MODEL_PATH` can name another one. Docker mounts `services/text-service/outputs`. A new training run gives slightly different numbers.
 
-## 🔄 6. Hand-off to the Inference Microservice
-
-The standalone inference service (`services/text-service`) dynamically checks for a local fine-tuned model:
-
-1. **Extract Model Artifacts:**
-   Extract your trained model folder into `services/text-service/models/deberta-v3-base-finetuned/`.
-
-2. **Configure Environment:**
-   In `services/text-service/.env` (see [`services/text-service/.env.example`](../services/text-service/.env.example)):
-   ```env
-   MODEL_PATH=models/deberta-v3-base-finetuned
-   ```
-
-3. **Fallback Resiliency:**
-   If `MODEL_PATH` is empty, unset, or points to an invalid directory, `TextDetector` in [`services/text-service/app/core/model.py`](../services/text-service/app/core/model.py) automatically falls back to `microsoft/deberta-v3-base` (pretrained baseline) without crashing.
-
-4. **Service Verification:**
-   Run the test suite to verify loading and inference contract:
-   ```bash
-   pytest services/text-service/tests/test_predict.py
-   ```
+Tests: `pytest services/text-service/tests/test_predict.py tests/test_text_finetune_split.py`

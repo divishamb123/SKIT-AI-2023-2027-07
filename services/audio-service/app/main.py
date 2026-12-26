@@ -15,12 +15,15 @@ connection is closed cleanly.
 """
 
 import asyncio
+import io
 import logging
 import os
 from contextlib import asynccontextmanager
 from typing import Any
 
 import aio_pika
+import numpy as np
+import soundfile as sf
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import JSONResponse
 
@@ -28,12 +31,29 @@ from app.services.anomaly_detector import detect_audio_anomalies
 from app.services.audio_detector import AASISTDetector
 from app.services.audio_preprocessor import AudioPreprocessor
 from app.services.queue_consumer import QueueConsumer
+from app.services.spectrogram_visualizer import SpectrogramVisualizer
 from app.services.threshold_calibrator import ThresholdCalibrator, ThresholdMode
 
 logger = logging.getLogger(__name__)
 
 detector = AASISTDetector()
 consumer: QueueConsumer | None = None
+
+
+def _warm_up() -> None:
+    """
+    Run the explanation code once. librosa compiles its functions on first use, which can
+    take a minute, and the first queued job after a restart would have to wait for it.
+    """
+    buffer = io.BytesIO()
+    noise = np.random.default_rng(0).normal(0, 0.1, 16000)
+    sf.write(buffer, noise, 16000, format="WAV")
+    try:
+        SpectrogramVisualizer()._gen_sync(buffer.getvalue(), 1.0)
+        detect_audio_anomalies(buffer.getvalue(), 1.0)
+        logger.info("Audio explanation code is warmed up.")
+    except Exception:  # noqa: BLE001 - jobs still work, the first one is just slower
+        logger.exception("Audio warm-up failed.")
 
 
 @asynccontextmanager
@@ -45,6 +65,7 @@ async def lifespan(app: FastAPI):  # type: ignore[type-arg]
 
     # Load AASIST-L model (graceful — won't crash if weights are missing)
     detector.load()
+    warm_up = asyncio.create_task(asyncio.to_thread(_warm_up))
 
     rabbitmq_url = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost/")
     connection = await aio_pika.connect_robust(rabbitmq_url)
@@ -61,6 +82,7 @@ async def lifespan(app: FastAPI):  # type: ignore[type-arg]
     # ------------------------------------------------------------------
     logger.info("Audio service shutting down…")
     await connection.close()
+    await warm_up
 
 
 app = FastAPI(

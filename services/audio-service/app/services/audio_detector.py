@@ -38,14 +38,12 @@ _DEFAULT_CONFIG = "/models/aasist_l_v1.0/AASIST-L.conf"
 
 WEIGHTS_PATH: str = os.environ.get("AASIST_WEIGHTS_PATH", _DEFAULT_WEIGHTS)
 CONFIG_PATH: str = os.environ.get("AASIST_CONFIG_PATH", _DEFAULT_CONFIG)
-DEFAULT_THRESHOLD_MODE: str = os.environ.get("AUDIO_THRESHOLD_MODE", "balanced")
 
 
 # ------------------------------------------------------------------
 # Score → verdict mapping
-# Thresholds match the project Engineering Blueprint (Section 4.3).
-# Calibrated probabilities are centered at P = 0.50 on the active EER
-# boundary, keeping INCONCLUSIVE ([0.40, 0.60)) aligned with boundary calls.
+# The score is 0.50 at the active threshold, so INCONCLUSIVE (0.40 to 0.60) means
+# close to the threshold.
 # ------------------------------------------------------------------
 def _score_to_verdict(s: float) -> str:
     if s >= 0.80:

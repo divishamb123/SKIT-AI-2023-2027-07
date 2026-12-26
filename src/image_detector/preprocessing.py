@@ -1,7 +1,5 @@
 """
-preprocessing.py — Robust Image Ingestion, Validation, and Preprocessing Pipeline
-
-Production pipeline for format validation, channel normalization, and tensor transformation.
+preprocessing.py — Loads, checks and resizes images for the detectors
 """
 
 import base64

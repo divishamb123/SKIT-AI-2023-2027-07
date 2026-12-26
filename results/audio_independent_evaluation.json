@@ -1,0 +1,229 @@
+{
+  "model": "AASIST-L (official weights, not retrained)",
+  "asvspoof_2019_held_out_check": {
+    "tuning_half_clips": 35652,
+    "threshold_from_tuning_half": 1.665877,
+    "other_half_at_that_threshold": {
+      "threshold": 1.665877,
+      "total_samples": 35585,
+      "bonafide_samples": 3638,
+      "spoof_samples": 31947,
+      "confusion_matrix": {
+        "spoof_tp": 31592,
+        "spoof_fp": 28,
+        "spoof_tn": 3610,
+        "spoof_fn": 355
+      },
+      "far_percent": 1.1112,
+      "frr_percent": 0.7697,
+      "hter_percent": 0.9404,
+      "accuracy_percent": 98.9237,
+      "balanced_accuracy_percent": 99.0596,
+      "spoof_precision": 0.999114,
+      "spoof_recall": 0.988888,
+      "spoof_f1": 0.993975,
+      "bonafide_precision": 0.910467,
+      "bonafide_recall": 0.992303,
+      "bonafide_f1": 0.949625
+    },
+    "other_half_at_service_threshold": {
+      "threshold": 1.7633,
+      "total_samples": 35585,
+      "bonafide_samples": 3638,
+      "spoof_samples": 31947,
+      "confusion_matrix": {
+        "spoof_tp": 31621,
+        "spoof_fp": 30,
+        "spoof_tn": 3608,
+        "spoof_fn": 326
+      },
+      "far_percent": 1.0204,
+      "frr_percent": 0.8246,
+      "hter_percent": 0.9225,
+      "accuracy_percent": 98.9996,
+      "balanced_accuracy_percent": 99.0775,
+      "spoof_precision": 0.999052,
+      "spoof_recall": 0.989796,
+      "spoof_f1": 0.994402,
+      "bonafide_precision": 0.917133,
+      "bonafide_recall": 0.991754,
+      "bonafide_f1": 0.952985
+    }
+  },
+  "independent_datasets": {
+    "In-the-Wild": {
+      "clips": 2000,
+      "real": 1275,
+      "spoof": 725,
+      "ranking": {
+        "eer_percent": 44.8452,
+        "eer_threshold": -1.336891,
+        "roc_auc": 0.587561,
+        "pr_auc_bonafide": 0.740902,
+        "pr_auc_spoof": 0.405446
+      },
+      "eer_percent_95_range": [
+        42.56,
+        46.87
+      ],
+      "at_service_thresholds": {
+        "balanced": {
+          "threshold": 1.7633,
+          "total_samples": 2000,
+          "bonafide_samples": 1275,
+          "spoof_samples": 725,
+          "confusion_matrix": {
+            "spoof_tp": 705,
+            "spoof_fp": 1105,
+            "spoof_tn": 170,
+            "spoof_fn": 20
+          },
+          "far_percent": 2.7586,
+          "frr_percent": 86.6667,
+          "hter_percent": 44.7126,
+          "accuracy_percent": 43.75,
+          "balanced_accuracy_percent": 55.2874,
+          "spoof_precision": 0.389503,
+          "spoof_recall": 0.972414,
+          "spoof_f1": 0.556213,
+          "bonafide_precision": 0.894737,
+          "bonafide_recall": 0.133333,
+          "bonafide_f1": 0.232082
+        },
+        "high_security": {
+          "threshold": 2.4,
+          "total_samples": 2000,
+          "bonafide_samples": 1275,
+          "spoof_samples": 725,
+          "confusion_matrix": {
+            "spoof_tp": 717,
+            "spoof_fp": 1165,
+            "spoof_tn": 110,
+            "spoof_fn": 8
+          },
+          "far_percent": 1.1034,
+          "frr_percent": 91.3725,
+          "hter_percent": 46.238,
+          "accuracy_percent": 41.35,
+          "balanced_accuracy_percent": 53.762,
+          "spoof_precision": 0.380978,
+          "spoof_recall": 0.988966,
+          "spoof_f1": 0.550058,
+          "bonafide_precision": 0.932203,
+          "bonafide_recall": 0.086275,
+          "bonafide_f1": 0.157933
+        },
+        "forensic": {
+          "threshold": 0.8,
+          "total_samples": 2000,
+          "bonafide_samples": 1275,
+          "spoof_samples": 725,
+          "confusion_matrix": {
+            "spoof_tp": 638,
+            "spoof_fp": 953,
+            "spoof_tn": 322,
+            "spoof_fn": 87
+          },
+          "far_percent": 12.0,
+          "frr_percent": 74.7451,
+          "hter_percent": 43.3725,
+          "accuracy_percent": 48.0,
+          "balanced_accuracy_percent": 56.6275,
+          "spoof_precision": 0.401006,
+          "spoof_recall": 0.88,
+          "spoof_f1": 0.55095,
+          "bonafide_precision": 0.787286,
+          "bonafide_recall": 0.252549,
+          "bonafide_f1": 0.382423
+        }
+      }
+    },
+    "ASVspoof 5": {
+      "clips": 2000,
+      "real": 410,
+      "spoof": 1590,
+      "ranking": {
+        "eer_percent": 36.3468,
+        "eer_threshold": -3.881951,
+        "roc_auc": 0.680413,
+        "pr_auc_bonafide": 0.383573,
+        "pr_auc_spoof": 0.874376
+      },
+      "eer_percent_95_range": [
+        33.74,
+        39.14
+      ],
+      "at_service_thresholds": {
+        "balanced": {
+          "threshold": 1.7633,
+          "total_samples": 2000,
+          "bonafide_samples": 410,
+          "spoof_samples": 1590,
+          "confusion_matrix": {
+            "spoof_tp": 1582,
+            "spoof_fp": 398,
+            "spoof_tn": 12,
+            "spoof_fn": 8
+          },
+          "far_percent": 0.5031,
+          "frr_percent": 97.0732,
+          "hter_percent": 48.7882,
+          "accuracy_percent": 79.7,
+          "balanced_accuracy_percent": 51.2118,
+          "spoof_precision": 0.79899,
+          "spoof_recall": 0.994969,
+          "spoof_f1": 0.886275,
+          "bonafide_precision": 0.6,
+          "bonafide_recall": 0.029268,
+          "bonafide_f1": 0.055814
+        },
+        "high_security": {
+          "threshold": 2.4,
+          "total_samples": 2000,
+          "bonafide_samples": 410,
+          "spoof_samples": 1590,
+          "confusion_matrix": {
+            "spoof_tp": 1584,
+            "spoof_fp": 404,
+            "spoof_tn": 6,
+            "spoof_fn": 6
+          },
+          "far_percent": 0.3774,
+          "frr_percent": 98.5366,
+          "hter_percent": 49.457,
+          "accuracy_percent": 79.5,
+          "balanced_accuracy_percent": 50.543,
+          "spoof_precision": 0.796781,
+          "spoof_recall": 0.996226,
+          "spoof_f1": 0.885411,
+          "bonafide_precision": 0.5,
+          "bonafide_recall": 0.014634,
+          "bonafide_f1": 0.028436
+        },
+        "forensic": {
+          "threshold": 0.8,
+          "total_samples": 2000,
+          "bonafide_samples": 410,
+          "spoof_samples": 1590,
+          "confusion_matrix": {
+            "spoof_tp": 1575,
+            "spoof_fp": 381,
+            "spoof_tn": 29,
+            "spoof_fn": 15
+          },
+          "far_percent": 0.9434,
+          "frr_percent": 92.9268,
+          "hter_percent": 46.9351,
+          "accuracy_percent": 80.2,
+          "balanced_accuracy_percent": 53.0649,
+          "spoof_precision": 0.805215,
+          "spoof_recall": 0.990566,
+          "spoof_f1": 0.888325,
+          "bonafide_precision": 0.659091,
+          "bonafide_recall": 0.070732,
+          "bonafide_f1": 0.127753
+        }
+      }
+    }
+  }
+}

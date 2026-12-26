@@ -6,7 +6,7 @@ A reproducible, device-agnostic CLI pipeline to fine-tune `microsoft/deberta-v3-
 
 Key Invariants:
 - Loads partitioned splits from datasets/splits/text_manifest.csv (or specified path).
-- Supports unseen holdout evaluation via --holdout-manifest-path (e.g. text_holdout_test.csv).
+- --test-file scores one more CSV file after training.
 - Explicit label mappings: id2label={0: 'human', 1: 'ai'}, label2id={'human': 0, 'ai': 1}.
 - Evaluation metrics: accuracy and macro F1 computed via compute_metrics.
 - Device agnostic: supports CUDA, MPS, and CPU. Forces fp16=False when CUDA is absent.
@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import json
 import logging
 from pathlib import Path
+import re
 from typing import Any, Dict, Optional, Tuple
 
 from datasets import Dataset
@@ -71,12 +72,6 @@ def parse_args() -> argparse.Namespace:
         help="Path to the unified text manifest CSV file.",
     )
     parser.add_argument(
-        "--holdout-manifest-path",
-        type=str,
-        default=None,
-        help="Optional path to unseen holdout test manifest CSV file (e.g., datasets/splits/text_holdout_test.csv).",
-    )
-    parser.add_argument(
         "--train-file",
         type=str,
         default=None,
@@ -125,6 +120,19 @@ def parse_args() -> argparse.Namespace:
         help="Weight decay for regularization.",
     )
     parser.add_argument(
+        "--warmup-ratio",
+        type=float,
+        default=0.0,
+        help="Share of training steps used to raise the learning rate from zero.",
+    )
+    parser.add_argument(
+        "--crop-prob",
+        type=float,
+        default=0.0,
+        help="Share of training texts shortened to their first 30-150 words, so the "
+        "model also sees short texts. Both classes are shortened alike.",
+    )
+    parser.add_argument(
         "--max-samples",
         type=int,
         default=None,
@@ -140,6 +148,13 @@ def parse_args() -> argparse.Namespace:
         "--freeze-backbone",
         action="store_true",
         help="Freeze transformer backbone (train classifier head only, ideal for fast CPU smoke tests).",
+    )
+    parser.add_argument(
+        "--freeze-layers",
+        type=int,
+        default=0,
+        help="Freeze the word embeddings and this many lower layers, which lowers "
+        "memory use enough to train on a 16 GB computer.",
     )
     return parser.parse_args()
 
@@ -239,6 +254,21 @@ def load_and_preprocess_splits(
     return train_df, val_df
 
 
+def crop_texts(df: pd.DataFrame, probability: float, seed: int) -> pd.DataFrame:
+    """Shorten a random share of texts to their first 30-150 words."""
+    rng = np.random.default_rng(seed)
+
+    def crop(text: str) -> str:
+        words = [m.end() for m in re.finditer(r"\S+", text)]
+        keep = int(rng.integers(30, 151))
+        return text[: words[keep - 1]] if len(words) > keep else text
+
+    chosen = rng.random(len(df)) < probability
+    return df.assign(
+        text=[crop(t) if c else t for t, c in zip(df["text"], chosen, strict=True)]
+    )
+
+
 def main():
     args = parse_args()
     set_seed(args.seed)
@@ -260,6 +290,9 @@ def main():
         val_file=val_file,
         max_samples=args.max_samples,
     )
+
+    if args.crop_prob > 0:
+        train_df = crop_texts(train_df, args.crop_prob, args.seed)
 
     # Device detection and precision policy
     has_cuda = torch.cuda.is_available()
@@ -311,6 +344,13 @@ def main():
             for param in base_encoder.parameters():
                 param.requires_grad = False
 
+    if args.freeze_layers > 0:
+        encoder = model.base_model
+        frozen = [encoder.embeddings, *encoder.encoder.layer[: args.freeze_layers]]
+        for module in frozen:
+            for param in module.parameters():
+                param.requires_grad = False
+
     training_kwargs: Dict[str, Any] = {
         "output_dir": str(output_dir),
         "num_train_epochs": args.epochs,
@@ -318,6 +358,8 @@ def main():
         "per_device_eval_batch_size": args.batch_size,
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
+        "warmup_ratio": args.warmup_ratio,
+        "save_total_limit": 1,
         "save_strategy": "epoch",
         "load_best_model_at_end": True,
         "metric_for_best_model": "macro_f1",
@@ -351,14 +393,12 @@ def main():
     logger.info("Running final evaluation on validation set...")
     eval_metrics = trainer.evaluate()
 
-    # Optional Holdout / Unseen Test Set Evaluation
+    # Optional test file
     holdout_metrics: Dict[str, Any] = {}
-    target_holdout_arg = args.holdout_manifest_path or args.test_file
+    target_holdout_arg = args.test_file
     if target_holdout_arg:
         holdout_path = resolve_manifest_path(target_holdout_arg)
-        logger.info(
-            "Evaluating model on unseen holdout test manifest: %s", holdout_path
-        )
+        logger.info("Scoring the test file: %s", holdout_path)
         holdout_df = pd.read_csv(holdout_path).dropna(subset=["text", "label"])
         holdout_df["label"] = holdout_df["label"].astype(int)
         if args.max_samples is not None and args.max_samples > 0:
@@ -396,6 +436,12 @@ def main():
         "epochs": args.epochs,
         "batch_size": args.batch_size,
         "learning_rate": args.learning_rate,
+        "warmup_ratio": args.warmup_ratio,
+        "crop_prob": args.crop_prob,
+        "freeze_layers": args.freeze_layers,
+        "seed": args.seed,
+        "train_samples": len(train_df),
+        "val_samples": len(val_df),
         "max_samples": args.max_samples,
         "max_length": args.max_length,
         "device": device,

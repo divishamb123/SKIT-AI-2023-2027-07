@@ -1,285 +1,88 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  describeAuthError,
+  fetchCurrentUser,
+  loginUser,
+  logoutUser,
+  registerUser,
+  User,
+} from '@/lib/auth';
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  department?: string;
-  createdAt: string;
-}
+export type { User } from '@/lib/auth';
+
+type AuthResult = { success: boolean; error?: string };
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
-  login: (
-    email: string,
-    password: string,
-    remember?: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  register: (
-    name: string,
-    email: string,
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
-  fillDemoCredentials: (
-    type?: 'analyst' | 'security' | 'auditor' | string
-  ) => {
-    email: string;
-    password: string;
-  };
+  login: (email: string, password: string) => Promise<AuthResult>;
+  register: (name: string, email: string, password: string) => Promise<AuthResult>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_KEY_USER = 'aiforensics_user';
-const STORAGE_KEY_TOKEN = 'aiforensics_token';
+// Written by the earlier demo sign-in, which kept passwords as plain text in the browser
+const OLD_DEMO_KEYS = ['aiforensics_user', 'aiforensics_token', 'aiforensics_registered_users'];
 
-const DEMO_PASSWORD = 'Password@123';
-
-// Realistic enterprise accounts for forensic investigation
-const DEMO_ACCOUNTS: Record<string, { user: User; passwordHash: string }> = {
-  'analyst@aiforensics.io': {
-    user: {
-      id: 'usr-inv-01',
-      name: 'Alex Rivera',
-      email: 'analyst@aiforensics.io',
-      role: 'Lead Forensics Investigator',
-      department: 'Digital Media Forensics',
-      createdAt: '2026-01-15T09:00:00Z',
-    },
-    passwordHash: DEMO_PASSWORD,
-  },
-  'security@aiforensics.io': {
-    user: {
-      id: 'usr-inv-02',
-      name: 'Sarah Chen',
-      email: 'security@aiforensics.io',
-      role: 'Director of AI Security',
-      department: 'Synthetic Threat Detection',
-      createdAt: '2026-01-15T09:00:00Z',
-    },
-    passwordHash: DEMO_PASSWORD,
-  },
-  'auditor@aiforensics.io': {
-    user: {
-      id: 'usr-inv-03',
-      name: 'Marcus Taylor',
-      email: 'auditor@aiforensics.io',
-      role: 'Forensic Compliance Auditor',
-      department: 'Authenticity & Standards',
-      createdAt: '2026-01-15T09:00:00Z',
-    },
-    passwordHash: DEMO_PASSWORD,
-  },
-};
-
-// Older sign-in address for the same demo account
-DEMO_ACCOUNTS['divisha@skit.ac.in'] = DEMO_ACCOUNTS['analyst@aiforensics.io'];
-
-// Demo token; it is not signed and no server checks it
-const createDemoToken = (user: User) =>
-  `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(
-    JSON.stringify({ sub: user.id, email: user.email })
-  )}.mockSignature`;
-
+/**
+ * Sign-in state of the current visitor. The session lives in cookies that page scripts
+ * cannot read, so the backend is asked who is signed in and nothing is stored here.
+ */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Lazy initial state avoids cascading render warning in React 19
-  const [user, setUser] = useState<User | null>(() => {
-    if (typeof window === 'undefined') return null;
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    let active = true;
     try {
-      const stored = localStorage.getItem(STORAGE_KEY_USER);
-      return stored ? JSON.parse(stored) : null;
+      OLD_DEMO_KEYS.forEach((key) => localStorage.removeItem(key));
     } catch {
-      return null;
+      // Storage is blocked, so there is nothing to clear
     }
-  });
+    fetchCurrentUser()
+      .then((current) => {
+        if (active) setUser(current);
+      })
+      .catch(() => {
+        // Not signed in, or the backend is not running
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const [token, setToken] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
+  const login = async (email: string, password: string): Promise<AuthResult> => {
     try {
-      return localStorage.getItem(STORAGE_KEY_TOKEN);
-    } catch {
-      return null;
-    }
-  });
-
-  const login = async (
-    email: string,
-    password: string,
-    remember = true
-  ): Promise<{ success: boolean; error?: string }> => {
-    // Simulate realistic network roundtrip
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Check pre-configured demo users
-    const matchedDemo = DEMO_ACCOUNTS[normalizedEmail];
-    let authenticatedUser: User | null = null;
-
-    if (matchedDemo) {
-      if (matchedDemo.passwordHash !== password) {
-        return {
-          success: false,
-          error: 'Invalid password for this account. (Hint: demo password is Password@123)',
-        };
-      }
-      authenticatedUser = matchedDemo.user;
-    } else {
-      // Check dynamically registered user in localStorage
-      try {
-        const customUsersJson = localStorage.getItem('aiforensics_registered_users');
-        const customUsers = customUsersJson ? JSON.parse(customUsersJson) : {};
-        if (customUsers[normalizedEmail]) {
-          if (customUsers[normalizedEmail].password !== password) {
-            return {
-              success: false,
-              error: 'Invalid password. Please check your credentials.',
-            };
-          }
-          authenticatedUser = customUsers[normalizedEmail].user;
-        } else {
-          // Reject unknown account
-          return {
-            success: false,
-            error:
-              'No account found with this email address. Please register first or use the Demo Login option.',
-          };
-        }
-      } catch {
-        return {
-          success: false,
-          error: 'Authentication failed due to local storage error.',
-        };
-      }
-    }
-
-    if (!authenticatedUser) {
-      return {
-        success: false,
-        error: 'Authentication failed. Please verify credentials.',
-      };
-    }
-
-    const mockToken = createDemoToken(authenticatedUser);
-
-    setUser(authenticatedUser);
-    setToken(mockToken);
-
-    if (remember) {
-      try {
-        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(authenticatedUser));
-        localStorage.setItem(STORAGE_KEY_TOKEN, mockToken);
-      } catch {
-        // Ignore localStorage quota errors
-      }
-    }
-
-    return { success: true };
-  };
-
-  const register = async (
-    name: string,
-    email: string,
-    password: string
-  ): Promise<{ success: boolean; error?: string }> => {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (DEMO_ACCOUNTS[normalizedEmail]) {
-      return {
-        success: false,
-        error: 'An account with this institutional email already exists. Please log in.',
-      };
-    }
-
-    try {
-      const customUsersJson = localStorage.getItem('aiforensics_registered_users');
-      const customUsers = customUsersJson ? JSON.parse(customUsersJson) : {};
-
-      if (customUsers[normalizedEmail]) {
-        return {
-          success: false,
-          error: 'An account with this email is already registered. Please sign in.',
-        };
-      }
-
-      const newUser: User = {
-        id: `usr-${Date.now().toString(36)}`,
-        name: name.trim(),
-        email: normalizedEmail,
-        role: 'AI Forensics Analyst',
-        department: 'CSE (Artificial Intelligence), SKIT',
-        createdAt: new Date().toISOString(),
-      };
-
-      customUsers[normalizedEmail] = {
-        user: newUser,
-        password,
-      };
-
-      localStorage.setItem('aiforensics_registered_users', JSON.stringify(customUsers));
-
-      const mockToken = createDemoToken(newUser);
-
-      setUser(newUser);
-      setToken(mockToken);
-      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(newUser));
-      localStorage.setItem(STORAGE_KEY_TOKEN, mockToken);
-
+      await loginUser(email, password);
+      setUser(await fetchCurrentUser());
       return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Failed to complete registration due to local storage limitation.',
-      };
+    } catch (err: unknown) {
+      return { success: false, error: describeAuthError(err) };
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
+  const register = async (name: string, email: string, password: string): Promise<AuthResult> => {
     try {
-      localStorage.removeItem(STORAGE_KEY_USER);
-      localStorage.removeItem(STORAGE_KEY_TOKEN);
-    } catch {
-      // Ignore
+      await registerUser(name, email, password);
+    } catch (err: unknown) {
+      return { success: false, error: describeAuthError(err) };
     }
+    return login(email, password);
   };
 
-  const fillDemoCredentials = (
-    type: 'analyst' | 'security' | 'auditor' | string = 'analyst'
-  ) => {
-    switch (type) {
-      case 'security':
-        return { email: 'security@aiforensics.io', password: DEMO_PASSWORD };
-      case 'auditor':
-        return { email: 'auditor@aiforensics.io', password: DEMO_PASSWORD };
-      case 'analyst':
-      case 'divisha':
-      default:
-        return { email: 'analyst@aiforensics.io', password: DEMO_PASSWORD };
+  const logout = async () => {
+    try {
+      await logoutUser();
+      setUser(null);
+    } catch {
+      // The session cookie can only be removed by the backend, so stay signed in
     }
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        isAuthenticated: Boolean(user && token),
-        login,
-        register,
-        logout,
-        fillDemoCredentials,
-      }}
-    >
+    <AuthContext.Provider value={{ user, isAuthenticated: user !== null, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

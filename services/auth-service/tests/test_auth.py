@@ -106,6 +106,30 @@ def test_login_success():
     assert any("refresh_token=" in c and "HttpOnly" in c for c in cookies)
 
 
+def test_login_token_carries_the_name():
+    """The website shows the name, which it reads from the token through /auth/me."""
+    mock_user = User(
+        id=uuid.uuid4(),
+        name="Test User",
+        email="test@test.com",
+        password_hash=security.get_password_hash("correct_password"),
+        role="user",
+        is_active=True,
+    )
+    mock_result = MagicMock()
+    mock_result.scalars().first.return_value = mock_user
+    mock_session.execute.return_value = mock_result
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": "test@test.com", "password": "correct_password"},
+    )
+
+    payload = security.verify_token(response.cookies["access_token"])
+    assert payload["name"] == "Test User"
+    assert payload["sub"] == str(mock_user.id)
+
+
 def test_login_invalid_password():
     hashed = security.get_password_hash("correct_password")
     mock_user = User(

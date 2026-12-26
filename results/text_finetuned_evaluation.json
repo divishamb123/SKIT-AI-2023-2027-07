@@ -1,0 +1,245 @@
+{
+  "threshold": 0.8977,
+  "threshold_chosen_on": "validation part, best accuracy",
+  "results": {
+    "validation": {
+      "ai_texts": 712,
+      "human_texts": 712,
+      "ai_missed": 0.0576,
+      "human_flagged": 0.0323,
+      "accuracy": 0.9551,
+      "f1": 0.9545,
+      "auroc": 0.9892
+    },
+    "test": {
+      "ai_texts": 737,
+      "human_texts": 737,
+      "ai_missed": 0.0665,
+      "human_flagged": 0.0448,
+      "accuracy": 0.9444,
+      "f1": 0.9438,
+      "auroc": 0.9897
+    },
+    "unseen_generator": {
+      "ai_texts": 255,
+      "human_texts": 737,
+      "ai_missed": 0.0039,
+      "human_flagged": 0.0448,
+      "accuracy": 0.9657,
+      "f1": 0.9373,
+      "auroc": 0.9973
+    },
+    "unseen_domain": {
+      "ai_texts": 678,
+      "human_texts": 678,
+      "ai_missed": 0.0162,
+      "human_flagged": 0.7021,
+      "accuracy": 0.6409,
+      "f1": 0.7326,
+      "auroc": 0.926
+    },
+    "test_50_words": {
+      "ai_texts": 737,
+      "human_texts": 737,
+      "ai_missed": 0.1004,
+      "human_flagged": 0.1452,
+      "accuracy": 0.8772,
+      "f1": 0.8799,
+      "auroc": 0.9446
+    }
+  },
+  "test_at_threshold_0.5": {
+    "ai_texts": 737,
+    "human_texts": 737,
+    "ai_missed": 0.0312,
+    "human_flagged": 0.0828,
+    "accuracy": 0.943,
+    "f1": 0.9444,
+    "auroc": 0.9897
+  },
+  "validation_auroc_first_window_only": 0.9883,
+  "test_by_generator": {
+    "cohere": {
+      "ai_texts": 72,
+      "human_texts": 0,
+      "ai_missed": 0.1944
+    },
+    "cohere-chat": {
+      "ai_texts": 71,
+      "human_texts": 0,
+      "ai_missed": 0.0704
+    },
+    "gpt2": {
+      "ai_texts": 75,
+      "human_texts": 0,
+      "ai_missed": 0.1467
+    },
+    "gpt3": {
+      "ai_texts": 72,
+      "human_texts": 0,
+      "ai_missed": 0.0139
+    },
+    "gpt4": {
+      "ai_texts": 71,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "human": {
+      "ai_texts": 0,
+      "human_texts": 737,
+      "human_flagged": 0.0448
+    },
+    "llama-chat": {
+      "ai_texts": 75,
+      "human_texts": 0,
+      "ai_missed": 0.0133
+    },
+    "mistral": {
+      "ai_texts": 75,
+      "human_texts": 0,
+      "ai_missed": 0.0667
+    },
+    "mistral-chat": {
+      "ai_texts": 76,
+      "human_texts": 0,
+      "ai_missed": 0.0263
+    },
+    "mpt": {
+      "ai_texts": 74,
+      "human_texts": 0,
+      "ai_missed": 0.1351
+    },
+    "mpt-chat": {
+      "ai_texts": 76,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    }
+  },
+  "test_by_domain": {
+    "abstracts": {
+      "ai_texts": 124,
+      "human_texts": 124,
+      "ai_missed": 0.0484,
+      "human_flagged": 0.0081,
+      "accuracy": 0.9718,
+      "f1": 0.9712,
+      "auroc": 0.9975
+    },
+    "books": {
+      "ai_texts": 105,
+      "human_texts": 105,
+      "ai_missed": 0.0952,
+      "human_flagged": 0.0476,
+      "accuracy": 0.9286,
+      "f1": 0.9268,
+      "auroc": 0.9872
+    },
+    "news": {
+      "ai_texts": 95,
+      "human_texts": 95,
+      "ai_missed": 0.1263,
+      "human_flagged": 0.0211,
+      "accuracy": 0.9263,
+      "f1": 0.9222,
+      "auroc": 0.9852
+    },
+    "poetry": {
+      "ai_texts": 107,
+      "human_texts": 107,
+      "ai_missed": 0.0467,
+      "human_flagged": 0.1028,
+      "accuracy": 0.9252,
+      "f1": 0.9273,
+      "auroc": 0.9859
+    },
+    "recipes": {
+      "ai_texts": 108,
+      "human_texts": 108,
+      "ai_missed": 0.0185,
+      "human_flagged": 0.0185,
+      "accuracy": 0.9815,
+      "f1": 0.9815,
+      "auroc": 0.9979
+    },
+    "reddit": {
+      "ai_texts": 94,
+      "human_texts": 94,
+      "ai_missed": 0.0532,
+      "human_flagged": 0.0851,
+      "accuracy": 0.9309,
+      "f1": 0.9319,
+      "auroc": 0.9899
+    },
+    "wiki": {
+      "ai_texts": 104,
+      "human_texts": 104,
+      "ai_missed": 0.0865,
+      "human_flagged": 0.0385,
+      "accuracy": 0.9375,
+      "f1": 0.936,
+      "auroc": 0.9807
+    }
+  },
+  "unseen_domain_by_generator": {
+    "chatgpt": {
+      "ai_texts": 61,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "cohere": {
+      "ai_texts": 61,
+      "human_texts": 0,
+      "ai_missed": 0.0328
+    },
+    "cohere-chat": {
+      "ai_texts": 61,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "gpt2": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0645
+    },
+    "gpt3": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "gpt4": {
+      "ai_texts": 61,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "human": {
+      "ai_texts": 0,
+      "human_texts": 678,
+      "human_flagged": 0.7021
+    },
+    "llama-chat": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "mistral": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0484
+    },
+    "mistral-chat": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    },
+    "mpt": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0323
+    },
+    "mpt-chat": {
+      "ai_texts": 62,
+      "human_texts": 0,
+      "ai_missed": 0.0
+    }
+  }
+}

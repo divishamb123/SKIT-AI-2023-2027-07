@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { ImageServiceStatusRow } from '@/components/image-detection/ImageServiceStatusRow';
+import { GatewayStatusRow, TextServiceStatusRow } from '@/components/ServiceStatusRows';
 import { AudioServiceStatusRow } from '@/components/audio-detection/AudioServiceStatusRow';
 
 export default function HealthPage() {
@@ -19,22 +20,10 @@ export default function HealthPage() {
               </div>
               <span className="text-sm text-gray-500">Operational</span>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-gray-200">
-              <div className="flex items-center">
-                <div className="h-2.5 w-2.5 rounded-full bg-gray-300 mr-2"></div>
-                <span className="text-sm font-medium text-gray-900">API Backend</span>
-              </div>
-              <span className="text-sm text-gray-500">Not Connected (Placeholder)</span>
-            </div>
+            <GatewayStatusRow />
             <ImageServiceStatusRow />
             <AudioServiceStatusRow />
-            <div className="flex items-center justify-between py-3">
-              <div className="flex items-center">
-                <div className="h-2.5 w-2.5 rounded-full bg-gray-300 mr-2"></div>
-                <span className="text-sm font-medium text-gray-900">Text Model Microservice</span>
-              </div>
-              <span className="text-sm text-gray-500">Not Connected (Placeholder)</span>
-            </div>
+            <TextServiceStatusRow />
           </div>
         </CardContent>
       </Card>

@@ -41,6 +41,8 @@ def test_detect_text_proxy_success(client: TestClient):
     mock_response_data = {
         "label": "ai",
         "confidence": 0.9421,
+        "ai_probability": 0.9421,
+        "threshold": 0.4,
         "model_version": "microsoft/deberta-v3-base-pretrained",
     }
 
@@ -62,6 +64,8 @@ def test_detect_text_proxy_success(client: TestClient):
         data = response.json()
         assert data["label"] == "ai"
         assert data["confidence"] == 0.9421
+        assert data["ai_probability"] == 0.9421
+        assert data["threshold"] == 0.4
         assert data["model_version"] == "microsoft/deberta-v3-base-pretrained"
 
         # Assert contract parses via TextDetectionResponse
@@ -88,3 +92,20 @@ def test_detect_text_service_unavailable(client: TestClient):
 
         assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
         assert "Text detection service unavailable" in response.json().get("detail", "")
+
+
+@pytest.mark.parametrize("code, state", [(200, "ok"), (503, "degraded")])
+def test_text_health_passes_on_the_service_state(client: TestClient, code, state):
+    """A missing text model must be visible to the website, not hidden by the gateway."""
+    mock_resp = httpx.Response(status_code=code, json={"status": state})
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=mock_resp):
+        response = client.get("/api/v1/detect/text/health")
+    assert response.status_code == code
+    assert response.json()["status"] == state
+
+
+def test_text_health_when_service_is_down(client: TestClient):
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+        mock_get.side_effect = httpx.ConnectError("Connection refused")
+        response = client.get("/api/v1/detect/text/health")
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE

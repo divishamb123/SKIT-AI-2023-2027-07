@@ -1,0 +1,4001 @@
+dataset,clip,label,bonafide_logit
+In-the-Wild,5773.wav,1,4.407174
+In-the-Wild,5774.wav,1,0.39301
+In-the-Wild,5775.wav,0,-5.725733
+In-the-Wild,5776.wav,0,-1.09719
+In-the-Wild,5777.wav,1,2.881708
+In-the-Wild,5778.wav,1,-2.087523
+In-the-Wild,5779.wav,1,1.222632
+In-the-Wild,5780.wav,0,1.899546
+In-the-Wild,5781.wav,1,-4.209546
+In-the-Wild,5782.wav,1,3.058598
+In-the-Wild,5783.wav,0,-3.674818
+In-the-Wild,5784.wav,1,1.576219
+In-the-Wild,5785.wav,1,-2.897261
+In-the-Wild,5786.wav,0,-2.912316
+In-the-Wild,5787.wav,1,-1.057794
+In-the-Wild,5788.wav,1,1.69127
+In-the-Wild,5789.wav,1,-2.443363
+In-the-Wild,5790.wav,1,-3.549631
+In-the-Wild,5791.wav,0,-3.518696
+In-the-Wild,5792.wav,1,-0.070922
+In-the-Wild,5793.wav,1,2.279509
+In-the-Wild,5794.wav,1,-3.824059
+In-the-Wild,5795.wav,1,-4.526145
+In-the-Wild,5796.wav,0,-2.744195
+In-the-Wild,5797.wav,1,4.032708
+In-the-Wild,5798.wav,1,0.212205
+In-the-Wild,5799.wav,0,-3.106158
+In-the-Wild,5800.wav,0,-1.503741
+In-the-Wild,5801.wav,1,-2.201147
+In-the-Wild,5802.wav,1,1.230592
+In-the-Wild,5803.wav,0,-1.280278
+In-the-Wild,5804.wav,0,0.345859
+In-the-Wild,5805.wav,0,-2.044176
+In-the-Wild,5806.wav,0,-2.157827
+In-the-Wild,5807.wav,0,-0.065708
+In-the-Wild,5808.wav,1,-1.362036
+In-the-Wild,5809.wav,1,-3.706066
+In-the-Wild,5810.wav,1,1.705501
+In-the-Wild,5811.wav,1,0.190707
+In-the-Wild,5812.wav,1,-2.598993
+In-the-Wild,5813.wav,1,-3.196916
+In-the-Wild,5814.wav,1,2.779024
+In-the-Wild,5815.wav,1,-1.74869
+In-the-Wild,5816.wav,1,1.888049
+In-the-Wild,5817.wav,1,-4.554525
+In-the-Wild,5818.wav,0,-1.592127
+In-the-Wild,5819.wav,1,-0.959186
+In-the-Wild,5820.wav,0,-3.872084
+In-the-Wild,5821.wav,0,0.061526
+In-the-Wild,5822.wav,1,-2.422678
+In-the-Wild,5823.wav,0,-1.266226
+In-the-Wild,5824.wav,1,-6.636522
+In-the-Wild,5825.wav,1,-2.76129
+In-the-Wild,5826.wav,1,-4.162162
+In-the-Wild,5827.wav,1,-4.021484
+In-the-Wild,5828.wav,1,1.672658
+In-the-Wild,5829.wav,0,-2.357274
+In-the-Wild,5830.wav,1,-4.958535
+In-the-Wild,5831.wav,1,0.610252
+In-the-Wild,5832.wav,1,3.042928
+In-the-Wild,5833.wav,1,-0.051687
+In-the-Wild,5834.wav,0,-2.736249
+In-the-Wild,5835.wav,1,-1.466151
+In-the-Wild,5836.wav,1,0.40923
+In-the-Wild,5837.wav,1,-0.262192
+In-the-Wild,5838.wav,0,-2.884425
+In-the-Wild,5839.wav,0,1.18772
+In-the-Wild,5840.wav,1,1.447819
+In-the-Wild,5841.wav,1,-0.962559
+In-the-Wild,5842.wav,0,-1.816552
+In-the-Wild,5843.wav,0,-4.388484
+In-the-Wild,5844.wav,1,-1.485946
+In-the-Wild,5845.wav,1,1.663196
+In-the-Wild,5846.wav,0,0.335563
+In-the-Wild,5847.wav,0,-2.652171
+In-the-Wild,5848.wav,1,0.597544
+In-the-Wild,5849.wav,1,-2.993066
+In-the-Wild,5850.wav,0,1.385959
+In-the-Wild,5851.wav,1,2.500096
+In-the-Wild,5852.wav,1,-0.903251
+In-the-Wild,5853.wav,1,-0.365264
+In-the-Wild,5854.wav,0,-2.422668
+In-the-Wild,5855.wav,0,-1.245163
+In-the-Wild,5856.wav,0,-0.575278
+In-the-Wild,5857.wav,1,-1.884309
+In-the-Wild,5858.wav,0,-3.927546
+In-the-Wild,5859.wav,1,-2.332455
+In-the-Wild,5860.wav,1,-0.074798
+In-the-Wild,5861.wav,1,-0.771083
+In-the-Wild,5862.wav,1,-0.25742
+In-the-Wild,5863.wav,1,-1.821695
+In-the-Wild,5864.wav,1,0.463194
+In-the-Wild,5865.wav,1,3.251358
+In-the-Wild,5866.wav,1,1.601814
+In-the-Wild,5867.wav,1,1.237543
+In-the-Wild,5868.wav,1,0.569277
+In-the-Wild,5869.wav,0,-0.34839
+In-the-Wild,5870.wav,1,0.596905
+In-the-Wild,5871.wav,1,0.137035
+In-the-Wild,5872.wav,1,-0.75611
+In-the-Wild,1200.wav,1,-4.016116
+In-the-Wild,1201.wav,0,-2.426437
+In-the-Wild,1202.wav,0,-2.919415
+In-the-Wild,1203.wav,0,-1.229429
+In-the-Wild,1204.wav,1,-0.033881
+In-the-Wild,1205.wav,0,-0.650501
+In-the-Wild,1206.wav,1,-0.713201
+In-the-Wild,1207.wav,0,-1.314914
+In-the-Wild,1208.wav,0,-4.466218
+In-the-Wild,1209.wav,1,3.097005
+In-the-Wild,1210.wav,1,2.654448
+In-the-Wild,1211.wav,1,-0.436635
+In-the-Wild,1212.wav,0,-2.771174
+In-the-Wild,1213.wav,1,-1.649941
+In-the-Wild,1214.wav,0,-3.343059
+In-the-Wild,1215.wav,1,0.973903
+In-the-Wild,1216.wav,1,0.609455
+In-the-Wild,1217.wav,0,-3.738169
+In-the-Wild,1218.wav,1,-0.74007
+In-the-Wild,1219.wav,1,2.987448
+In-the-Wild,1220.wav,1,-1.091663
+In-the-Wild,1221.wav,1,0.89639
+In-the-Wild,1222.wav,0,-1.706377
+In-the-Wild,1223.wav,0,-3.348101
+In-the-Wild,1224.wav,0,0.482408
+In-the-Wild,1225.wav,0,-1.564741
+In-the-Wild,1226.wav,0,-1.380244
+In-the-Wild,1227.wav,0,-1.121917
+In-the-Wild,1228.wav,0,1.163289
+In-the-Wild,1229.wav,0,-1.155326
+In-the-Wild,1230.wav,1,-2.353409
+In-the-Wild,1231.wav,0,1.276202
+In-the-Wild,1232.wav,1,-1.247016
+In-the-Wild,1233.wav,1,-5.083433
+In-the-Wild,1234.wav,0,1.024789
+In-the-Wild,1235.wav,1,-2.14489
+In-the-Wild,1236.wav,1,-2.987699
+In-the-Wild,1237.wav,0,1.067461
+In-the-Wild,1238.wav,1,-0.008794
+In-the-Wild,1239.wav,0,-0.378616
+In-the-Wild,1240.wav,0,-1.741602
+In-the-Wild,1241.wav,1,0.125648
+In-the-Wild,1242.wav,0,-2.933475
+In-the-Wild,1243.wav,1,-2.135999
+In-the-Wild,1244.wav,0,-2.123241
+In-the-Wild,1245.wav,1,-1.550573
+In-the-Wild,1246.wav,0,1.075536
+In-the-Wild,1247.wav,1,-0.970409
+In-the-Wild,1248.wav,1,-1.860046
+In-the-Wild,1249.wav,0,-0.745493
+In-the-Wild,1250.wav,1,-0.298947
+In-the-Wild,1251.wav,0,-1.022058
+In-the-Wild,1252.wav,0,-5.10872
+In-the-Wild,1253.wav,0,-3.577252
+In-the-Wild,1254.wav,0,0.97521
+In-the-Wild,1255.wav,1,2.352269
+In-the-Wild,1256.wav,1,0.604129
+In-the-Wild,1257.wav,1,-1.943101
+In-the-Wild,1258.wav,0,-2.879384
+In-the-Wild,1259.wav,1,-0.395231
+In-the-Wild,1260.wav,1,-2.336457
+In-the-Wild,1261.wav,1,0.303561
+In-the-Wild,1262.wav,1,-4.693354
+In-the-Wild,1263.wav,0,-0.009998
+In-the-Wild,1264.wav,0,0.298344
+In-the-Wild,1265.wav,1,1.284025
+In-the-Wild,1266.wav,0,-2.221693
+In-the-Wild,1267.wav,1,0.343041
+In-the-Wild,1268.wav,1,1.042131
+In-the-Wild,1269.wav,1,-2.836534
+In-the-Wild,1270.wav,0,-1.128303
+In-the-Wild,1271.wav,1,-1.387307
+In-the-Wild,1272.wav,1,-1.572379
+In-the-Wild,1273.wav,0,-4.183561
+In-the-Wild,1274.wav,0,-2.840361
+In-the-Wild,1275.wav,1,-2.655013
+In-the-Wild,1276.wav,1,-3.808642
+In-the-Wild,1277.wav,1,-2.134844
+In-the-Wild,1278.wav,1,1.13932
+In-the-Wild,1279.wav,0,-5.271509
+In-the-Wild,1280.wav,1,-7.850792
+In-the-Wild,1281.wav,0,-1.450815
+In-the-Wild,1282.wav,0,-3.928773
+In-the-Wild,1283.wav,0,-0.059241
+In-the-Wild,1284.wav,1,0.603732
+In-the-Wild,1285.wav,1,5.061613
+In-the-Wild,1286.wav,0,-2.846408
+In-the-Wild,1287.wav,1,-1.687638
+In-the-Wild,1288.wav,1,0.07617
+In-the-Wild,1289.wav,1,3.773926
+In-the-Wild,1290.wav,0,-0.967111
+In-the-Wild,1291.wav,1,-1.477824
+In-the-Wild,1292.wav,1,1.482161
+In-the-Wild,1293.wav,0,-5.432462
+In-the-Wild,1294.wav,1,-0.101257
+In-the-Wild,1295.wav,1,1.722014
+In-the-Wild,1296.wav,1,-2.969594
+In-the-Wild,1297.wav,0,0.729812
+In-the-Wild,1298.wav,1,-3.417602
+In-the-Wild,1299.wav,1,0.815316
+In-the-Wild,14219.wav,1,0.867134
+In-the-Wild,14220.wav,1,-4.793621
+In-the-Wild,14221.wav,1,-1.75281
+In-the-Wild,14222.wav,1,1.441853
+In-the-Wild,14223.wav,0,-1.799599
+In-the-Wild,14224.wav,0,0.316478
+In-the-Wild,14225.wav,0,-1.414835
+In-the-Wild,14226.wav,1,-6.211122
+In-the-Wild,14227.wav,0,-1.741459
+In-the-Wild,14228.wav,0,-3.298398
+In-the-Wild,14229.wav,0,-2.940337
+In-the-Wild,14230.wav,1,1.733343
+In-the-Wild,14231.wav,1,-1.80145
+In-the-Wild,14232.wav,0,-4.951507
+In-the-Wild,14233.wav,1,1.30113
+In-the-Wild,14234.wav,1,-3.667992
+In-the-Wild,14235.wav,1,1.188653
+In-the-Wild,14236.wav,0,0.460313
+In-the-Wild,14237.wav,1,0.622284
+In-the-Wild,14238.wav,1,3.479883
+In-the-Wild,14239.wav,0,-0.26151
+In-the-Wild,14240.wav,1,-1.919262
+In-the-Wild,14241.wav,1,-2.174756
+In-the-Wild,14242.wav,1,-1.425285
+In-the-Wild,14243.wav,1,0.776967
+In-the-Wild,14244.wav,0,1.516626
+In-the-Wild,14245.wav,1,2.39256
+In-the-Wild,14246.wav,1,-2.896697
+In-the-Wild,14247.wav,1,-1.075573
+In-the-Wild,14248.wav,1,-4.309147
+In-the-Wild,14249.wav,0,-2.400186
+In-the-Wild,14250.wav,0,-0.746
+In-the-Wild,14251.wav,0,-0.568622
+In-the-Wild,14252.wav,1,-2.361859
+In-the-Wild,14253.wav,0,-4.370276
+In-the-Wild,14254.wav,0,0.386315
+In-the-Wild,14255.wav,0,-0.794073
+In-the-Wild,14256.wav,0,-2.437484
+In-the-Wild,14257.wav,0,-1.856645
+In-the-Wild,14258.wav,0,-2.739472
+In-the-Wild,14259.wav,1,-0.368573
+In-the-Wild,14260.wav,1,0.673284
+In-the-Wild,14261.wav,1,0.5613
+In-the-Wild,14262.wav,1,-1.452984
+In-the-Wild,14263.wav,1,-2.098516
+In-the-Wild,14264.wav,1,2.165572
+In-the-Wild,14265.wav,0,1.64723
+In-the-Wild,14266.wav,1,-2.297536
+In-the-Wild,14267.wav,1,-1.565497
+In-the-Wild,14268.wav,1,-3.281707
+In-the-Wild,14269.wav,1,-2.603794
+In-the-Wild,14270.wav,1,-0.004252
+In-the-Wild,14271.wav,0,-0.372534
+In-the-Wild,14272.wav,1,0.247588
+In-the-Wild,14273.wav,1,-1.474169
+In-the-Wild,14274.wav,1,-3.724314
+In-the-Wild,14275.wav,0,-4.269375
+In-the-Wild,14276.wav,1,-1.776
+In-the-Wild,14277.wav,1,2.416283
+In-the-Wild,14278.wav,0,0.33928
+In-the-Wild,14279.wav,1,-3.68193
+In-the-Wild,14280.wav,0,-3.659285
+In-the-Wild,14281.wav,0,-1.466386
+In-the-Wild,14282.wav,1,-3.259766
+In-the-Wild,14283.wav,1,-3.382661
+In-the-Wild,14284.wav,1,0.261856
+In-the-Wild,14285.wav,0,-3.413685
+In-the-Wild,14286.wav,1,-2.212386
+In-the-Wild,14287.wav,1,-2.406574
+In-the-Wild,14288.wav,0,1.747887
+In-the-Wild,14289.wav,1,-2.688566
+In-the-Wild,14290.wav,1,-0.777141
+In-the-Wild,14291.wav,1,2.14191
+In-the-Wild,14292.wav,0,-2.861512
+In-the-Wild,14293.wav,1,1.10409
+In-the-Wild,14294.wav,1,-4.468703
+In-the-Wild,14295.wav,1,2.069984
+In-the-Wild,14296.wav,1,-3.534165
+In-the-Wild,14297.wav,1,-5.57552
+In-the-Wild,14298.wav,1,-2.300119
+In-the-Wild,14299.wav,1,-0.518648
+In-the-Wild,14300.wav,1,-0.559938
+In-the-Wild,14301.wav,1,1.582262
+In-the-Wild,14302.wav,1,1.168087
+In-the-Wild,14303.wav,0,-0.652192
+In-the-Wild,14304.wav,1,0.062722
+In-the-Wild,14305.wav,1,-2.551043
+In-the-Wild,14306.wav,1,-5.584755
+In-the-Wild,14307.wav,0,-1.664498
+In-the-Wild,14308.wav,1,-3.512381
+In-the-Wild,14309.wav,1,-0.502563
+In-the-Wild,14310.wav,0,-2.390178
+In-the-Wild,14311.wav,1,-2.555586
+In-the-Wild,14312.wav,1,-5.123123
+In-the-Wild,14313.wav,1,2.197926
+In-the-Wild,14314.wav,1,-2.897425
+In-the-Wild,14315.wav,0,-2.154656
+In-the-Wild,14316.wav,0,-1.117701
+In-the-Wild,14317.wav,0,-1.368436
+In-the-Wild,14318.wav,1,1.019952
+In-the-Wild,12719.wav,1,-0.446657
+In-the-Wild,12720.wav,0,-3.047113
+In-the-Wild,12721.wav,1,-1.908718
+In-the-Wild,12722.wav,0,-4.096211
+In-the-Wild,12723.wav,0,-2.306886
+In-the-Wild,12724.wav,1,-0.896829
+In-the-Wild,12725.wav,1,-4.007897
+In-the-Wild,12726.wav,0,2.7275
+In-the-Wild,12727.wav,1,-5.214455
+In-the-Wild,12728.wav,1,0.925305
+In-the-Wild,12729.wav,0,1.587345
+In-the-Wild,12730.wav,1,-2.369997
+In-the-Wild,12731.wav,1,-2.445245
+In-the-Wild,12732.wav,1,-3.608231
+In-the-Wild,12733.wav,0,-0.235802
+In-the-Wild,12734.wav,1,-2.614657
+In-the-Wild,12735.wav,0,0.873146
+In-the-Wild,12736.wav,1,-3.122591
+In-the-Wild,12737.wav,0,-1.255069
+In-the-Wild,12738.wav,1,-3.829908
+In-the-Wild,12739.wav,1,-1.383615
+In-the-Wild,12740.wav,1,-0.14748
+In-the-Wild,12741.wav,1,-2.270444
+In-the-Wild,12742.wav,1,-3.513273
+In-the-Wild,12743.wav,1,-1.931241
+In-the-Wild,12744.wav,1,-6.251183
+In-the-Wild,12745.wav,1,0.477479
+In-the-Wild,12746.wav,0,-1.800156
+In-the-Wild,12747.wav,1,-3.490833
+In-the-Wild,12748.wav,0,-3.005582
+In-the-Wild,12749.wav,0,1.765751
+In-the-Wild,12750.wav,1,-2.991206
+In-the-Wild,12751.wav,1,1.471732
+In-the-Wild,12752.wav,0,-1.52727
+In-the-Wild,12753.wav,1,-2.612194
+In-the-Wild,12754.wav,1,-2.805487
+In-the-Wild,12755.wav,0,-0.416957
+In-the-Wild,12756.wav,1,-3.064043
+In-the-Wild,12757.wav,1,0.172729
+In-the-Wild,12758.wav,1,0.151288
+In-the-Wild,12759.wav,0,-0.395786
+In-the-Wild,12760.wav,0,-0.419131
+In-the-Wild,12761.wav,1,-0.56988
+In-the-Wild,12762.wav,1,-1.015399
+In-the-Wild,12763.wav,1,0.664143
+In-the-Wild,12764.wav,1,2.289427
+In-the-Wild,12765.wav,1,-0.410881
+In-the-Wild,12766.wav,1,3.244424
+In-the-Wild,12767.wav,1,-3.346921
+In-the-Wild,12768.wav,0,-0.169016
+In-the-Wild,12769.wav,1,1.924288
+In-the-Wild,12770.wav,1,-1.481925
+In-the-Wild,12771.wav,0,-6.303511
+In-the-Wild,12772.wav,1,-1.816741
+In-the-Wild,12773.wav,0,0.423301
+In-the-Wild,12774.wav,1,-2.757994
+In-the-Wild,12775.wav,1,-0.774751
+In-the-Wild,12776.wav,1,-1.074237
+In-the-Wild,12777.wav,1,-3.281764
+In-the-Wild,12778.wav,1,-1.241419
+In-the-Wild,12779.wav,1,-1.897614
+In-the-Wild,12780.wav,1,-3.621559
+In-the-Wild,12781.wav,1,3.31652
+In-the-Wild,12782.wav,1,-4.228292
+In-the-Wild,12783.wav,1,-3.05267
+In-the-Wild,12784.wav,1,-0.582726
+In-the-Wild,12785.wav,1,0.81745
+In-the-Wild,12786.wav,0,1.043146
+In-the-Wild,12787.wav,1,-4.034154
+In-the-Wild,12788.wav,1,1.841768
+In-the-Wild,12789.wav,1,0.193749
+In-the-Wild,12790.wav,0,-3.249653
+In-the-Wild,12791.wav,0,-0.811551
+In-the-Wild,12792.wav,1,2.532712
+In-the-Wild,12793.wav,1,-0.516593
+In-the-Wild,12794.wav,1,0.361
+In-the-Wild,12795.wav,0,-2.829815
+In-the-Wild,12796.wav,0,-1.001284
+In-the-Wild,12797.wav,0,-0.556127
+In-the-Wild,12798.wav,1,-2.442079
+In-the-Wild,12799.wav,0,0.680148
+In-the-Wild,12800.wav,0,-2.099757
+In-the-Wild,12801.wav,0,-2.533016
+In-the-Wild,12802.wav,0,-2.10004
+In-the-Wild,12803.wav,1,3.071645
+In-the-Wild,12804.wav,0,-2.321443
+In-the-Wild,12805.wav,1,-2.353834
+In-the-Wild,12806.wav,1,-1.985107
+In-the-Wild,12807.wav,1,1.437464
+In-the-Wild,12808.wav,1,-0.1705
+In-the-Wild,12809.wav,1,2.723551
+In-the-Wild,12810.wav,0,-1.866016
+In-the-Wild,12811.wav,1,-2.080954
+In-the-Wild,12812.wav,0,-1.336326
+In-the-Wild,12813.wav,1,4.891777
+In-the-Wild,12814.wav,1,2.533261
+In-the-Wild,12815.wav,1,-1.475585
+In-the-Wild,12816.wav,0,-1.408283
+In-the-Wild,12817.wav,1,0.692975
+In-the-Wild,12818.wav,0,-2.643721
+In-the-Wild,11546.wav,1,-1.672582
+In-the-Wild,11547.wav,1,-4.462046
+In-the-Wild,11548.wav,1,0.222138
+In-the-Wild,11549.wav,0,-3.483838
+In-the-Wild,11550.wav,1,-4.364742
+In-the-Wild,11551.wav,1,-2.282285
+In-the-Wild,11552.wav,1,-0.203507
+In-the-Wild,11553.wav,1,1.053592
+In-the-Wild,11554.wav,1,-0.522186
+In-the-Wild,11555.wav,1,1.829908
+In-the-Wild,11556.wav,1,-0.25144
+In-the-Wild,11557.wav,0,-6.079968
+In-the-Wild,11558.wav,0,-2.862252
+In-the-Wild,11559.wav,0,2.270834
+In-the-Wild,11560.wav,1,0.828204
+In-the-Wild,11561.wav,0,0.219872
+In-the-Wild,11562.wav,1,1.350122
+In-the-Wild,11563.wav,1,0.467633
+In-the-Wild,11564.wav,1,-3.147161
+In-the-Wild,11565.wav,1,-4.132778
+In-the-Wild,11566.wav,1,-0.669752
+In-the-Wild,11567.wav,1,-7.323353
+In-the-Wild,11568.wav,0,0.093651
+In-the-Wild,11569.wav,0,-3.625936
+In-the-Wild,11570.wav,1,1.449383
+In-the-Wild,11571.wav,0,1.232701
+In-the-Wild,11572.wav,0,-1.897446
+In-the-Wild,11573.wav,0,-2.924869
+In-the-Wild,11574.wav,0,-1.716021
+In-the-Wild,11575.wav,0,-3.635333
+In-the-Wild,11576.wav,0,1.008722
+In-the-Wild,11577.wav,1,-3.016213
+In-the-Wild,11578.wav,0,-4.482761
+In-the-Wild,11579.wav,0,1.925137
+In-the-Wild,11580.wav,1,0.073162
+In-the-Wild,11581.wav,1,-2.310268
+In-the-Wild,11582.wav,0,0.108797
+In-the-Wild,11583.wav,1,0.291527
+In-the-Wild,11584.wav,1,-3.478771
+In-the-Wild,11585.wav,0,1.520163
+In-the-Wild,11586.wav,0,-2.29061
+In-the-Wild,11587.wav,1,-0.932698
+In-the-Wild,11588.wav,0,-1.73191
+In-the-Wild,11589.wav,1,-2.618815
+In-the-Wild,11590.wav,1,-1.816852
+In-the-Wild,11591.wav,1,-2.479558
+In-the-Wild,11592.wav,1,-1.267223
+In-the-Wild,11593.wav,1,3.089361
+In-the-Wild,11594.wav,1,-0.889941
+In-the-Wild,11595.wav,1,-5.553703
+In-the-Wild,11596.wav,1,2.750712
+In-the-Wild,11597.wav,1,2.111961
+In-the-Wild,11598.wav,1,2.283575
+In-the-Wild,11599.wav,0,-1.952199
+In-the-Wild,11600.wav,0,-3.081677
+In-the-Wild,11601.wav,0,-4.94458
+In-the-Wild,11602.wav,0,-2.711674
+In-the-Wild,11603.wav,0,-4.699393
+In-the-Wild,11604.wav,1,2.431359
+In-the-Wild,11605.wav,1,-1.015264
+In-the-Wild,11606.wav,1,-4.174345
+In-the-Wild,11607.wav,0,-1.589926
+In-the-Wild,11608.wav,0,-2.277029
+In-the-Wild,11609.wav,1,-4.624779
+In-the-Wild,11610.wav,1,-2.082338
+In-the-Wild,11611.wav,1,-1.522612
+In-the-Wild,11612.wav,1,-1.111009
+In-the-Wild,11613.wav,0,3.895463
+In-the-Wild,11614.wav,1,-2.669903
+In-the-Wild,11615.wav,1,-1.41141
+In-the-Wild,11616.wav,0,-3.224546
+In-the-Wild,11617.wav,0,0.368568
+In-the-Wild,11618.wav,1,2.102965
+In-the-Wild,11619.wav,1,-1.357904
+In-the-Wild,11620.wav,1,-2.865295
+In-the-Wild,11621.wav,1,-0.379119
+In-the-Wild,11622.wav,1,-2.727148
+In-the-Wild,11623.wav,1,-2.762247
+In-the-Wild,11624.wav,1,1.680771
+In-the-Wild,11625.wav,1,-1.925442
+In-the-Wild,11626.wav,1,-0.716291
+In-the-Wild,11627.wav,1,0.904336
+In-the-Wild,11628.wav,0,-2.422573
+In-the-Wild,11629.wav,1,-1.841161
+In-the-Wild,11630.wav,1,-1.966049
+In-the-Wild,11631.wav,0,-4.441678
+In-the-Wild,11632.wav,1,-1.737267
+In-the-Wild,11633.wav,1,2.24249
+In-the-Wild,11634.wav,1,-3.044015
+In-the-Wild,11635.wav,1,-0.679034
+In-the-Wild,11636.wav,0,1.077139
+In-the-Wild,11637.wav,1,0.729133
+In-the-Wild,11638.wav,1,1.121255
+In-the-Wild,11639.wav,1,-2.567105
+In-the-Wild,11640.wav,0,-2.982967
+In-the-Wild,11641.wav,1,0.062616
+In-the-Wild,11642.wav,1,-1.556193
+In-the-Wild,11643.wav,1,0.579935
+In-the-Wild,11644.wav,1,0.576409
+In-the-Wild,11645.wav,1,-1.632481
+In-the-Wild,7173.wav,0,1.110487
+In-the-Wild,7174.wav,1,-1.653249
+In-the-Wild,7175.wav,0,-3.321977
+In-the-Wild,7176.wav,0,-1.893904
+In-the-Wild,7177.wav,1,0.046969
+In-the-Wild,7178.wav,1,4.161055
+In-the-Wild,7179.wav,0,-1.088343
+In-the-Wild,7180.wav,1,-2.026906
+In-the-Wild,7181.wav,1,-2.850271
+In-the-Wild,7182.wav,1,1.236645
+In-the-Wild,7183.wav,1,-0.204538
+In-the-Wild,7184.wav,1,-1.278301
+In-the-Wild,7185.wav,0,-4.148221
+In-the-Wild,7186.wav,1,0.351097
+In-the-Wild,7187.wav,1,-7.583554
+In-the-Wild,7188.wav,1,0.261729
+In-the-Wild,7189.wav,0,0.328591
+In-the-Wild,7190.wav,0,0.271036
+In-the-Wild,7191.wav,1,-3.61296
+In-the-Wild,7192.wav,1,1.670006
+In-the-Wild,7193.wav,0,0.753758
+In-the-Wild,7194.wav,1,2.163817
+In-the-Wild,7195.wav,1,1.419562
+In-the-Wild,7196.wav,1,3.325038
+In-the-Wild,7197.wav,0,-4.298273
+In-the-Wild,7198.wav,1,-2.359532
+In-the-Wild,7199.wav,1,-2.480561
+In-the-Wild,7200.wav,0,-4.353789
+In-the-Wild,7201.wav,1,-2.954967
+In-the-Wild,7202.wav,0,-1.148884
+In-the-Wild,7203.wav,1,-1.918992
+In-the-Wild,7204.wav,1,0.058591
+In-the-Wild,7205.wav,1,-2.143596
+In-the-Wild,7206.wav,0,0.93117
+In-the-Wild,7207.wav,1,-2.255321
+In-the-Wild,7208.wav,1,-0.116492
+In-the-Wild,7209.wav,0,-2.687716
+In-the-Wild,7210.wav,1,-1.851184
+In-the-Wild,7211.wav,0,-4.107607
+In-the-Wild,7212.wav,0,-2.598291
+In-the-Wild,7213.wav,1,2.526453
+In-the-Wild,7214.wav,1,-6.621093
+In-the-Wild,7215.wav,0,-0.779724
+In-the-Wild,7216.wav,1,0.163453
+In-the-Wild,7217.wav,1,-1.430117
+In-the-Wild,7218.wav,1,-2.421001
+In-the-Wild,7219.wav,1,-2.773742
+In-the-Wild,7220.wav,0,-1.27043
+In-the-Wild,7221.wav,0,-1.39464
+In-the-Wild,7222.wav,1,-2.371605
+In-the-Wild,7223.wav,0,0.357265
+In-the-Wild,7224.wav,0,-0.549616
+In-the-Wild,7225.wav,0,-1.749837
+In-the-Wild,7226.wav,1,-6.690274
+In-the-Wild,7227.wav,1,-2.59692
+In-the-Wild,7228.wav,1,3.662033
+In-the-Wild,7229.wav,0,-2.46483
+In-the-Wild,7230.wav,1,-3.283895
+In-the-Wild,7231.wav,1,3.338089
+In-the-Wild,7232.wav,1,-0.37635
+In-the-Wild,7233.wav,1,-0.026506
+In-the-Wild,7234.wav,0,-3.66475
+In-the-Wild,7235.wav,0,1.052279
+In-the-Wild,7236.wav,0,-1.2648
+In-the-Wild,7237.wav,0,-4.955955
+In-the-Wild,7238.wav,1,2.75915
+In-the-Wild,7239.wav,1,-2.763747
+In-the-Wild,7240.wav,0,1.618783
+In-the-Wild,7241.wav,1,-4.035969
+In-the-Wild,7242.wav,1,-1.276828
+In-the-Wild,7243.wav,1,2.60568
+In-the-Wild,7244.wav,1,-1.255626
+In-the-Wild,7245.wav,1,-3.445618
+In-the-Wild,7246.wav,1,3.310537
+In-the-Wild,7247.wav,0,0.311266
+In-the-Wild,7248.wav,0,-1.103776
+In-the-Wild,7249.wav,1,-3.066191
+In-the-Wild,7250.wav,1,-1.534752
+In-the-Wild,7251.wav,0,-2.18071
+In-the-Wild,7252.wav,1,2.453293
+In-the-Wild,7253.wav,0,-0.076721
+In-the-Wild,7254.wav,0,0.34505
+In-the-Wild,7255.wav,0,-1.434592
+In-the-Wild,7256.wav,0,-2.434166
+In-the-Wild,7257.wav,0,-0.217976
+In-the-Wild,7258.wav,0,-0.562326
+In-the-Wild,7259.wav,0,-2.724735
+In-the-Wild,7260.wav,0,-0.102881
+In-the-Wild,7261.wav,1,0.309637
+In-the-Wild,7262.wav,0,1.747384
+In-the-Wild,7263.wav,1,2.416049
+In-the-Wild,7264.wav,1,-3.23899
+In-the-Wild,7265.wav,1,-0.128422
+In-the-Wild,7266.wav,1,2.401034
+In-the-Wild,7267.wav,1,-2.152267
+In-the-Wild,7268.wav,1,-6.021909
+In-the-Wild,7269.wav,1,3.923104
+In-the-Wild,7270.wav,0,-4.020707
+In-the-Wild,7271.wav,1,3.407322
+In-the-Wild,7272.wav,1,-2.946203
+In-the-Wild,5273.wav,1,-3.667626
+In-the-Wild,5274.wav,1,-1.159871
+In-the-Wild,5275.wav,1,2.779452
+In-the-Wild,5276.wav,1,1.352455
+In-the-Wild,5277.wav,0,-2.773142
+In-the-Wild,5278.wav,0,-0.817822
+In-the-Wild,5279.wav,1,-4.456907
+In-the-Wild,5280.wav,1,-0.530203
+In-the-Wild,5281.wav,1,-2.541984
+In-the-Wild,5282.wav,0,-1.534416
+In-the-Wild,5283.wav,1,-5.176326
+In-the-Wild,5284.wav,1,0.744702
+In-the-Wild,5285.wav,1,-0.348792
+In-the-Wild,5286.wav,1,-1.307854
+In-the-Wild,5287.wav,1,-1.847128
+In-the-Wild,5288.wav,1,-2.986565
+In-the-Wild,5289.wav,1,-4.878809
+In-the-Wild,5290.wav,0,-0.106792
+In-the-Wild,5291.wav,0,0.968724
+In-the-Wild,5292.wav,1,1.921372
+In-the-Wild,5293.wav,1,-2.483914
+In-the-Wild,5294.wav,0,-3.574871
+In-the-Wild,5295.wav,1,-1.620401
+In-the-Wild,5296.wav,0,-3.220539
+In-the-Wild,5297.wav,1,3.086123
+In-the-Wild,5298.wav,1,4.957971
+In-the-Wild,5299.wav,1,2.88498
+In-the-Wild,5300.wav,1,-2.916017
+In-the-Wild,5301.wav,0,-3.401031
+In-the-Wild,5302.wav,0,1.950037
+In-the-Wild,5303.wav,0,0.316987
+In-the-Wild,5304.wav,1,2.348692
+In-the-Wild,5305.wav,0,-2.051178
+In-the-Wild,5306.wav,1,-5.668678
+In-the-Wild,5307.wav,1,-1.846681
+In-the-Wild,5308.wav,1,2.882042
+In-the-Wild,5309.wav,1,-0.464627
+In-the-Wild,5310.wav,1,-0.605161
+In-the-Wild,5311.wav,1,-3.784612
+In-the-Wild,5312.wav,0,-1.214509
+In-the-Wild,5313.wav,1,-1.675181
+In-the-Wild,5314.wav,1,-2.115436
+In-the-Wild,5315.wav,1,1.348039
+In-the-Wild,5316.wav,0,-1.166664
+In-the-Wild,5317.wav,1,0.449167
+In-the-Wild,5318.wav,1,-3.864642
+In-the-Wild,5319.wav,1,-2.144618
+In-the-Wild,5320.wav,1,1.740958
+In-the-Wild,5321.wav,1,0.498242
+In-the-Wild,5322.wav,0,-3.269847
+In-the-Wild,5323.wav,1,1.069532
+In-the-Wild,5324.wav,1,-2.401044
+In-the-Wild,5325.wav,1,-2.922912
+In-the-Wild,5326.wav,0,1.465083
+In-the-Wild,5327.wav,1,-1.203477
+In-the-Wild,5328.wav,0,-2.368829
+In-the-Wild,5329.wav,1,-2.293242
+In-the-Wild,5330.wav,0,-0.647848
+In-the-Wild,5331.wav,1,-0.192078
+In-the-Wild,5332.wav,1,1.384673
+In-the-Wild,5333.wav,1,2.610891
+In-the-Wild,5334.wav,1,-2.226196
+In-the-Wild,5335.wav,0,-2.328295
+In-the-Wild,5336.wav,0,-3.419858
+In-the-Wild,5337.wav,1,-0.573684
+In-the-Wild,5338.wav,0,1.717204
+In-the-Wild,5339.wav,1,3.851172
+In-the-Wild,5340.wav,1,-0.202086
+In-the-Wild,5341.wav,1,-2.306327
+In-the-Wild,5342.wav,0,-2.379775
+In-the-Wild,5343.wav,0,-0.140647
+In-the-Wild,5344.wav,1,-0.507685
+In-the-Wild,5345.wav,1,-1.520283
+In-the-Wild,5346.wav,1,-1.916881
+In-the-Wild,5347.wav,0,-1.090819
+In-the-Wild,5348.wav,0,1.389275
+In-the-Wild,5349.wav,1,-0.272809
+In-the-Wild,5350.wav,0,-0.290807
+In-the-Wild,5351.wav,1,-2.400506
+In-the-Wild,5352.wav,1,-4.158029
+In-the-Wild,5353.wav,1,-3.049621
+In-the-Wild,5354.wav,1,1.041328
+In-the-Wild,5355.wav,1,0.452891
+In-the-Wild,5356.wav,1,2.063391
+In-the-Wild,5357.wav,1,-1.768555
+In-the-Wild,5358.wav,1,0.623075
+In-the-Wild,5359.wav,1,-1.643631
+In-the-Wild,5360.wav,1,-3.443783
+In-the-Wild,5361.wav,0,0.094764
+In-the-Wild,5362.wav,0,-4.522993
+In-the-Wild,5363.wav,1,1.137515
+In-the-Wild,5364.wav,1,0.53924
+In-the-Wild,5365.wav,0,0.862988
+In-the-Wild,5366.wav,1,-1.616687
+In-the-Wild,5367.wav,1,-0.568084
+In-the-Wild,5368.wav,1,-2.349551
+In-the-Wild,5369.wav,1,2.126117
+In-the-Wild,5370.wav,0,-3.419477
+In-the-Wild,5371.wav,1,5.655606
+In-the-Wild,5372.wav,0,-2.150563
+In-the-Wild,28407.wav,0,-3.153265
+In-the-Wild,28408.wav,1,0.925396
+In-the-Wild,28409.wav,0,-2.568682
+In-the-Wild,28410.wav,1,-1.914582
+In-the-Wild,28411.wav,1,-0.871847
+In-the-Wild,28412.wav,1,-0.821432
+In-the-Wild,28413.wav,1,0.607399
+In-the-Wild,28414.wav,1,-3.053228
+In-the-Wild,28415.wav,0,-2.596242
+In-the-Wild,28416.wav,1,-0.098478
+In-the-Wild,28417.wav,1,0.781503
+In-the-Wild,28418.wav,1,-0.007808
+In-the-Wild,28419.wav,1,-0.817333
+In-the-Wild,28420.wav,0,-1.079465
+In-the-Wild,28421.wav,1,1.082198
+In-the-Wild,28422.wav,0,-4.971903
+In-the-Wild,28423.wav,1,-1.517298
+In-the-Wild,28424.wav,1,-3.638264
+In-the-Wild,28425.wav,1,-1.26045
+In-the-Wild,28426.wav,0,-0.403394
+In-the-Wild,28427.wav,0,-6.550543
+In-the-Wild,28428.wav,0,-1.683046
+In-the-Wild,28429.wav,1,1.517721
+In-the-Wild,28430.wav,0,-0.898573
+In-the-Wild,28431.wav,1,-1.905008
+In-the-Wild,28432.wav,1,-1.826331
+In-the-Wild,28433.wav,0,-0.0855
+In-the-Wild,28434.wav,0,-2.910073
+In-the-Wild,28435.wav,0,-3.233414
+In-the-Wild,28436.wav,0,-2.620242
+In-the-Wild,28437.wav,1,-2.97297
+In-the-Wild,28438.wav,1,3.275988
+In-the-Wild,28439.wav,1,-0.389605
+In-the-Wild,28440.wav,0,-3.459405
+In-the-Wild,28441.wav,1,0.041242
+In-the-Wild,28442.wav,0,-2.001797
+In-the-Wild,28443.wav,0,-3.840484
+In-the-Wild,28444.wav,0,-0.991635
+In-the-Wild,28445.wav,1,1.943088
+In-the-Wild,28446.wav,1,-2.770077
+In-the-Wild,28447.wav,1,-0.04392
+In-the-Wild,28448.wav,1,-0.122967
+In-the-Wild,28449.wav,1,-2.403631
+In-the-Wild,28450.wav,1,1.562923
+In-the-Wild,28451.wav,1,-3.188055
+In-the-Wild,28452.wav,0,2.34214
+In-the-Wild,28453.wav,1,-4.170671
+In-the-Wild,28454.wav,0,0.742778
+In-the-Wild,28455.wav,0,-1.835639
+In-the-Wild,28456.wav,0,-1.139539
+In-the-Wild,28457.wav,1,1.390735
+In-the-Wild,28458.wav,1,-1.610487
+In-the-Wild,28459.wav,0,-3.422525
+In-the-Wild,28460.wav,0,-2.821891
+In-the-Wild,28461.wav,0,-5.857726
+In-the-Wild,28462.wav,1,4.511529
+In-the-Wild,28463.wav,0,-3.337962
+In-the-Wild,28464.wav,1,1.238442
+In-the-Wild,28465.wav,1,-4.641721
+In-the-Wild,28466.wav,0,0.45648
+In-the-Wild,28467.wav,1,-2.017918
+In-the-Wild,28468.wav,0,0.985433
+In-the-Wild,28469.wav,1,0.279698
+In-the-Wild,28470.wav,1,1.6046
+In-the-Wild,28471.wav,0,-1.123608
+In-the-Wild,28472.wav,1,3.172278
+In-the-Wild,28473.wav,1,-3.814907
+In-the-Wild,28474.wav,1,-1.89568
+In-the-Wild,28475.wav,0,-0.160735
+In-the-Wild,28476.wav,1,1.203916
+In-the-Wild,28477.wav,1,-1.501544
+In-the-Wild,28478.wav,1,3.850877
+In-the-Wild,28479.wav,1,0.178273
+In-the-Wild,28480.wav,1,-0.251721
+In-the-Wild,28481.wav,0,-3.403447
+In-the-Wild,28482.wav,1,-2.790818
+In-the-Wild,28483.wav,1,-3.284113
+In-the-Wild,28484.wav,1,-1.171295
+In-the-Wild,28485.wav,0,-3.80246
+In-the-Wild,28486.wav,0,-1.70451
+In-the-Wild,28487.wav,1,1.423253
+In-the-Wild,28488.wav,0,-3.511829
+In-the-Wild,28489.wav,1,-1.771577
+In-the-Wild,28490.wav,1,-0.713948
+In-the-Wild,28491.wav,1,0.629566
+In-the-Wild,28492.wav,1,-1.689065
+In-the-Wild,28493.wav,0,0.141889
+In-the-Wild,28494.wav,1,-1.006711
+In-the-Wild,28495.wav,1,1.6234
+In-the-Wild,28496.wav,1,-3.083908
+In-the-Wild,28497.wav,0,-4.253856
+In-the-Wild,28498.wav,1,0.725972
+In-the-Wild,28499.wav,1,-0.203924
+In-the-Wild,28500.wav,1,-0.079592
+In-the-Wild,28501.wav,1,-3.108587
+In-the-Wild,28502.wav,0,-0.857325
+In-the-Wild,28503.wav,1,-0.994668
+In-the-Wild,28504.wav,1,1.097352
+In-the-Wild,28505.wav,0,-3.060222
+In-the-Wild,28506.wav,0,-3.254621
+In-the-Wild,4473.wav,1,-1.091261
+In-the-Wild,4474.wav,1,-0.80576
+In-the-Wild,4475.wav,0,-0.800338
+In-the-Wild,4476.wav,1,-2.006596
+In-the-Wild,4477.wav,1,0.095521
+In-the-Wild,4478.wav,0,0.456807
+In-the-Wild,4479.wav,1,4.7748
+In-the-Wild,4480.wav,1,-3.825683
+In-the-Wild,4481.wav,0,-4.191621
+In-the-Wild,4482.wav,0,-2.369461
+In-the-Wild,4483.wav,1,-2.323183
+In-the-Wild,4484.wav,0,-1.057353
+In-the-Wild,4485.wav,1,-3.214877
+In-the-Wild,4486.wav,1,-4.846569
+In-the-Wild,4487.wav,1,-3.208563
+In-the-Wild,4488.wav,0,-4.45041
+In-the-Wild,4489.wav,1,1.119037
+In-the-Wild,4490.wav,1,-2.103837
+In-the-Wild,4491.wav,0,-0.700098
+In-the-Wild,4492.wav,1,-0.359505
+In-the-Wild,4493.wav,0,-2.121681
+In-the-Wild,4494.wav,1,-2.559218
+In-the-Wild,4495.wav,1,-3.351536
+In-the-Wild,4496.wav,1,-0.057272
+In-the-Wild,4497.wav,1,-0.271709
+In-the-Wild,4498.wav,0,-0.330123
+In-the-Wild,4499.wav,0,0.031469
+In-the-Wild,4500.wav,1,4.206322
+In-the-Wild,4501.wav,0,0.236315
+In-the-Wild,4502.wav,0,-3.365488
+In-the-Wild,4503.wav,1,-1.299997
+In-the-Wild,4504.wav,1,-3.224096
+In-the-Wild,4505.wav,1,0.250238
+In-the-Wild,4506.wav,0,-1.979634
+In-the-Wild,4507.wav,1,1.262536
+In-the-Wild,4508.wav,1,1.856543
+In-the-Wild,4509.wav,1,-4.680981
+In-the-Wild,4510.wav,1,-0.716099
+In-the-Wild,4511.wav,0,-0.756279
+In-the-Wild,4512.wav,1,-2.385323
+In-the-Wild,4513.wav,1,-2.213329
+In-the-Wild,4514.wav,0,-2.247727
+In-the-Wild,4515.wav,1,-3.141592
+In-the-Wild,4516.wav,1,-1.346934
+In-the-Wild,4517.wav,1,-1.336891
+In-the-Wild,4518.wav,0,-1.444557
+In-the-Wild,4519.wav,1,1.533147
+In-the-Wild,4520.wav,1,0.942171
+In-the-Wild,4521.wav,1,-1.867074
+In-the-Wild,4522.wav,1,3.007237
+In-the-Wild,4523.wav,1,-5.193265
+In-the-Wild,4524.wav,0,-0.763708
+In-the-Wild,4525.wav,0,-0.142967
+In-the-Wild,4526.wav,1,1.060746
+In-the-Wild,4527.wav,1,2.387411
+In-the-Wild,4528.wav,0,-2.178243
+In-the-Wild,4529.wav,1,0.08421
+In-the-Wild,4530.wav,0,-1.972998
+In-the-Wild,4531.wav,1,-2.259379
+In-the-Wild,4532.wav,0,-4.322988
+In-the-Wild,4533.wav,0,0.181452
+In-the-Wild,4534.wav,0,-1.424023
+In-the-Wild,4535.wav,0,-0.497554
+In-the-Wild,4536.wav,1,-2.04131
+In-the-Wild,4537.wav,1,3.02087
+In-the-Wild,4538.wav,0,-2.111159
+In-the-Wild,4539.wav,0,1.520117
+In-the-Wild,4540.wav,1,1.554472
+In-the-Wild,4541.wav,1,-0.328626
+In-the-Wild,4542.wav,1,-0.087029
+In-the-Wild,4543.wav,1,-0.963559
+In-the-Wild,4544.wav,1,-2.495772
+In-the-Wild,4545.wav,1,0.801107
+In-the-Wild,4546.wav,0,-0.265905
+In-the-Wild,4547.wav,1,-2.210305
+In-the-Wild,4548.wav,1,-0.006638
+In-the-Wild,4549.wav,0,-0.801181
+In-the-Wild,4550.wav,0,-1.296669
+In-the-Wild,4551.wav,1,-2.95773
+In-the-Wild,4552.wav,0,-0.687247
+In-the-Wild,4553.wav,1,2.120325
+In-the-Wild,4554.wav,1,-4.621938
+In-the-Wild,4555.wav,1,4.138053
+In-the-Wild,4556.wav,0,0.097883
+In-the-Wild,4557.wav,0,-3.910428
+In-the-Wild,4558.wav,0,-0.84044
+In-the-Wild,4559.wav,0,-1.866219
+In-the-Wild,4560.wav,1,1.371376
+In-the-Wild,4561.wav,1,2.757558
+In-the-Wild,4562.wav,1,-1.754689
+In-the-Wild,4563.wav,1,-4.226859
+In-the-Wild,4564.wav,0,-2.176805
+In-the-Wild,4565.wav,0,-0.320969
+In-the-Wild,4566.wav,0,-4.922595
+In-the-Wild,4567.wav,1,0.096101
+In-the-Wild,4568.wav,1,-0.609718
+In-the-Wild,4569.wav,1,0.753901
+In-the-Wild,4570.wav,0,-2.65906
+In-the-Wild,4571.wav,0,-0.705935
+In-the-Wild,4572.wav,0,1.250354
+In-the-Wild,30707.wav,1,-4.35465
+In-the-Wild,30708.wav,0,-0.044454
+In-the-Wild,30709.wav,0,-3.315745
+In-the-Wild,30710.wav,1,-3.092924
+In-the-Wild,30711.wav,0,-2.529333
+In-the-Wild,30712.wav,1,2.395425
+In-the-Wild,30713.wav,1,-2.473219
+In-the-Wild,30714.wav,1,-0.366772
+In-the-Wild,30715.wav,1,2.796124
+In-the-Wild,30716.wav,1,-1.597714
+In-the-Wild,30717.wav,1,-0.49141
+In-the-Wild,30718.wav,1,-0.693407
+In-the-Wild,30719.wav,0,-5.003606
+In-the-Wild,30720.wav,1,0.51686
+In-the-Wild,30721.wav,0,-1.587428
+In-the-Wild,30722.wav,0,-0.199539
+In-the-Wild,30723.wav,0,0.476175
+In-the-Wild,30724.wav,1,0.670972
+In-the-Wild,30725.wav,0,-3.033304
+In-the-Wild,30726.wav,1,-2.082201
+In-the-Wild,30727.wav,1,-2.92145
+In-the-Wild,30728.wav,0,-1.408308
+In-the-Wild,30729.wav,1,-1.009302
+In-the-Wild,30730.wav,0,0.018047
+In-the-Wild,30731.wav,1,-3.350469
+In-the-Wild,30732.wav,1,-0.034473
+In-the-Wild,30733.wav,1,0.591569
+In-the-Wild,30734.wav,1,-0.437945
+In-the-Wild,30735.wav,0,1.547179
+In-the-Wild,30736.wav,0,-2.234674
+In-the-Wild,30737.wav,1,-2.355261
+In-the-Wild,30738.wav,0,-2.71802
+In-the-Wild,30739.wav,1,-1.342097
+In-the-Wild,30740.wav,1,0.22404
+In-the-Wild,30741.wav,1,1.337023
+In-the-Wild,30742.wav,1,0.630403
+In-the-Wild,30743.wav,0,-4.313672
+In-the-Wild,30744.wav,1,0.50315
+In-the-Wild,30745.wav,1,0.525554
+In-the-Wild,30746.wav,0,-2.346916
+In-the-Wild,30747.wav,1,-2.516224
+In-the-Wild,30748.wav,1,-0.752432
+In-the-Wild,30749.wav,1,-2.963155
+In-the-Wild,30750.wav,1,-2.091895
+In-the-Wild,30751.wav,0,-2.598661
+In-the-Wild,30752.wav,1,2.267607
+In-the-Wild,30753.wav,0,-0.56845
+In-the-Wild,30754.wav,1,-0.508204
+In-the-Wild,30755.wav,0,-3.292148
+In-the-Wild,30756.wav,0,-0.590889
+In-the-Wild,30757.wav,1,-1.094976
+In-the-Wild,30758.wav,0,-2.051462
+In-the-Wild,30759.wav,1,-1.538145
+In-the-Wild,30760.wav,1,-1.039418
+In-the-Wild,30761.wav,0,2.532218
+In-the-Wild,30762.wav,0,-1.156663
+In-the-Wild,30763.wav,0,-0.76347
+In-the-Wild,30764.wav,1,1.744138
+In-the-Wild,30765.wav,1,3.363502
+In-the-Wild,30766.wav,1,-0.931996
+In-the-Wild,30767.wav,0,-2.733061
+In-the-Wild,30768.wav,0,-1.947331
+In-the-Wild,30769.wav,0,0.130689
+In-the-Wild,30770.wav,1,-2.630638
+In-the-Wild,30771.wav,1,-1.77879
+In-the-Wild,30772.wav,1,-0.047576
+In-the-Wild,30773.wav,1,-2.516458
+In-the-Wild,30774.wav,1,1.036604
+In-the-Wild,30775.wav,0,2.848024
+In-the-Wild,30776.wav,0,-5.01146
+In-the-Wild,30777.wav,0,-1.917911
+In-the-Wild,30778.wav,0,1.211504
+In-the-Wild,30779.wav,1,-1.347361
+In-the-Wild,30780.wav,1,-0.482704
+In-the-Wild,30781.wav,0,-1.62852
+In-the-Wild,30782.wav,1,-3.18098
+In-the-Wild,30783.wav,0,-3.790295
+In-the-Wild,30784.wav,0,-4.632868
+In-the-Wild,30785.wav,1,-2.355028
+In-the-Wild,30786.wav,1,-2.337204
+In-the-Wild,30787.wav,1,2.338289
+In-the-Wild,30788.wav,0,-1.267443
+In-the-Wild,30789.wav,1,0.180986
+In-the-Wild,30790.wav,0,2.489804
+In-the-Wild,30791.wav,1,-1.824854
+In-the-Wild,30792.wav,0,-3.13851
+In-the-Wild,30793.wav,1,-2.457924
+In-the-Wild,30794.wav,1,-2.905196
+In-the-Wild,30795.wav,1,-4.735875
+In-the-Wild,30796.wav,1,-2.859372
+In-the-Wild,30797.wav,0,-0.638179
+In-the-Wild,30798.wav,1,-3.963384
+In-the-Wild,30799.wav,1,1.352257
+In-the-Wild,30800.wav,0,-0.911798
+In-the-Wild,30801.wav,0,-0.814954
+In-the-Wild,30802.wav,1,-4.26651
+In-the-Wild,30803.wav,1,1.530765
+In-the-Wild,30804.wav,1,-3.658983
+In-the-Wild,30805.wav,1,-4.313649
+In-the-Wild,30806.wav,0,-1.938571
+In-the-Wild,21963.wav,0,1.812385
+In-the-Wild,21964.wav,1,-2.54432
+In-the-Wild,21965.wav,0,-1.186751
+In-the-Wild,21966.wav,0,-2.883614
+In-the-Wild,21967.wav,1,-2.93623
+In-the-Wild,21968.wav,0,-1.402611
+In-the-Wild,21969.wav,0,0.322628
+In-the-Wild,21970.wav,1,-2.144342
+In-the-Wild,21971.wav,0,-0.790423
+In-the-Wild,21972.wav,1,-1.45836
+In-the-Wild,21973.wav,1,-3.960874
+In-the-Wild,21974.wav,1,-2.685498
+In-the-Wild,21975.wav,1,1.243639
+In-the-Wild,21976.wav,1,0.773044
+In-the-Wild,21977.wav,1,-5.444989
+In-the-Wild,21978.wav,0,0.025545
+In-the-Wild,21979.wav,1,-1.2041
+In-the-Wild,21980.wav,0,-0.80273
+In-the-Wild,21981.wav,1,2.750645
+In-the-Wild,21982.wav,0,-1.342283
+In-the-Wild,21983.wav,0,-5.844275
+In-the-Wild,21984.wav,1,-1.88935
+In-the-Wild,21985.wav,1,-1.203217
+In-the-Wild,21986.wav,1,0.220465
+In-the-Wild,21987.wav,1,-0.002578
+In-the-Wild,21988.wav,1,-0.494747
+In-the-Wild,21989.wav,1,-2.986099
+In-the-Wild,21990.wav,1,-4.215461
+In-the-Wild,21991.wav,1,0.265189
+In-the-Wild,21992.wav,1,1.223668
+In-the-Wild,21993.wav,0,-2.50688
+In-the-Wild,21994.wav,0,-1.243838
+In-the-Wild,21995.wav,0,-1.737285
+In-the-Wild,21996.wav,0,-0.381004
+In-the-Wild,21997.wav,1,1.472506
+In-the-Wild,21998.wav,0,-2.679735
+In-the-Wild,21999.wav,1,-1.605992
+In-the-Wild,22000.wav,1,-1.237384
+In-the-Wild,22001.wav,1,-0.48389
+In-the-Wild,22002.wav,1,-3.106147
+In-the-Wild,22003.wav,1,-3.213232
+In-the-Wild,22004.wav,1,2.5609
+In-the-Wild,22005.wav,1,-1.729485
+In-the-Wild,22006.wav,1,-3.219363
+In-the-Wild,22007.wav,0,-1.430753
+In-the-Wild,22008.wav,1,-5.374247
+In-the-Wild,22009.wav,1,0.258977
+In-the-Wild,22010.wav,0,-0.604079
+In-the-Wild,22011.wav,1,-4.472414
+In-the-Wild,22012.wav,0,-1.449326
+In-the-Wild,22013.wav,0,-1.956206
+In-the-Wild,22014.wav,1,4.517797
+In-the-Wild,22015.wav,1,4.514576
+In-the-Wild,22016.wav,1,-2.412684
+In-the-Wild,22017.wav,1,1.257621
+In-the-Wild,22018.wav,1,3.172683
+In-the-Wild,22019.wav,0,-0.597427
+In-the-Wild,22020.wav,0,-3.482956
+In-the-Wild,22021.wav,0,-2.555366
+In-the-Wild,22022.wav,0,1.691247
+In-the-Wild,22023.wav,1,0.871387
+In-the-Wild,22024.wav,1,1.93462
+In-the-Wild,22025.wav,0,-0.925083
+In-the-Wild,22026.wav,1,0.136327
+In-the-Wild,22027.wav,1,0.82549
+In-the-Wild,22028.wav,1,-5.684694
+In-the-Wild,22029.wav,0,-0.665828
+In-the-Wild,22030.wav,1,2.78465
+In-the-Wild,22031.wav,0,-4.28345
+In-the-Wild,22032.wav,0,-0.602972
+In-the-Wild,22033.wav,1,0.057843
+In-the-Wild,22034.wav,0,-4.056769
+In-the-Wild,22035.wav,1,-1.335819
+In-the-Wild,22036.wav,0,-2.170354
+In-the-Wild,22037.wav,0,-4.065845
+In-the-Wild,22038.wav,1,-2.011086
+In-the-Wild,22039.wav,1,-3.483834
+In-the-Wild,22040.wav,0,1.70003
+In-the-Wild,22041.wav,1,1.22028
+In-the-Wild,22042.wav,1,2.374485
+In-the-Wild,22043.wav,1,2.947136
+In-the-Wild,22044.wav,1,2.081557
+In-the-Wild,22045.wav,0,-0.379116
+In-the-Wild,22046.wav,0,-3.949586
+In-the-Wild,22047.wav,1,1.388505
+In-the-Wild,22048.wav,1,-2.796737
+In-the-Wild,22049.wav,1,-1.625367
+In-the-Wild,22050.wav,0,-2.691648
+In-the-Wild,22051.wav,1,-0.144477
+In-the-Wild,22052.wav,1,-1.872474
+In-the-Wild,22053.wav,1,1.160217
+In-the-Wild,22054.wav,1,-2.70942
+In-the-Wild,22055.wav,0,-1.204022
+In-the-Wild,22056.wav,1,-2.874972
+In-the-Wild,22057.wav,0,-3.888883
+In-the-Wild,22058.wav,1,-3.784911
+In-the-Wild,22059.wav,1,1.331087
+In-the-Wild,22060.wav,1,-0.286917
+In-the-Wild,22061.wav,1,-5.938902
+In-the-Wild,22062.wav,0,0.23391
+In-the-Wild,1600.wav,1,-0.101262
+In-the-Wild,1601.wav,1,3.009596
+In-the-Wild,1602.wav,0,-1.610887
+In-the-Wild,1603.wav,0,-0.224915
+In-the-Wild,1604.wav,0,-0.769558
+In-the-Wild,1605.wav,1,-1.476686
+In-the-Wild,1606.wav,1,1.587283
+In-the-Wild,1607.wav,1,-1.95189
+In-the-Wild,1608.wav,1,0.323118
+In-the-Wild,1609.wav,0,-0.45442
+In-the-Wild,1610.wav,0,-2.229273
+In-the-Wild,1611.wav,1,0.28645
+In-the-Wild,1612.wav,1,0.057733
+In-the-Wild,1613.wav,0,0.370581
+In-the-Wild,1614.wav,0,-4.090236
+In-the-Wild,1615.wav,1,-3.790911
+In-the-Wild,1616.wav,1,2.008984
+In-the-Wild,1617.wav,1,-3.35536
+In-the-Wild,1618.wav,1,0.789986
+In-the-Wild,1619.wav,1,-0.681283
+In-the-Wild,1620.wav,1,-4.17018
+In-the-Wild,1621.wav,1,-2.926903
+In-the-Wild,1622.wav,1,-2.913246
+In-the-Wild,1623.wav,1,-0.483979
+In-the-Wild,1624.wav,1,-0.873947
+In-the-Wild,1625.wav,1,-3.789081
+In-the-Wild,1626.wav,1,-3.414373
+In-the-Wild,1627.wav,0,0.217522
+In-the-Wild,1628.wav,1,0.862985
+In-the-Wild,1629.wav,1,-2.180052
+In-the-Wild,1630.wav,0,-2.134056
+In-the-Wild,1631.wav,1,-2.748096
+In-the-Wild,1632.wav,0,2.029907
+In-the-Wild,1633.wav,0,-3.075039
+In-the-Wild,1634.wav,0,0.651142
+In-the-Wild,1635.wav,0,-1.865259
+In-the-Wild,1636.wav,1,-0.097003
+In-the-Wild,1637.wav,0,-1.479208
+In-the-Wild,1638.wav,0,-0.040552
+In-the-Wild,1639.wav,0,-3.356559
+In-the-Wild,1640.wav,1,1.991888
+In-the-Wild,1641.wav,1,2.71172
+In-the-Wild,1642.wav,0,0.045281
+In-the-Wild,1643.wav,0,-2.186844
+In-the-Wild,1644.wav,0,-0.919807
+In-the-Wild,1645.wav,1,-1.842055
+In-the-Wild,1646.wav,1,-0.708684
+In-the-Wild,1647.wav,0,-0.854464
+In-the-Wild,1648.wav,0,1.098605
+In-the-Wild,1649.wav,1,0.531173
+In-the-Wild,1650.wav,0,-1.722481
+In-the-Wild,1651.wav,1,-1.466635
+In-the-Wild,1652.wav,1,2.353634
+In-the-Wild,1653.wav,1,1.148952
+In-the-Wild,1654.wav,1,-2.777521
+In-the-Wild,1655.wav,0,-1.809055
+In-the-Wild,1656.wav,0,-2.601446
+In-the-Wild,1657.wav,1,2.788902
+In-the-Wild,1658.wav,1,-0.93188
+In-the-Wild,1659.wav,1,0.893268
+In-the-Wild,1660.wav,1,-0.247816
+In-the-Wild,1661.wav,1,-1.502039
+In-the-Wild,1662.wav,1,-4.817409
+In-the-Wild,1663.wav,1,-2.206628
+In-the-Wild,1664.wav,0,-2.17304
+In-the-Wild,1665.wav,1,1.143276
+In-the-Wild,1666.wav,1,-1.582728
+In-the-Wild,1667.wav,1,-2.679045
+In-the-Wild,1668.wav,1,0.606236
+In-the-Wild,1669.wav,1,2.483533
+In-the-Wild,1670.wav,0,-0.666547
+In-the-Wild,1671.wav,1,6.495118
+In-the-Wild,1672.wav,1,0.51178
+In-the-Wild,1673.wav,1,-0.980483
+In-the-Wild,1674.wav,0,-0.589335
+In-the-Wild,1675.wav,1,-2.336495
+In-the-Wild,1676.wav,1,0.026097
+In-the-Wild,1677.wav,1,-2.618166
+In-the-Wild,1678.wav,1,-1.288046
+In-the-Wild,1679.wav,0,-1.560367
+In-the-Wild,1680.wav,1,2.848409
+In-the-Wild,1681.wav,1,3.513418
+In-the-Wild,1682.wav,1,-4.554958
+In-the-Wild,1683.wav,1,-1.403161
+In-the-Wild,1684.wav,1,-2.437078
+In-the-Wild,1685.wav,1,3.973503
+In-the-Wild,1686.wav,1,2.38834
+In-the-Wild,1687.wav,0,-2.15203
+In-the-Wild,1688.wav,0,-3.076315
+In-the-Wild,1689.wav,1,1.227987
+In-the-Wild,1690.wav,1,3.609914
+In-the-Wild,1691.wav,1,-0.905257
+In-the-Wild,1692.wav,1,-0.101656
+In-the-Wild,1693.wav,1,2.684571
+In-the-Wild,1694.wav,0,-1.513283
+In-the-Wild,1695.wav,0,-0.864282
+In-the-Wild,1696.wav,1,-0.952343
+In-the-Wild,1697.wav,0,-4.357893
+In-the-Wild,1698.wav,0,1.862843
+In-the-Wild,1699.wav,0,-1.610948
+In-the-Wild,1500.wav,1,-1.113614
+In-the-Wild,1501.wav,1,1.344057
+In-the-Wild,1502.wav,1,-1.789416
+In-the-Wild,1503.wav,0,-2.269496
+In-the-Wild,1504.wav,1,-3.268928
+In-the-Wild,1505.wav,1,-1.902708
+In-the-Wild,1506.wav,1,-0.274243
+In-the-Wild,1507.wav,1,-0.384369
+In-the-Wild,1508.wav,0,1.23526
+In-the-Wild,1509.wav,1,-0.068334
+In-the-Wild,1510.wav,0,-2.117118
+In-the-Wild,1511.wav,1,-0.334405
+In-the-Wild,1512.wav,0,-1.159956
+In-the-Wild,1513.wav,1,1.233523
+In-the-Wild,1514.wav,1,0.504735
+In-the-Wild,1515.wav,0,0.784097
+In-the-Wild,1516.wav,0,0.145474
+In-the-Wild,1517.wav,0,-0.037493
+In-the-Wild,1518.wav,1,-5.254899
+In-the-Wild,1519.wav,1,-0.341962
+In-the-Wild,1520.wav,0,2.553872
+In-the-Wild,1521.wav,0,-1.403241
+In-the-Wild,1522.wav,0,-3.732673
+In-the-Wild,1523.wav,1,-3.215877
+In-the-Wild,1524.wav,0,-2.892857
+In-the-Wild,1525.wav,1,2.945981
+In-the-Wild,1526.wav,1,-1.903799
+In-the-Wild,1527.wav,0,-2.693495
+In-the-Wild,1528.wav,0,1.282844
+In-the-Wild,1529.wav,1,1.424492
+In-the-Wild,1530.wav,0,-0.987602
+In-the-Wild,1531.wav,1,-1.757904
+In-the-Wild,1532.wav,0,-2.595374
+In-the-Wild,1533.wav,0,-4.851828
+In-the-Wild,1534.wav,0,-1.407365
+In-the-Wild,1535.wav,0,-0.890866
+In-the-Wild,1536.wav,0,-3.759224
+In-the-Wild,1537.wav,0,1.510234
+In-the-Wild,1538.wav,0,-1.142488
+In-the-Wild,1539.wav,0,-1.355067
+In-the-Wild,1540.wav,1,-1.80037
+In-the-Wild,1541.wav,1,-1.69031
+In-the-Wild,1542.wav,1,-0.558598
+In-the-Wild,1543.wav,0,0.391286
+In-the-Wild,1544.wav,1,-1.895446
+In-the-Wild,1545.wav,1,2.017528
+In-the-Wild,1546.wav,0,-4.360236
+In-the-Wild,1547.wav,1,-3.86267
+In-the-Wild,1548.wav,0,-2.663271
+In-the-Wild,1549.wav,1,-1.323883
+In-the-Wild,1550.wav,0,-2.309439
+In-the-Wild,1551.wav,1,-6.162799
+In-the-Wild,1552.wav,1,-2.963287
+In-the-Wild,1553.wav,0,-4.187496
+In-the-Wild,1554.wav,0,-3.079838
+In-the-Wild,1555.wav,0,0.563975
+In-the-Wild,1556.wav,0,0.195321
+In-the-Wild,1557.wav,1,-1.716572
+In-the-Wild,1558.wav,1,1.419015
+In-the-Wild,1559.wav,0,-1.309674
+In-the-Wild,1560.wav,0,-1.558547
+In-the-Wild,1561.wav,0,-0.407543
+In-the-Wild,1562.wav,1,0.162561
+In-the-Wild,1563.wav,1,1.310474
+In-the-Wild,1564.wav,1,-1.766145
+In-the-Wild,1565.wav,1,2.414333
+In-the-Wild,1566.wav,1,0.78992
+In-the-Wild,1567.wav,0,-2.297593
+In-the-Wild,1568.wav,1,-3.0635
+In-the-Wild,1569.wav,0,-2.800853
+In-the-Wild,1570.wav,1,-2.538216
+In-the-Wild,1571.wav,1,-0.501929
+In-the-Wild,1572.wav,1,-0.4816
+In-the-Wild,1573.wav,1,-3.999566
+In-the-Wild,1574.wav,0,-3.985907
+In-the-Wild,1575.wav,0,-0.591976
+In-the-Wild,1576.wav,0,-2.161818
+In-the-Wild,1577.wav,1,2.801449
+In-the-Wild,1578.wav,1,-3.688176
+In-the-Wild,1579.wav,1,-1.415648
+In-the-Wild,1580.wav,1,0.61094
+In-the-Wild,1581.wav,1,-2.857865
+In-the-Wild,1582.wav,1,-3.404567
+In-the-Wild,1583.wav,0,-1.728518
+In-the-Wild,1584.wav,1,2.485717
+In-the-Wild,1585.wav,1,0.859663
+In-the-Wild,1586.wav,0,-3.982206
+In-the-Wild,1587.wav,1,-6.337923
+In-the-Wild,1588.wav,1,-1.484498
+In-the-Wild,1589.wav,1,0.669499
+In-the-Wild,1590.wav,1,-3.241904
+In-the-Wild,1591.wav,1,-1.466361
+In-the-Wild,1592.wav,0,-4.712554
+In-the-Wild,1593.wav,1,-0.695369
+In-the-Wild,1594.wav,1,0.036233
+In-the-Wild,1595.wav,1,-1.951573
+In-the-Wild,1596.wav,1,1.108712
+In-the-Wild,1597.wav,1,0.065116
+In-the-Wild,1598.wav,0,-1.532493
+In-the-Wild,1599.wav,1,-5.090868
+In-the-Wild,4773.wav,1,-0.141579
+In-the-Wild,4774.wav,1,-0.44949
+In-the-Wild,4775.wav,1,1.44844
+In-the-Wild,4776.wav,1,-3.668235
+In-the-Wild,4777.wav,1,-5.111256
+In-the-Wild,4778.wav,1,-1.182274
+In-the-Wild,4779.wav,1,-0.926608
+In-the-Wild,4780.wav,0,0.443119
+In-the-Wild,4781.wav,1,0.327298
+In-the-Wild,4782.wav,0,-5.211005
+In-the-Wild,4783.wav,1,1.057415
+In-the-Wild,4784.wav,1,-0.515264
+In-the-Wild,4785.wav,0,-0.765081
+In-the-Wild,4786.wav,0,1.168831
+In-the-Wild,4787.wav,0,-3.847573
+In-the-Wild,4788.wav,1,-1.328276
+In-the-Wild,4789.wav,1,0.709154
+In-the-Wild,4790.wav,1,0.068639
+In-the-Wild,4791.wav,1,1.791822
+In-the-Wild,4792.wav,1,-3.213137
+In-the-Wild,4793.wav,1,-1.969366
+In-the-Wild,4794.wav,1,3.110723
+In-the-Wild,4795.wav,1,-1.865812
+In-the-Wild,4796.wav,1,-0.579656
+In-the-Wild,4797.wav,1,-2.349961
+In-the-Wild,4798.wav,0,2.466653
+In-the-Wild,4799.wav,0,-5.166495
+In-the-Wild,4800.wav,1,-1.657955
+In-the-Wild,4801.wav,1,-5.034894
+In-the-Wild,4802.wav,0,1.498275
+In-the-Wild,4803.wav,1,1.049692
+In-the-Wild,4804.wav,1,1.634104
+In-the-Wild,4805.wav,0,0.386147
+In-the-Wild,4806.wav,0,-2.689792
+In-the-Wild,4807.wav,0,-1.820866
+In-the-Wild,4808.wav,0,0.578366
+In-the-Wild,4809.wav,0,-1.727257
+In-the-Wild,4810.wav,1,2.573346
+In-the-Wild,4811.wav,1,3.178119
+In-the-Wild,4812.wav,0,-3.591764
+In-the-Wild,4813.wav,0,-2.975961
+In-the-Wild,4814.wav,1,1.554064
+In-the-Wild,4815.wav,0,-3.925253
+In-the-Wild,4816.wav,1,-1.094013
+In-the-Wild,4817.wav,1,2.315728
+In-the-Wild,4818.wav,0,-0.564645
+In-the-Wild,4819.wav,1,1.225886
+In-the-Wild,4820.wav,1,1.466816
+In-the-Wild,4821.wav,1,-3.777314
+In-the-Wild,4822.wav,0,-0.055346
+In-the-Wild,4823.wav,0,-3.083004
+In-the-Wild,4824.wav,1,1.835363
+In-the-Wild,4825.wav,1,0.332054
+In-the-Wild,4826.wav,0,-4.612746
+In-the-Wild,4827.wav,1,-2.744533
+In-the-Wild,4828.wav,1,-0.029026
+In-the-Wild,4829.wav,1,-0.105985
+In-the-Wild,4830.wav,1,-0.625696
+In-the-Wild,4831.wav,1,-1.766348
+In-the-Wild,4832.wav,0,-3.19324
+In-the-Wild,4833.wav,1,0.513133
+In-the-Wild,4834.wav,1,-1.334739
+In-the-Wild,4835.wav,0,-1.655589
+In-the-Wild,4836.wav,0,-1.792723
+In-the-Wild,4837.wav,1,2.933916
+In-the-Wild,4838.wav,0,-2.052485
+In-the-Wild,4839.wav,1,1.38996
+In-the-Wild,4840.wav,0,-1.169193
+In-the-Wild,4841.wav,1,-0.940571
+In-the-Wild,4842.wav,1,-0.177654
+In-the-Wild,4843.wav,1,0.703767
+In-the-Wild,4844.wav,0,-3.299279
+In-the-Wild,4845.wav,0,-1.759145
+In-the-Wild,4846.wav,1,2.151196
+In-the-Wild,4847.wav,1,1.838842
+In-the-Wild,4848.wav,1,-2.054347
+In-the-Wild,4849.wav,1,-3.574728
+In-the-Wild,4850.wav,1,-0.343962
+In-the-Wild,4851.wav,1,-2.964866
+In-the-Wild,4852.wav,1,-2.067696
+In-the-Wild,4853.wav,1,-3.442144
+In-the-Wild,4854.wav,1,-0.247465
+In-the-Wild,4855.wav,0,-0.200466
+In-the-Wild,4856.wav,0,-3.676041
+In-the-Wild,4857.wav,1,-1.855841
+In-the-Wild,4858.wav,1,0.790026
+In-the-Wild,4859.wav,1,2.448198
+In-the-Wild,4860.wav,0,-3.702048
+In-the-Wild,4861.wav,1,-1.38814
+In-the-Wild,4862.wav,1,0.425109
+In-the-Wild,4863.wav,1,-1.081046
+In-the-Wild,4864.wav,0,-4.539646
+In-the-Wild,4865.wav,1,-1.085153
+In-the-Wild,4866.wav,1,-0.912728
+In-the-Wild,4867.wav,1,2.785743
+In-the-Wild,4868.wav,0,-1.075884
+In-the-Wild,4869.wav,1,1.000146
+In-the-Wild,4870.wav,0,0.888937
+In-the-Wild,4871.wav,1,-4.10225
+In-the-Wild,4872.wav,1,0.962692
+In-the-Wild,11246.wav,0,0.090568
+In-the-Wild,11247.wav,0,-3.141078
+In-the-Wild,11248.wav,1,-0.326679
+In-the-Wild,11249.wav,1,-0.115174
+In-the-Wild,11250.wav,0,-5.649105
+In-the-Wild,11251.wav,1,-0.345891
+In-the-Wild,11252.wav,0,1.333675
+In-the-Wild,11253.wav,1,-0.128151
+In-the-Wild,11254.wav,1,-2.079916
+In-the-Wild,11255.wav,1,-1.616136
+In-the-Wild,11256.wav,1,-1.38828
+In-the-Wild,11257.wav,1,1.961597
+In-the-Wild,11258.wav,0,-3.69753
+In-the-Wild,11259.wav,1,-3.389325
+In-the-Wild,11260.wav,0,-0.810406
+In-the-Wild,11261.wav,0,-0.649816
+In-the-Wild,11262.wav,1,-7.64739
+In-the-Wild,11263.wav,1,-0.694405
+In-the-Wild,11264.wav,1,-1.970894
+In-the-Wild,11265.wav,1,-4.780001
+In-the-Wild,11266.wav,1,-0.345009
+In-the-Wild,11267.wav,1,-0.775811
+In-the-Wild,11268.wav,1,-3.886009
+In-the-Wild,11269.wav,0,-2.329118
+In-the-Wild,11270.wav,0,-1.094542
+In-the-Wild,11271.wav,1,-5.839962
+In-the-Wild,11272.wav,0,-4.757079
+In-the-Wild,11273.wav,0,-1.069361
+In-the-Wild,11274.wav,0,-4.103022
+In-the-Wild,11275.wav,1,-2.090683
+In-the-Wild,11276.wav,0,-3.69634
+In-the-Wild,11277.wav,0,-1.139507
+In-the-Wild,11278.wav,1,-5.450734
+In-the-Wild,11279.wav,0,-1.521989
+In-the-Wild,11280.wav,1,1.105532
+In-the-Wild,11281.wav,1,-1.763556
+In-the-Wild,11282.wav,0,0.830467
+In-the-Wild,11283.wav,0,-4.384302
+In-the-Wild,11284.wav,0,-4.678946
+In-the-Wild,11285.wav,0,0.275946
+In-the-Wild,11286.wav,0,-3.441117
+In-the-Wild,11287.wav,0,-1.132952
+In-the-Wild,11288.wav,0,-1.301676
+In-the-Wild,11289.wav,0,0.912949
+In-the-Wild,11290.wav,0,-1.709191
+In-the-Wild,11291.wav,1,-1.71141
+In-the-Wild,11292.wav,1,-2.917998
+In-the-Wild,11293.wav,0,1.273558
+In-the-Wild,11294.wav,1,-1.541178
+In-the-Wild,11295.wav,1,-1.039193
+In-the-Wild,11296.wav,0,-2.756122
+In-the-Wild,11297.wav,1,-2.675678
+In-the-Wild,11298.wav,1,1.79461
+In-the-Wild,11299.wav,0,-2.98175
+In-the-Wild,11300.wav,1,-3.807733
+In-the-Wild,11301.wav,1,-1.244453
+In-the-Wild,11302.wav,1,-2.148443
+In-the-Wild,11303.wav,0,-3.84735
+In-the-Wild,11304.wav,0,-2.237859
+In-the-Wild,11305.wav,0,-0.318802
+In-the-Wild,11306.wav,0,-4.995949
+In-the-Wild,11307.wav,1,-3.561105
+In-the-Wild,11308.wav,1,-0.39548
+In-the-Wild,11309.wav,1,-0.018058
+In-the-Wild,11310.wav,0,-1.180009
+In-the-Wild,11311.wav,0,-2.669875
+In-the-Wild,11312.wav,1,-2.536314
+In-the-Wild,11313.wav,1,-0.520176
+In-the-Wild,11314.wav,1,-4.340062
+In-the-Wild,11315.wav,1,-3.706911
+In-the-Wild,11316.wav,0,-3.865477
+In-the-Wild,11317.wav,0,2.15463
+In-the-Wild,11318.wav,1,1.069442
+In-the-Wild,11319.wav,1,1.33494
+In-the-Wild,11320.wav,0,-2.920308
+In-the-Wild,11321.wav,0,-2.793037
+In-the-Wild,11322.wav,1,-2.654462
+In-the-Wild,11323.wav,0,1.332016
+In-the-Wild,11324.wav,1,-1.70907
+In-the-Wild,11325.wav,1,-1.73676
+In-the-Wild,11326.wav,1,3.796676
+In-the-Wild,11327.wav,1,-4.183643
+In-the-Wild,11328.wav,1,-1.605012
+In-the-Wild,11329.wav,1,3.099959
+In-the-Wild,11330.wav,1,-6.022854
+In-the-Wild,11331.wav,0,-2.865665
+In-the-Wild,11332.wav,1,-1.597077
+In-the-Wild,11333.wav,0,-1.130498
+In-the-Wild,11334.wav,1,2.912053
+In-the-Wild,11335.wav,1,1.469281
+In-the-Wild,11336.wav,1,-2.1321
+In-the-Wild,11337.wav,0,-1.18716
+In-the-Wild,11338.wav,1,-1.021424
+In-the-Wild,11339.wav,0,-1.634418
+In-the-Wild,11340.wav,0,-2.267653
+In-the-Wild,11341.wav,1,-0.105052
+In-the-Wild,11342.wav,0,-3.368246
+In-the-Wild,11343.wav,1,-2.099983
+In-the-Wild,11344.wav,1,-0.333472
+In-the-Wild,11345.wav,0,0.446906
+In-the-Wild,12119.wav,0,-3.447169
+In-the-Wild,12120.wav,0,-3.542073
+In-the-Wild,12121.wav,0,-1.753184
+In-the-Wild,12122.wav,1,0.370203
+In-the-Wild,12123.wav,1,2.43221
+In-the-Wild,12124.wav,0,-2.277884
+In-the-Wild,12125.wav,1,-5.328515
+In-the-Wild,12126.wav,1,1.513702
+In-the-Wild,12127.wav,1,0.549423
+In-the-Wild,12128.wav,0,-1.927258
+In-the-Wild,12129.wav,1,2.037312
+In-the-Wild,12130.wav,1,-1.73794
+In-the-Wild,12131.wav,0,-2.78086
+In-the-Wild,12132.wav,1,-1.68099
+In-the-Wild,12133.wav,1,-0.802813
+In-the-Wild,12134.wav,1,1.320002
+In-the-Wild,12135.wav,1,3.363441
+In-the-Wild,12136.wav,1,-2.843851
+In-the-Wild,12137.wav,0,-3.501309
+In-the-Wild,12138.wav,1,-1.663625
+In-the-Wild,12139.wav,1,-1.406368
+In-the-Wild,12140.wav,0,-3.204948
+In-the-Wild,12141.wav,1,-1.764395
+In-the-Wild,12142.wav,0,0.180734
+In-the-Wild,12143.wav,1,-3.182669
+In-the-Wild,12144.wav,1,-2.723454
+In-the-Wild,12145.wav,0,0.049189
+In-the-Wild,12146.wav,1,-2.983692
+In-the-Wild,12147.wav,1,-2.211233
+In-the-Wild,12148.wav,1,-0.350914
+In-the-Wild,12149.wav,1,-1.258552
+In-the-Wild,12150.wav,1,1.209843
+In-the-Wild,12151.wav,1,-0.652596
+In-the-Wild,12152.wav,0,0.344146
+In-the-Wild,12153.wav,1,-1.159365
+In-the-Wild,12154.wav,0,-3.42039
+In-the-Wild,12155.wav,1,-1.759019
+In-the-Wild,12156.wav,0,-1.903985
+In-the-Wild,12157.wav,0,-3.460405
+In-the-Wild,12158.wav,1,-0.917653
+In-the-Wild,12159.wav,0,-0.592888
+In-the-Wild,12160.wav,1,0.069219
+In-the-Wild,12161.wav,1,-1.374151
+In-the-Wild,12162.wav,1,-3.079784
+In-the-Wild,12163.wav,1,-1.04508
+In-the-Wild,12164.wav,1,1.296448
+In-the-Wild,12165.wav,1,-7.362626
+In-the-Wild,12166.wav,0,-3.805849
+In-the-Wild,12167.wav,0,-2.088881
+In-the-Wild,12168.wav,0,0.751231
+In-the-Wild,12169.wav,0,-1.444884
+In-the-Wild,12170.wav,1,-5.691155
+In-the-Wild,12171.wav,1,-3.349498
+In-the-Wild,12172.wav,1,0.370001
+In-the-Wild,12173.wav,1,-0.347308
+In-the-Wild,12174.wav,1,-2.922344
+In-the-Wild,12175.wav,1,3.203547
+In-the-Wild,12176.wav,0,-2.326961
+In-the-Wild,12177.wav,1,-0.155562
+In-the-Wild,12178.wav,0,-2.256091
+In-the-Wild,12179.wav,0,-2.23593
+In-the-Wild,12180.wav,1,-0.146502
+In-the-Wild,12181.wav,1,-1.618332
+In-the-Wild,12182.wav,1,-1.68922
+In-the-Wild,12183.wav,1,0.886563
+In-the-Wild,12184.wav,1,0.000252
+In-the-Wild,12185.wav,0,-2.319727
+In-the-Wild,12186.wav,1,4.273905
+In-the-Wild,12187.wav,1,-1.005857
+In-the-Wild,12188.wav,1,-1.013125
+In-the-Wild,12189.wav,1,2.02
+In-the-Wild,12190.wav,0,-0.563208
+In-the-Wild,12191.wav,1,3.849185
+In-the-Wild,12192.wav,1,1.444456
+In-the-Wild,12193.wav,0,-4.001812
+In-the-Wild,12194.wav,0,-1.779673
+In-the-Wild,12195.wav,1,-4.092817
+In-the-Wild,12196.wav,1,2.152935
+In-the-Wild,12197.wav,1,-3.5091
+In-the-Wild,12198.wav,1,-2.156065
+In-the-Wild,12199.wav,1,0.260994
+In-the-Wild,12200.wav,1,-1.127273
+In-the-Wild,12201.wav,1,-5.024619
+In-the-Wild,12202.wav,0,-2.535058
+In-the-Wild,12203.wav,0,-0.791266
+In-the-Wild,12204.wav,0,-1.094541
+In-the-Wild,12205.wav,0,2.465792
+In-the-Wild,12206.wav,1,-5.257753
+In-the-Wild,12207.wav,0,-1.484274
+In-the-Wild,12208.wav,1,-3.734261
+In-the-Wild,12209.wav,1,-1.064103
+In-the-Wild,12210.wav,1,0.900591
+In-the-Wild,12211.wav,0,-0.890686
+In-the-Wild,12212.wav,1,-2.676769
+In-the-Wild,12213.wav,1,-2.62378
+In-the-Wild,12214.wav,1,-2.626848
+In-the-Wild,12215.wav,1,-3.670532
+In-the-Wild,12216.wav,0,-1.136865
+In-the-Wild,12217.wav,1,-4.013359
+In-the-Wild,12218.wav,1,0.1605
+In-the-Wild,26235.wav,1,-2.469322
+In-the-Wild,26236.wav,1,0.132729
+In-the-Wild,26237.wav,0,-2.311635
+In-the-Wild,26238.wav,0,-1.600118
+In-the-Wild,26239.wav,1,2.615021
+In-the-Wild,26240.wav,1,-1.291653
+In-the-Wild,26241.wav,1,3.34366
+In-the-Wild,26242.wav,1,-2.349605
+In-the-Wild,26243.wav,1,-2.555142
+In-the-Wild,26244.wav,1,0.870718
+In-the-Wild,26245.wav,0,-1.36584
+In-the-Wild,26246.wav,1,-3.658215
+In-the-Wild,26247.wav,0,-2.311903
+In-the-Wild,26248.wav,1,0.455762
+In-the-Wild,26249.wav,1,1.384414
+In-the-Wild,26250.wav,1,-2.993754
+In-the-Wild,26251.wav,1,-3.106771
+In-the-Wild,26252.wav,1,1.389254
+In-the-Wild,26253.wav,1,0.639726
+In-the-Wild,26254.wav,1,-3.062951
+In-the-Wild,26255.wav,1,-2.869971
+In-the-Wild,26256.wav,1,2.274125
+In-the-Wild,26257.wav,1,-0.038653
+In-the-Wild,26258.wav,1,-5.821576
+In-the-Wild,26259.wav,1,0.535803
+In-the-Wild,26260.wav,1,-1.203682
+In-the-Wild,26261.wav,0,-2.689636
+In-the-Wild,26262.wav,0,-4.297966
+In-the-Wild,26263.wav,1,1.335126
+In-the-Wild,26264.wav,1,-1.767772
+In-the-Wild,26265.wav,1,-3.86561
+In-the-Wild,26266.wav,0,-3.827042
+In-the-Wild,26267.wav,1,-2.761097
+In-the-Wild,26268.wav,1,-0.607473
+In-the-Wild,26269.wav,0,-2.655153
+In-the-Wild,26270.wav,1,1.904382
+In-the-Wild,26271.wav,1,3.157697
+In-the-Wild,26272.wav,1,-3.135177
+In-the-Wild,26273.wav,1,-1.178561
+In-the-Wild,26274.wav,1,-1.860277
+In-the-Wild,26275.wav,0,-1.557563
+In-the-Wild,26276.wav,0,0.050095
+In-the-Wild,26277.wav,1,-2.707299
+In-the-Wild,26278.wav,1,-3.111258
+In-the-Wild,26279.wav,0,-6.587811
+In-the-Wild,26280.wav,1,-1.323109
+In-the-Wild,26281.wav,1,-2.829637
+In-the-Wild,26282.wav,1,-3.688224
+In-the-Wild,26283.wav,1,-0.724924
+In-the-Wild,26284.wav,0,1.383392
+In-the-Wild,26285.wav,1,-3.55274
+In-the-Wild,26286.wav,1,-0.050745
+In-the-Wild,26287.wav,0,-1.466475
+In-the-Wild,26288.wav,1,-5.095196
+In-the-Wild,26289.wav,1,-1.728284
+In-the-Wild,26290.wav,1,1.845478
+In-the-Wild,26291.wav,0,-3.163072
+In-the-Wild,26292.wav,1,3.885327
+In-the-Wild,26293.wav,1,0.284791
+In-the-Wild,26294.wav,1,1.006134
+In-the-Wild,26295.wav,1,0.838696
+In-the-Wild,26296.wav,0,-1.020432
+In-the-Wild,26297.wav,0,0.829517
+In-the-Wild,26298.wav,1,-3.202188
+In-the-Wild,26299.wav,0,-2.377436
+In-the-Wild,26300.wav,1,-5.03836
+In-the-Wild,26301.wav,1,-3.473311
+In-the-Wild,26302.wav,1,1.53447
+In-the-Wild,26303.wav,1,-1.388688
+In-the-Wild,26304.wav,1,-2.60924
+In-the-Wild,26305.wav,1,1.700522
+In-the-Wild,26306.wav,1,-4.524839
+In-the-Wild,26307.wav,1,-0.368415
+In-the-Wild,26308.wav,1,-0.520163
+In-the-Wild,26309.wav,0,-3.776729
+In-the-Wild,26310.wav,1,-3.196307
+In-the-Wild,26311.wav,1,-1.387239
+In-the-Wild,26312.wav,1,-0.895688
+In-the-Wild,26313.wav,0,0.235635
+In-the-Wild,26314.wav,0,-1.449694
+In-the-Wild,26315.wav,1,0.691409
+In-the-Wild,26316.wav,1,-2.019922
+In-the-Wild,26317.wav,0,1.752312
+In-the-Wild,26318.wav,1,-3.065216
+In-the-Wild,26319.wav,1,-4.848016
+In-the-Wild,26320.wav,1,0.230796
+In-the-Wild,26321.wav,1,1.868337
+In-the-Wild,26322.wav,1,-0.205682
+In-the-Wild,26323.wav,0,-3.099073
+In-the-Wild,26324.wav,1,-0.670525
+In-the-Wild,26325.wav,1,-1.107893
+In-the-Wild,26326.wav,1,-1.581964
+In-the-Wild,26327.wav,0,-2.964503
+In-the-Wild,26328.wav,1,-3.614084
+In-the-Wild,26329.wav,0,-3.326299
+In-the-Wild,26330.wav,1,-1.961182
+In-the-Wild,26331.wav,1,-2.894403
+In-the-Wild,26332.wav,1,-2.723027
+In-the-Wild,26333.wav,0,-1.872371
+In-the-Wild,26334.wav,1,2.357499
+In-the-Wild,31307.wav,0,-0.569449
+In-the-Wild,31308.wav,1,3.115819
+In-the-Wild,31309.wav,0,-3.410867
+In-the-Wild,31310.wav,0,2.147001
+In-the-Wild,31311.wav,0,-4.100424
+In-the-Wild,31312.wav,1,-3.037406
+In-the-Wild,31313.wav,1,-2.23334
+In-the-Wild,31314.wav,1,-4.163449
+In-the-Wild,31315.wav,1,-3.430855
+In-the-Wild,31316.wav,1,-2.714301
+In-the-Wild,31317.wav,1,1.810773
+In-the-Wild,31318.wav,1,2.441584
+In-the-Wild,31319.wav,1,2.303144
+In-the-Wild,31320.wav,0,-0.671271
+In-the-Wild,31321.wav,1,-2.054326
+In-the-Wild,31322.wav,0,-5.569643
+In-the-Wild,31323.wav,1,-4.052327
+In-the-Wild,31324.wav,0,-1.097995
+In-the-Wild,31325.wav,0,-4.693075
+In-the-Wild,31326.wav,0,-2.63056
+In-the-Wild,31327.wav,1,-3.153117
+In-the-Wild,31328.wav,1,-2.758428
+In-the-Wild,31329.wav,1,-1.527241
+In-the-Wild,31330.wav,1,-2.18519
+In-the-Wild,31331.wav,0,-0.802996
+In-the-Wild,31332.wav,0,-1.474709
+In-the-Wild,31333.wav,1,-3.949678
+In-the-Wild,31334.wav,0,1.049783
+In-the-Wild,31335.wav,1,1.335351
+In-the-Wild,31336.wav,1,-6.381976
+In-the-Wild,31337.wav,0,-3.969983
+In-the-Wild,31338.wav,0,0.023427
+In-the-Wild,31339.wav,1,-3.201633
+In-the-Wild,31340.wav,1,-2.580405
+In-the-Wild,31341.wav,1,0.324621
+In-the-Wild,31342.wav,1,0.437912
+In-the-Wild,31343.wav,1,-4.439452
+In-the-Wild,31344.wav,1,0.611444
+In-the-Wild,31345.wav,1,1.131677
+In-the-Wild,31346.wav,0,-3.561944
+In-the-Wild,31347.wav,1,0.854471
+In-the-Wild,31348.wav,0,-0.325308
+In-the-Wild,31349.wav,1,-0.703909
+In-the-Wild,31350.wav,0,0.705367
+In-the-Wild,31351.wav,1,-3.879394
+In-the-Wild,31352.wav,0,-0.378555
+In-the-Wild,31353.wav,0,-0.777693
+In-the-Wild,31354.wav,1,-2.041058
+In-the-Wild,31355.wav,0,1.108289
+In-the-Wild,31356.wav,0,1.232001
+In-the-Wild,31357.wav,1,-3.474738
+In-the-Wild,31358.wav,0,1.190298
+In-the-Wild,31359.wav,1,-0.620177
+In-the-Wild,31360.wav,1,1.663649
+In-the-Wild,31361.wav,1,0.078813
+In-the-Wild,31362.wav,1,2.463666
+In-the-Wild,31363.wav,1,-2.401623
+In-the-Wild,31364.wav,1,1.192148
+In-the-Wild,31365.wav,0,1.007617
+In-the-Wild,31366.wav,1,2.232276
+In-the-Wild,31367.wav,0,-3.482687
+In-the-Wild,31368.wav,1,3.927039
+In-the-Wild,31369.wav,1,1.225419
+In-the-Wild,31370.wav,0,-3.994193
+In-the-Wild,31371.wav,0,-2.270075
+In-the-Wild,31372.wav,0,1.339869
+In-the-Wild,31373.wav,1,-1.659618
+In-the-Wild,31374.wav,1,-0.623049
+In-the-Wild,31375.wav,0,-0.667511
+In-the-Wild,31376.wav,0,-1.210164
+In-the-Wild,31377.wav,1,-0.912178
+In-the-Wild,31378.wav,0,-1.657009
+In-the-Wild,31379.wav,1,-0.021128
+In-the-Wild,31380.wav,0,-3.245171
+In-the-Wild,31381.wav,0,-2.948723
+In-the-Wild,31382.wav,1,-1.382934
+In-the-Wild,31383.wav,0,0.892263
+In-the-Wild,31384.wav,1,0.415112
+In-the-Wild,31385.wav,1,-1.114231
+In-the-Wild,31386.wav,1,0.910879
+In-the-Wild,31387.wav,1,-1.778255
+In-the-Wild,31388.wav,0,-3.059306
+In-the-Wild,31389.wav,0,-2.092054
+In-the-Wild,31390.wav,1,-2.414537
+In-the-Wild,31391.wav,1,-1.177481
+In-the-Wild,31392.wav,0,-1.369402
+In-the-Wild,31393.wav,1,-3.222856
+In-the-Wild,31394.wav,0,-2.031623
+In-the-Wild,31395.wav,1,1.362822
+In-the-Wild,31396.wav,1,0.605924
+In-the-Wild,31397.wav,1,-1.253158
+In-the-Wild,31398.wav,1,0.266159
+In-the-Wild,31399.wav,0,-1.847139
+In-the-Wild,31400.wav,1,0.337895
+In-the-Wild,31401.wav,1,-2.514468
+In-the-Wild,31402.wav,0,-0.203754
+In-the-Wild,31403.wav,1,-2.492569
+In-the-Wild,31404.wav,1,2.990067
+In-the-Wild,31405.wav,1,-0.653161
+In-the-Wild,31406.wav,0,-4.685861
+In-the-Wild,1300.wav,0,-1.101507
+In-the-Wild,1301.wav,1,-0.903888
+In-the-Wild,1302.wav,0,-1.476344
+In-the-Wild,1303.wav,1,0.1036
+In-the-Wild,1304.wav,1,-1.949012
+In-the-Wild,1305.wav,1,-2.192551
+In-the-Wild,1306.wav,1,-0.80324
+In-the-Wild,1307.wav,0,1.123918
+In-the-Wild,1308.wav,0,-0.765448
+In-the-Wild,1309.wav,0,-3.284096
+In-the-Wild,1310.wav,1,-3.142433
+In-the-Wild,1311.wav,1,1.02211
+In-the-Wild,1312.wav,1,-3.193968
+In-the-Wild,1313.wav,1,-0.874813
+In-the-Wild,1314.wav,1,0.995946
+In-the-Wild,1315.wav,0,0.475248
+In-the-Wild,1316.wav,0,0.764889
+In-the-Wild,1317.wav,1,-2.892289
+In-the-Wild,1318.wav,1,-2.251901
+In-the-Wild,1319.wav,1,-1.209204
+In-the-Wild,1320.wav,1,1.077673
+In-the-Wild,1321.wav,0,-3.882533
+In-the-Wild,1322.wav,1,1.316064
+In-the-Wild,1323.wav,1,1.991864
+In-the-Wild,1324.wav,1,-1.486127
+In-the-Wild,1325.wav,1,-0.035646
+In-the-Wild,1326.wav,1,0.505701
+In-the-Wild,1327.wav,1,-3.940464
+In-the-Wild,1328.wav,1,-2.205447
+In-the-Wild,1329.wav,1,-1.98417
+In-the-Wild,1330.wav,1,1.181757
+In-the-Wild,1331.wav,1,0.424895
+In-the-Wild,1332.wav,0,0.119479
+In-the-Wild,1333.wav,1,-1.248828
+In-the-Wild,1334.wav,1,-4.336756
+In-the-Wild,1335.wav,0,-2.630181
+In-the-Wild,1336.wav,0,-1.451266
+In-the-Wild,1337.wav,1,1.671456
+In-the-Wild,1338.wav,0,0.969255
+In-the-Wild,1339.wav,0,0.978452
+In-the-Wild,1340.wav,1,-2.074488
+In-the-Wild,1341.wav,1,-4.693206
+In-the-Wild,1342.wav,1,-2.273005
+In-the-Wild,1343.wav,0,-1.845743
+In-the-Wild,1344.wav,0,-3.123308
+In-the-Wild,1345.wav,1,-4.66291
+In-the-Wild,1346.wav,1,2.351488
+In-the-Wild,1347.wav,1,-2.19785
+In-the-Wild,1348.wav,0,1.714145
+In-the-Wild,1349.wav,1,-1.128843
+In-the-Wild,1350.wav,0,-0.391812
+In-the-Wild,1351.wav,0,-6.169023
+In-the-Wild,1352.wav,1,-1.83494
+In-the-Wild,1353.wav,0,-4.517671
+In-the-Wild,1354.wav,1,0.413624
+In-the-Wild,1355.wav,0,-0.987196
+In-the-Wild,1356.wav,1,0.009723
+In-the-Wild,1357.wav,1,-4.219714
+In-the-Wild,1358.wav,1,-4.513094
+In-the-Wild,1359.wav,0,-1.91313
+In-the-Wild,1360.wav,1,1.607426
+In-the-Wild,1361.wav,0,-3.359859
+In-the-Wild,1362.wav,1,-0.215465
+In-the-Wild,1363.wav,1,-2.242799
+In-the-Wild,1364.wav,1,-2.043315
+In-the-Wild,1365.wav,1,-3.732661
+In-the-Wild,1366.wav,1,0.525631
+In-the-Wild,1367.wav,0,-3.441353
+In-the-Wild,1368.wav,1,-5.151393
+In-the-Wild,1369.wav,1,-3.754163
+In-the-Wild,1370.wav,1,1.379771
+In-the-Wild,1371.wav,0,-2.45245
+In-the-Wild,1372.wav,1,2.466911
+In-the-Wild,1373.wav,0,0.438066
+In-the-Wild,1374.wav,1,3.197415
+In-the-Wild,1375.wav,0,0.354479
+In-the-Wild,1376.wav,0,-4.683693
+In-the-Wild,1377.wav,1,0.081013
+In-the-Wild,1378.wav,1,-1.278955
+In-the-Wild,1379.wav,1,-1.358219
+In-the-Wild,1380.wav,1,-1.903016
+In-the-Wild,1381.wav,0,0.747421
+In-the-Wild,1382.wav,1,-3.638948
+In-the-Wild,1383.wav,1,-1.495558
+In-the-Wild,1384.wav,1,-1.560179
+In-the-Wild,1385.wav,1,-3.55415
+In-the-Wild,1386.wav,1,0.153552
+In-the-Wild,1387.wav,1,0.214043
+In-the-Wild,1388.wav,1,-1.473615
+In-the-Wild,1389.wav,0,-3.43205
+In-the-Wild,1390.wav,1,1.427466
+In-the-Wild,1391.wav,0,0.740288
+In-the-Wild,1392.wav,0,-2.888539
+In-the-Wild,1393.wav,0,-5.160259
+In-the-Wild,1394.wav,1,-2.892497
+In-the-Wild,1395.wav,1,-1.241904
+In-the-Wild,1396.wav,1,-6.273789
+In-the-Wild,1397.wav,0,-3.3247
+In-the-Wild,1398.wav,1,0.940899
+In-the-Wild,1399.wav,0,-1.332551
+In-the-Wild,29207.wav,1,2.818852
+In-the-Wild,29208.wav,1,-3.353976
+In-the-Wild,29209.wav,1,-2.87535
+In-the-Wild,29210.wav,1,0.280366
+In-the-Wild,29211.wav,1,1.75562
+In-the-Wild,29212.wav,1,-1.175275
+In-the-Wild,29213.wav,1,-0.190667
+In-the-Wild,29214.wav,1,3.161812
+In-the-Wild,29215.wav,1,0.509506
+In-the-Wild,29216.wav,1,-1.237089
+In-the-Wild,29217.wav,0,-0.098932
+In-the-Wild,29218.wav,0,-1.744738
+In-the-Wild,29219.wav,1,-3.498745
+In-the-Wild,29220.wav,1,-1.106722
+In-the-Wild,29221.wav,1,1.137249
+In-the-Wild,29222.wav,1,1.560128
+In-the-Wild,29223.wav,0,-0.772037
+In-the-Wild,29224.wav,1,0.248881
+In-the-Wild,29225.wav,0,0.924625
+In-the-Wild,29226.wav,1,1.901561
+In-the-Wild,29227.wav,0,-1.492974
+In-the-Wild,29228.wav,1,-1.778334
+In-the-Wild,29229.wav,1,-0.75335
+In-the-Wild,29230.wav,1,-5.473169
+In-the-Wild,29231.wav,0,-2.189547
+In-the-Wild,29232.wav,1,-3.103335
+In-the-Wild,29233.wav,0,-1.341769
+In-the-Wild,29234.wav,1,0.867369
+In-the-Wild,29235.wav,0,-1.231864
+In-the-Wild,29236.wav,0,-3.401596
+In-the-Wild,29237.wav,1,0.849077
+In-the-Wild,29238.wav,0,-0.3978
+In-the-Wild,29239.wav,1,-4.277902
+In-the-Wild,29240.wav,0,-0.853119
+In-the-Wild,29241.wav,0,-1.758479
+In-the-Wild,29242.wav,1,-2.770681
+In-the-Wild,29243.wav,1,-4.383707
+In-the-Wild,29244.wav,0,-0.312858
+In-the-Wild,29245.wav,1,0.079284
+In-the-Wild,29246.wav,1,2.249077
+In-the-Wild,29247.wav,0,-1.948783
+In-the-Wild,29248.wav,1,0.860284
+In-the-Wild,29249.wav,1,1.937244
+In-the-Wild,29250.wav,1,0.705379
+In-the-Wild,29251.wav,0,-0.321801
+In-the-Wild,29252.wav,1,2.0719
+In-the-Wild,29253.wav,1,-4.427441
+In-the-Wild,29254.wav,1,-1.854746
+In-the-Wild,29255.wav,1,-0.081391
+In-the-Wild,29256.wav,1,-4.160768
+In-the-Wild,29257.wav,1,-2.451228
+In-the-Wild,29258.wav,1,-4.682798
+In-the-Wild,29259.wav,0,0.987572
+In-the-Wild,29260.wav,1,-0.630936
+In-the-Wild,29261.wav,1,1.571519
+In-the-Wild,29262.wav,1,-5.39338
+In-the-Wild,29263.wav,1,-4.099279
+In-the-Wild,29264.wav,0,-3.05381
+In-the-Wild,29265.wav,0,1.715437
+In-the-Wild,29266.wav,1,1.474638
+In-the-Wild,29267.wav,0,-0.444059
+In-the-Wild,29268.wav,0,-0.851593
+In-the-Wild,29269.wav,1,0.470144
+In-the-Wild,29270.wav,0,-1.585819
+In-the-Wild,29271.wav,1,-3.979831
+In-the-Wild,29272.wav,0,1.197533
+In-the-Wild,29273.wav,1,-2.202136
+In-the-Wild,29274.wav,1,2.79371
+In-the-Wild,29275.wav,1,0.338196
+In-the-Wild,29276.wav,1,-2.425126
+In-the-Wild,29277.wav,1,0.965066
+In-the-Wild,29278.wav,1,-1.120755
+In-the-Wild,29279.wav,1,-4.021789
+In-the-Wild,29280.wav,0,2.373636
+In-the-Wild,29281.wav,0,0.417077
+In-the-Wild,29282.wav,0,-4.06321
+In-the-Wild,29283.wav,1,2.715935
+In-the-Wild,29284.wav,1,-2.258866
+In-the-Wild,29285.wav,1,-4.959149
+In-the-Wild,29286.wav,0,0.084492
+In-the-Wild,29287.wav,1,2.552
+In-the-Wild,29288.wav,1,-0.832757
+In-the-Wild,29289.wav,0,0.969621
+In-the-Wild,29290.wav,1,-0.266187
+In-the-Wild,29291.wav,1,3.700053
+In-the-Wild,29292.wav,1,-0.276157
+In-the-Wild,29293.wav,0,-2.146494
+In-the-Wild,29294.wav,0,-0.078792
+In-the-Wild,29295.wav,0,-2.988904
+In-the-Wild,29296.wav,1,0.808736
+In-the-Wild,29297.wav,0,-1.012597
+In-the-Wild,29298.wav,1,-3.93195
+In-the-Wild,29299.wav,0,-2.088706
+In-the-Wild,29300.wav,0,1.45325
+In-the-Wild,29301.wav,1,-3.616663
+In-the-Wild,29302.wav,1,-3.115551
+In-the-Wild,29303.wav,1,-0.470505
+In-the-Wild,29304.wav,0,-2.241428
+In-the-Wild,29305.wav,0,-1.790903
+In-the-Wild,29306.wav,0,-6.129776
+ASVspoof 5,E_0007708477.flac,0,-8.730567
+ASVspoof 5,E_0007708478.flac,1,-2.409314
+ASVspoof 5,E_0007708482.flac,1,-6.544426
+ASVspoof 5,E_0007708485.flac,0,-3.446174
+ASVspoof 5,E_0007708490.flac,0,-6.133925
+ASVspoof 5,E_0007708498.flac,0,-6.442596
+ASVspoof 5,E_0007708508.flac,0,-5.192297
+ASVspoof 5,E_0007708514.flac,0,-6.24449
+ASVspoof 5,E_0007708515.flac,0,-2.665017
+ASVspoof 5,E_0007708562.flac,0,-3.906188
+ASVspoof 5,E_0007708590.flac,0,-3.372579
+ASVspoof 5,E_0007708708.flac,0,-0.799984
+ASVspoof 5,E_0007708720.flac,0,-0.282928
+ASVspoof 5,E_0007708722.flac,0,-5.724184
+ASVspoof 5,E_0007708724.flac,0,-6.041147
+ASVspoof 5,E_0007708751.flac,1,-6.389774
+ASVspoof 5,E_0007708768.flac,0,-5.093092
+ASVspoof 5,E_0007708781.flac,0,-6.503389
+ASVspoof 5,E_0007708809.flac,0,-3.191263
+ASVspoof 5,E_0007708815.flac,0,-7.553566
+ASVspoof 5,E_0007708823.flac,0,1.143936
+ASVspoof 5,E_0007708849.flac,0,-5.60513
+ASVspoof 5,E_0007708854.flac,1,-3.705484
+ASVspoof 5,E_0007708867.flac,0,-1.771004
+ASVspoof 5,E_0007708879.flac,0,-4.604658
+ASVspoof 5,E_0007708894.flac,0,-3.705308
+ASVspoof 5,E_0007708906.flac,0,-3.520931
+ASVspoof 5,E_0007708925.flac,0,-4.761259
+ASVspoof 5,E_0007708933.flac,0,-9.665685
+ASVspoof 5,E_0007708935.flac,0,-6.007476
+ASVspoof 5,E_0007708947.flac,0,-4.670418
+ASVspoof 5,E_0007708953.flac,0,-7.356981
+ASVspoof 5,E_0007708955.flac,0,-5.542124
+ASVspoof 5,E_0007708968.flac,1,-3.362401
+ASVspoof 5,E_0007708980.flac,1,-1.840872
+ASVspoof 5,E_0007709001.flac,0,-9.669799
+ASVspoof 5,E_0007709008.flac,0,-5.337009
+ASVspoof 5,E_0007709014.flac,0,-6.561754
+ASVspoof 5,E_0007709018.flac,0,-7.236068
+ASVspoof 5,E_0007709049.flac,0,-8.569073
+ASVspoof 5,E_0007709050.flac,1,-4.821561
+ASVspoof 5,E_0007709056.flac,0,-6.86906
+ASVspoof 5,E_0007709072.flac,1,-3.922141
+ASVspoof 5,E_0007709092.flac,1,-1.906093
+ASVspoof 5,E_0007709099.flac,0,-8.411341
+ASVspoof 5,E_0007709128.flac,0,-5.838409
+ASVspoof 5,E_0007709137.flac,0,-7.884211
+ASVspoof 5,E_0007709139.flac,0,-4.520575
+ASVspoof 5,E_0007709150.flac,0,-7.495331
+ASVspoof 5,E_0007709155.flac,0,-3.758829
+ASVspoof 5,E_0007709156.flac,1,2.516731
+ASVspoof 5,E_0007709160.flac,1,-0.373798
+ASVspoof 5,E_0007709165.flac,0,-6.791106
+ASVspoof 5,E_0007709170.flac,1,-0.982854
+ASVspoof 5,E_0007709180.flac,0,-4.960911
+ASVspoof 5,E_0007709181.flac,1,-1.781338
+ASVspoof 5,E_0007709204.flac,0,-0.99134
+ASVspoof 5,E_0007709228.flac,0,-5.16827
+ASVspoof 5,E_0007709264.flac,0,-6.290069
+ASVspoof 5,E_0007709272.flac,1,-5.179173
+ASVspoof 5,E_0007709311.flac,0,2.05424
+ASVspoof 5,E_0007709313.flac,0,-8.105709
+ASVspoof 5,E_0007709315.flac,0,-0.194449
+ASVspoof 5,E_0007709323.flac,0,-7.425795
+ASVspoof 5,E_0007709324.flac,0,-0.563419
+ASVspoof 5,E_0007709337.flac,0,-8.03056
+ASVspoof 5,E_0007709364.flac,0,-1.180028
+ASVspoof 5,E_0007709383.flac,0,-5.076685
+ASVspoof 5,E_0007709422.flac,1,-1.104374
+ASVspoof 5,E_0007709429.flac,0,-6.015796
+ASVspoof 5,E_0007709443.flac,0,-5.163501
+ASVspoof 5,E_0007709448.flac,1,-6.288567
+ASVspoof 5,E_0007709455.flac,1,-0.422193
+ASVspoof 5,E_0007709462.flac,0,-3.843991
+ASVspoof 5,E_0007709491.flac,0,-5.514233
+ASVspoof 5,E_0007709502.flac,0,-7.742315
+ASVspoof 5,E_0007709508.flac,0,-8.183163
+ASVspoof 5,E_0007709514.flac,0,-0.758152
+ASVspoof 5,E_0007709517.flac,1,-2.828276
+ASVspoof 5,E_0007709543.flac,1,-0.318759
+ASVspoof 5,E_0007709557.flac,0,-4.933991
+ASVspoof 5,E_0007709571.flac,1,-0.027577
+ASVspoof 5,E_0007709574.flac,1,-1.435564
+ASVspoof 5,E_0007709618.flac,1,4.210404
+ASVspoof 5,E_0007709628.flac,0,-3.303288
+ASVspoof 5,E_0007709645.flac,0,-4.258974
+ASVspoof 5,E_0007709688.flac,0,-5.791184
+ASVspoof 5,E_0007709719.flac,1,-4.217991
+ASVspoof 5,E_0007709743.flac,0,-3.292384
+ASVspoof 5,E_0007709760.flac,0,-1.056074
+ASVspoof 5,E_0007709761.flac,0,-5.597315
+ASVspoof 5,E_0007709762.flac,1,-2.090075
+ASVspoof 5,E_0007709820.flac,0,-3.852173
+ASVspoof 5,E_0007709824.flac,0,-3.939861
+ASVspoof 5,E_0007709829.flac,0,-4.113069
+ASVspoof 5,E_0007709847.flac,0,-5.082605
+ASVspoof 5,E_0007709855.flac,0,-4.981209
+ASVspoof 5,E_0007709856.flac,0,-6.326498
+ASVspoof 5,E_0007709899.flac,1,-5.819074
+ASVspoof 5,E_0007709910.flac,0,-6.663841
+ASVspoof 5,E_0001356504.flac,0,-4.17419
+ASVspoof 5,E_0001356520.flac,0,-8.161543
+ASVspoof 5,E_0001356541.flac,0,-2.561817
+ASVspoof 5,E_0001356582.flac,0,-3.095644
+ASVspoof 5,E_0001356596.flac,0,-1.937659
+ASVspoof 5,E_0001356603.flac,0,-0.125125
+ASVspoof 5,E_0001356604.flac,0,-5.223091
+ASVspoof 5,E_0001356616.flac,0,-6.43559
+ASVspoof 5,E_0001356625.flac,0,-2.965147
+ASVspoof 5,E_0001356629.flac,0,-5.581302
+ASVspoof 5,E_0001356630.flac,0,-2.378193
+ASVspoof 5,E_0001356647.flac,0,-2.689961
+ASVspoof 5,E_0001356694.flac,0,-2.689716
+ASVspoof 5,E_0001356741.flac,0,-4.002873
+ASVspoof 5,E_0001356760.flac,0,-4.946491
+ASVspoof 5,E_0001356778.flac,0,-3.894148
+ASVspoof 5,E_0001356806.flac,0,-2.145678
+ASVspoof 5,E_0001356818.flac,0,-5.815044
+ASVspoof 5,E_0001356845.flac,0,-4.443838
+ASVspoof 5,E_0001356851.flac,0,-4.961111
+ASVspoof 5,E_0001356856.flac,0,-3.390146
+ASVspoof 5,E_0001356905.flac,1,-2.778956
+ASVspoof 5,E_0001356908.flac,0,-3.246207
+ASVspoof 5,E_0001356911.flac,0,-4.016259
+ASVspoof 5,E_0001356917.flac,0,-6.33282
+ASVspoof 5,E_0001356918.flac,0,-3.819995
+ASVspoof 5,E_0001356936.flac,0,-4.148772
+ASVspoof 5,E_0001356942.flac,0,-4.264597
+ASVspoof 5,E_0001356944.flac,0,-4.702658
+ASVspoof 5,E_0001356970.flac,0,-8.962847
+ASVspoof 5,E_0001356992.flac,0,-4.476552
+ASVspoof 5,E_0001357008.flac,0,-5.463833
+ASVspoof 5,E_0001357019.flac,0,-1.879327
+ASVspoof 5,E_0001357029.flac,0,-3.232314
+ASVspoof 5,E_0001357030.flac,0,-2.780773
+ASVspoof 5,E_0001357040.flac,0,-1.770395
+ASVspoof 5,E_0001357044.flac,0,-9.008302
+ASVspoof 5,E_0001357065.flac,1,-3.963696
+ASVspoof 5,E_0001357074.flac,0,-3.785401
+ASVspoof 5,E_0001357077.flac,0,-9.610154
+ASVspoof 5,E_0001357087.flac,0,-2.371366
+ASVspoof 5,E_0001357092.flac,1,-5.377184
+ASVspoof 5,E_0001357096.flac,0,-4.135374
+ASVspoof 5,E_0001357099.flac,0,-2.2286
+ASVspoof 5,E_0001357144.flac,0,-5.039987
+ASVspoof 5,E_0001357148.flac,0,-7.069178
+ASVspoof 5,E_0001357194.flac,0,-4.175296
+ASVspoof 5,E_0001357195.flac,0,-4.277196
+ASVspoof 5,E_0001357227.flac,0,-6.500941
+ASVspoof 5,E_0001357229.flac,1,-7.832361
+ASVspoof 5,E_0001357235.flac,0,-6.781809
+ASVspoof 5,E_0001357253.flac,0,-6.444348
+ASVspoof 5,E_0001357257.flac,0,-4.138886
+ASVspoof 5,E_0001357261.flac,1,-2.208983
+ASVspoof 5,E_0001357264.flac,0,-6.036408
+ASVspoof 5,E_0001357302.flac,0,-0.858103
+ASVspoof 5,E_0001357325.flac,0,-1.840722
+ASVspoof 5,E_0001357339.flac,0,-5.814413
+ASVspoof 5,E_0001357344.flac,0,-5.833253
+ASVspoof 5,E_0001357368.flac,0,-5.327205
+ASVspoof 5,E_0001357381.flac,0,-7.777215
+ASVspoof 5,E_0001357387.flac,0,-4.825086
+ASVspoof 5,E_0001357391.flac,1,-1.942631
+ASVspoof 5,E_0001357406.flac,0,-6.367348
+ASVspoof 5,E_0001357410.flac,1,1.403967
+ASVspoof 5,E_0001357456.flac,0,-3.795261
+ASVspoof 5,E_0001357481.flac,0,-12.149902
+ASVspoof 5,E_0001357484.flac,0,-8.021801
+ASVspoof 5,E_0001357485.flac,1,-1.363012
+ASVspoof 5,E_0001357495.flac,0,-1.69985
+ASVspoof 5,E_0001357497.flac,0,-10.237247
+ASVspoof 5,E_0001357504.flac,0,-3.689169
+ASVspoof 5,E_0001357527.flac,0,-1.99052
+ASVspoof 5,E_0001357536.flac,0,4.517362
+ASVspoof 5,E_0001357555.flac,0,-5.268454
+ASVspoof 5,E_0001357558.flac,1,-2.585802
+ASVspoof 5,E_0001357582.flac,1,-1.524747
+ASVspoof 5,E_0001357587.flac,0,-6.206222
+ASVspoof 5,E_0001357612.flac,0,-11.052208
+ASVspoof 5,E_0001357665.flac,1,-6.326036
+ASVspoof 5,E_0001357678.flac,0,-4.14052
+ASVspoof 5,E_0001357710.flac,0,-2.542531
+ASVspoof 5,E_0001357717.flac,0,-2.219576
+ASVspoof 5,E_0001357736.flac,0,-8.783926
+ASVspoof 5,E_0001357759.flac,0,-2.082154
+ASVspoof 5,E_0001357778.flac,0,-7.071647
+ASVspoof 5,E_0001357792.flac,0,-5.652602
+ASVspoof 5,E_0001357798.flac,0,-6.23637
+ASVspoof 5,E_0001357802.flac,0,-6.025676
+ASVspoof 5,E_0001357812.flac,0,-8.367638
+ASVspoof 5,E_0001357822.flac,0,-3.309412
+ASVspoof 5,E_0001357826.flac,1,-3.599651
+ASVspoof 5,E_0001357853.flac,0,-7.159615
+ASVspoof 5,E_0001357857.flac,0,-1.430603
+ASVspoof 5,E_0001357909.flac,0,-5.121299
+ASVspoof 5,E_0001357914.flac,0,-3.514599
+ASVspoof 5,E_0001357920.flac,0,-1.859722
+ASVspoof 5,E_0001357921.flac,0,-2.137974
+ASVspoof 5,E_0001357925.flac,0,-9.940125
+ASVspoof 5,E_0001357942.flac,0,-3.886531
+ASVspoof 5,E_0000316905.flac,0,-4.944869
+ASVspoof 5,E_0000316910.flac,0,-4.659587
+ASVspoof 5,E_0000316917.flac,0,-5.845592
+ASVspoof 5,E_0000316932.flac,0,-2.547316
+ASVspoof 5,E_0000316937.flac,0,-5.582882
+ASVspoof 5,E_0000316954.flac,0,-6.588905
+ASVspoof 5,E_0000316958.flac,1,-4.518324
+ASVspoof 5,E_0000316969.flac,1,1.76299
+ASVspoof 5,E_0000316991.flac,0,-7.669585
+ASVspoof 5,E_0000316997.flac,1,-7.073003
+ASVspoof 5,E_0000317009.flac,0,-4.651113
+ASVspoof 5,E_0000317019.flac,0,-8.894339
+ASVspoof 5,E_0000317024.flac,1,-2.472934
+ASVspoof 5,E_0000317041.flac,0,-8.474478
+ASVspoof 5,E_0000317050.flac,1,-2.791438
+ASVspoof 5,E_0000317051.flac,0,-3.130514
+ASVspoof 5,E_0000317069.flac,1,-2.249092
+ASVspoof 5,E_0000317082.flac,0,-4.716355
+ASVspoof 5,E_0000317083.flac,0,-9.962397
+ASVspoof 5,E_0000317092.flac,0,-7.901906
+ASVspoof 5,E_0000317097.flac,0,-4.512687
+ASVspoof 5,E_0000317103.flac,1,-0.483098
+ASVspoof 5,E_0000317133.flac,0,-4.559196
+ASVspoof 5,E_0000317191.flac,0,-6.406284
+ASVspoof 5,E_0000317196.flac,0,-3.848816
+ASVspoof 5,E_0000317200.flac,0,-3.571877
+ASVspoof 5,E_0000317217.flac,0,-4.413692
+ASVspoof 5,E_0000317225.flac,0,-5.182788
+ASVspoof 5,E_0000317234.flac,0,-8.805958
+ASVspoof 5,E_0000317242.flac,0,-3.678675
+ASVspoof 5,E_0000317255.flac,1,0.798607
+ASVspoof 5,E_0000317330.flac,0,-4.16981
+ASVspoof 5,E_0000317343.flac,0,-5.909494
+ASVspoof 5,E_0000317356.flac,0,-3.009538
+ASVspoof 5,E_0000317372.flac,0,-7.035707
+ASVspoof 5,E_0000317377.flac,0,-8.166844
+ASVspoof 5,E_0000317420.flac,0,-4.878864
+ASVspoof 5,E_0000317424.flac,1,-8.694304
+ASVspoof 5,E_0000317439.flac,0,-10.258312
+ASVspoof 5,E_0000317458.flac,0,-8.269863
+ASVspoof 5,E_0000317479.flac,0,-1.596614
+ASVspoof 5,E_0000317485.flac,1,-4.378703
+ASVspoof 5,E_0000317513.flac,0,-10.361194
+ASVspoof 5,E_0000317516.flac,1,-3.449531
+ASVspoof 5,E_0000317523.flac,0,-2.762089
+ASVspoof 5,E_0000317533.flac,1,-3.666874
+ASVspoof 5,E_0000317569.flac,0,-6.50371
+ASVspoof 5,E_0000317575.flac,0,-3.16447
+ASVspoof 5,E_0000317589.flac,1,2.827972
+ASVspoof 5,E_0000317621.flac,0,-6.075092
+ASVspoof 5,E_0000317626.flac,0,-6.419304
+ASVspoof 5,E_0000317638.flac,0,-7.807341
+ASVspoof 5,E_0000317640.flac,0,-8.345589
+ASVspoof 5,E_0000317649.flac,1,-2.247071
+ASVspoof 5,E_0000317653.flac,0,-2.337606
+ASVspoof 5,E_0000317656.flac,0,-2.409566
+ASVspoof 5,E_0000317666.flac,0,-8.526564
+ASVspoof 5,E_0000317671.flac,0,-8.057699
+ASVspoof 5,E_0000317731.flac,0,-5.821931
+ASVspoof 5,E_0000317739.flac,0,-4.928174
+ASVspoof 5,E_0000317746.flac,0,-6.630972
+ASVspoof 5,E_0000317773.flac,0,-5.425706
+ASVspoof 5,E_0000317798.flac,0,-5.228406
+ASVspoof 5,E_0000317819.flac,0,-4.666186
+ASVspoof 5,E_0000317838.flac,1,-6.895831
+ASVspoof 5,E_0000317862.flac,1,-6.98422
+ASVspoof 5,E_0000317876.flac,0,-2.310744
+ASVspoof 5,E_0000317885.flac,0,-8.565883
+ASVspoof 5,E_0000317893.flac,0,-1.263732
+ASVspoof 5,E_0000317898.flac,0,-6.00795
+ASVspoof 5,E_0000317905.flac,0,-3.475556
+ASVspoof 5,E_0000317933.flac,0,-5.439135
+ASVspoof 5,E_0000317963.flac,0,-2.988163
+ASVspoof 5,E_0000317965.flac,0,-6.495453
+ASVspoof 5,E_0000317967.flac,1,1.260929
+ASVspoof 5,E_0000317984.flac,0,-5.664885
+ASVspoof 5,E_0000318019.flac,0,-4.284461
+ASVspoof 5,E_0000318031.flac,0,-9.483376
+ASVspoof 5,E_0000318032.flac,1,-9.606662
+ASVspoof 5,E_0000318072.flac,0,-3.392265
+ASVspoof 5,E_0000318095.flac,0,-4.751822
+ASVspoof 5,E_0000318101.flac,0,-2.973399
+ASVspoof 5,E_0000318107.flac,1,1.260767
+ASVspoof 5,E_0000318110.flac,0,-1.474724
+ASVspoof 5,E_0000318144.flac,1,0.076458
+ASVspoof 5,E_0000318149.flac,0,-4.733313
+ASVspoof 5,E_0000318155.flac,0,-8.756269
+ASVspoof 5,E_0000318160.flac,0,-3.95861
+ASVspoof 5,E_0000318164.flac,0,-2.092901
+ASVspoof 5,E_0000318189.flac,0,-6.776707
+ASVspoof 5,E_0000318191.flac,0,-3.205509
+ASVspoof 5,E_0000318203.flac,0,-2.471902
+ASVspoof 5,E_0000318207.flac,1,-3.71603
+ASVspoof 5,E_0000318209.flac,0,-3.099739
+ASVspoof 5,E_0000318212.flac,0,-5.208851
+ASVspoof 5,E_0000318233.flac,0,-6.167058
+ASVspoof 5,E_0000318234.flac,0,-1.964081
+ASVspoof 5,E_0000318239.flac,0,-4.657709
+ASVspoof 5,E_0000318241.flac,1,-3.388673
+ASVspoof 5,E_0000318257.flac,0,-3.309226
+ASVspoof 5,E_0008931536.flac,0,-5.906895
+ASVspoof 5,E_0008931548.flac,0,-7.7659
+ASVspoof 5,E_0008931553.flac,0,-6.109467
+ASVspoof 5,E_0008931563.flac,0,-4.430757
+ASVspoof 5,E_0008931583.flac,0,-4.204914
+ASVspoof 5,E_0008931636.flac,1,-1.845134
+ASVspoof 5,E_0008931687.flac,0,-5.329701
+ASVspoof 5,E_0008931699.flac,0,-6.640908
+ASVspoof 5,E_0008931700.flac,0,-5.721202
+ASVspoof 5,E_0008931714.flac,0,-9.82847
+ASVspoof 5,E_0008931742.flac,0,-2.176955
+ASVspoof 5,E_0008931744.flac,1,-0.331692
+ASVspoof 5,E_0008931763.flac,1,-0.413707
+ASVspoof 5,E_0008931765.flac,0,-6.936344
+ASVspoof 5,E_0008931771.flac,0,-4.812572
+ASVspoof 5,E_0008931779.flac,1,-3.101184
+ASVspoof 5,E_0008931807.flac,0,-4.651979
+ASVspoof 5,E_0008931820.flac,0,-5.405285
+ASVspoof 5,E_0008931827.flac,0,-6.662067
+ASVspoof 5,E_0008931828.flac,0,-2.482155
+ASVspoof 5,E_0008931835.flac,0,-3.080532
+ASVspoof 5,E_0008931846.flac,0,-4.743425
+ASVspoof 5,E_0008931851.flac,0,-3.069629
+ASVspoof 5,E_0008931861.flac,1,-7.334388
+ASVspoof 5,E_0008931866.flac,0,-5.08824
+ASVspoof 5,E_0008931872.flac,0,-3.600617
+ASVspoof 5,E_0008931879.flac,0,-4.038706
+ASVspoof 5,E_0008931894.flac,0,-5.5471
+ASVspoof 5,E_0008931987.flac,0,-3.800231
+ASVspoof 5,E_0008932001.flac,0,-0.844126
+ASVspoof 5,E_0008932008.flac,1,-0.870663
+ASVspoof 5,E_0008932042.flac,1,-2.27655
+ASVspoof 5,E_0008932091.flac,0,-8.023125
+ASVspoof 5,E_0008932098.flac,0,-3.631566
+ASVspoof 5,E_0008932116.flac,0,-3.840707
+ASVspoof 5,E_0008932128.flac,0,-6.066051
+ASVspoof 5,E_0008932153.flac,0,-6.154318
+ASVspoof 5,E_0008932162.flac,0,-5.404223
+ASVspoof 5,E_0008932177.flac,1,-3.42495
+ASVspoof 5,E_0008932207.flac,0,-2.358965
+ASVspoof 5,E_0008932215.flac,0,-9.921381
+ASVspoof 5,E_0008932235.flac,0,-3.98489
+ASVspoof 5,E_0008932262.flac,0,-5.648976
+ASVspoof 5,E_0008932294.flac,1,-3.458227
+ASVspoof 5,E_0008932300.flac,0,-2.752048
+ASVspoof 5,E_0008932301.flac,1,-5.993752
+ASVspoof 5,E_0008932319.flac,0,-6.267762
+ASVspoof 5,E_0008932321.flac,0,-5.636732
+ASVspoof 5,E_0008932324.flac,0,-2.465402
+ASVspoof 5,E_0008932342.flac,0,-4.791498
+ASVspoof 5,E_0008932380.flac,1,-7.028298
+ASVspoof 5,E_0008932415.flac,0,-4.144246
+ASVspoof 5,E_0008932427.flac,0,-2.80617
+ASVspoof 5,E_0008932463.flac,0,-6.477981
+ASVspoof 5,E_0008932475.flac,0,-4.020894
+ASVspoof 5,E_0008932485.flac,0,-4.370594
+ASVspoof 5,E_0008932495.flac,1,-1.413285
+ASVspoof 5,E_0008932544.flac,0,-3.935192
+ASVspoof 5,E_0008932553.flac,0,-0.48854
+ASVspoof 5,E_0008932564.flac,0,-5.818648
+ASVspoof 5,E_0008932603.flac,0,0.354161
+ASVspoof 5,E_0008932628.flac,1,-3.511241
+ASVspoof 5,E_0008932640.flac,0,-9.335281
+ASVspoof 5,E_0008932649.flac,0,-7.520386
+ASVspoof 5,E_0008932674.flac,0,-4.786501
+ASVspoof 5,E_0008932675.flac,0,-2.774575
+ASVspoof 5,E_0008932706.flac,0,-1.788155
+ASVspoof 5,E_0008932708.flac,0,-4.240337
+ASVspoof 5,E_0008932774.flac,0,-8.724983
+ASVspoof 5,E_0008932778.flac,0,-4.558701
+ASVspoof 5,E_0008932780.flac,0,-6.363801
+ASVspoof 5,E_0008932790.flac,0,-3.205035
+ASVspoof 5,E_0008932792.flac,0,-4.618445
+ASVspoof 5,E_0008932799.flac,0,-5.383842
+ASVspoof 5,E_0008932843.flac,0,-5.782331
+ASVspoof 5,E_0008932856.flac,0,-6.662426
+ASVspoof 5,E_0008932865.flac,1,-0.757089
+ASVspoof 5,E_0008932870.flac,1,-0.855604
+ASVspoof 5,E_0008932879.flac,0,-3.669493
+ASVspoof 5,E_0008932884.flac,0,-8.900964
+ASVspoof 5,E_0008932899.flac,0,-8.002959
+ASVspoof 5,E_0008932939.flac,1,-1.746411
+ASVspoof 5,E_0008932943.flac,0,-5.876873
+ASVspoof 5,E_0008932957.flac,0,-3.335375
+ASVspoof 5,E_0008932960.flac,0,-4.388186
+ASVspoof 5,E_0008933031.flac,0,-3.331404
+ASVspoof 5,E_0008933051.flac,0,-5.48203
+ASVspoof 5,E_0008933064.flac,0,-4.278205
+ASVspoof 5,E_0008933079.flac,0,-3.398751
+ASVspoof 5,E_0008933091.flac,0,-1.972094
+ASVspoof 5,E_0008933126.flac,0,-4.549755
+ASVspoof 5,E_0008933155.flac,0,-8.109844
+ASVspoof 5,E_0008933160.flac,0,-2.529275
+ASVspoof 5,E_0008933163.flac,0,-6.512054
+ASVspoof 5,E_0008933191.flac,0,-5.306928
+ASVspoof 5,E_0008933222.flac,0,-3.272579
+ASVspoof 5,E_0008933241.flac,1,-4.937825
+ASVspoof 5,E_0008933258.flac,0,-1.560594
+ASVspoof 5,E_0008933259.flac,1,-5.800782
+ASVspoof 5,E_0008933265.flac,0,-6.595953
+ASVspoof 5,E_0003324117.flac,0,-9.030315
+ASVspoof 5,E_0003324121.flac,0,-6.466879
+ASVspoof 5,E_0003324133.flac,0,-4.141108
+ASVspoof 5,E_0003324135.flac,0,-4.891597
+ASVspoof 5,E_0003324139.flac,0,-5.212403
+ASVspoof 5,E_0003324181.flac,1,-2.955971
+ASVspoof 5,E_0003324202.flac,0,-3.352715
+ASVspoof 5,E_0003324218.flac,0,-3.217716
+ASVspoof 5,E_0003324225.flac,0,-7.3217
+ASVspoof 5,E_0003324240.flac,0,-2.783419
+ASVspoof 5,E_0003324242.flac,0,-4.925239
+ASVspoof 5,E_0003324271.flac,0,-1.830262
+ASVspoof 5,E_0003324277.flac,0,-6.654354
+ASVspoof 5,E_0003324300.flac,0,-5.432521
+ASVspoof 5,E_0003324301.flac,0,-2.293679
+ASVspoof 5,E_0003324323.flac,0,-5.741605
+ASVspoof 5,E_0003324354.flac,0,-7.548568
+ASVspoof 5,E_0003324356.flac,0,-4.376804
+ASVspoof 5,E_0003324383.flac,0,-4.735958
+ASVspoof 5,E_0003324384.flac,0,-5.288174
+ASVspoof 5,E_0003324393.flac,0,-3.556129
+ASVspoof 5,E_0003324414.flac,0,-4.149611
+ASVspoof 5,E_0003324422.flac,1,-3.599648
+ASVspoof 5,E_0003324457.flac,0,-3.703833
+ASVspoof 5,E_0003324470.flac,0,-6.438323
+ASVspoof 5,E_0003324480.flac,0,0.727782
+ASVspoof 5,E_0003324481.flac,0,-5.389637
+ASVspoof 5,E_0003324485.flac,0,-2.685899
+ASVspoof 5,E_0003324491.flac,0,-4.628172
+ASVspoof 5,E_0003324493.flac,0,-3.044211
+ASVspoof 5,E_0003324532.flac,0,-2.817231
+ASVspoof 5,E_0003324538.flac,0,-4.119633
+ASVspoof 5,E_0003324580.flac,1,-9.989363
+ASVspoof 5,E_0003324583.flac,0,-7.689661
+ASVspoof 5,E_0003324585.flac,0,-9.897676
+ASVspoof 5,E_0003324593.flac,0,-1.77902
+ASVspoof 5,E_0003324615.flac,0,-8.524505
+ASVspoof 5,E_0003324638.flac,0,-8.876554
+ASVspoof 5,E_0003324644.flac,1,-5.457963
+ASVspoof 5,E_0003324648.flac,0,-1.281727
+ASVspoof 5,E_0003324654.flac,0,-2.275364
+ASVspoof 5,E_0003324699.flac,0,-5.742236
+ASVspoof 5,E_0003324703.flac,0,-2.766222
+ASVspoof 5,E_0003324712.flac,1,-3.835933
+ASVspoof 5,E_0003324717.flac,0,-2.322418
+ASVspoof 5,E_0003324745.flac,0,-3.128615
+ASVspoof 5,E_0003324748.flac,0,-4.208481
+ASVspoof 5,E_0003324757.flac,0,-5.766339
+ASVspoof 5,E_0003324758.flac,0,-2.680739
+ASVspoof 5,E_0003324808.flac,0,-4.664528
+ASVspoof 5,E_0003324810.flac,0,-5.729374
+ASVspoof 5,E_0003324822.flac,1,0.49276
+ASVspoof 5,E_0003324880.flac,0,-8.285955
+ASVspoof 5,E_0003324898.flac,0,-3.122262
+ASVspoof 5,E_0003324950.flac,0,-4.764086
+ASVspoof 5,E_0003324954.flac,0,-1.084826
+ASVspoof 5,E_0003325015.flac,0,-7.044412
+ASVspoof 5,E_0003325028.flac,0,-5.686007
+ASVspoof 5,E_0003325038.flac,0,-6.899732
+ASVspoof 5,E_0003325045.flac,0,-0.288616
+ASVspoof 5,E_0003325082.flac,0,-1.119316
+ASVspoof 5,E_0003325105.flac,0,-5.373139
+ASVspoof 5,E_0003325117.flac,0,-5.593541
+ASVspoof 5,E_0003325149.flac,0,-3.740957
+ASVspoof 5,E_0003325164.flac,1,-3.896922
+ASVspoof 5,E_0003325203.flac,0,-5.868782
+ASVspoof 5,E_0003325207.flac,0,-3.383753
+ASVspoof 5,E_0003325287.flac,1,-3.973234
+ASVspoof 5,E_0003325300.flac,1,-2.816878
+ASVspoof 5,E_0003325307.flac,0,-4.346511
+ASVspoof 5,E_0003325333.flac,0,-0.734691
+ASVspoof 5,E_0003325336.flac,1,-3.471339
+ASVspoof 5,E_0003325394.flac,0,-6.172674
+ASVspoof 5,E_0003325397.flac,0,-6.819147
+ASVspoof 5,E_0003325406.flac,0,-5.894348
+ASVspoof 5,E_0003325422.flac,0,-7.296195
+ASVspoof 5,E_0003325440.flac,0,-6.867805
+ASVspoof 5,E_0003325457.flac,0,-9.576323
+ASVspoof 5,E_0003325459.flac,0,-2.822907
+ASVspoof 5,E_0003325464.flac,1,-3.026021
+ASVspoof 5,E_0003325465.flac,1,-1.377473
+ASVspoof 5,E_0003325467.flac,0,-5.433811
+ASVspoof 5,E_0003325468.flac,0,-3.993996
+ASVspoof 5,E_0003325502.flac,0,-2.904797
+ASVspoof 5,E_0003325542.flac,0,-4.279372
+ASVspoof 5,E_0003325563.flac,1,-1.172252
+ASVspoof 5,E_0003325567.flac,0,-6.698759
+ASVspoof 5,E_0003325575.flac,0,-4.103455
+ASVspoof 5,E_0003325616.flac,0,-10.433923
+ASVspoof 5,E_0003325664.flac,0,-2.982623
+ASVspoof 5,E_0003325665.flac,0,-8.790437
+ASVspoof 5,E_0003325686.flac,0,-5.068109
+ASVspoof 5,E_0003325696.flac,0,-6.298505
+ASVspoof 5,E_0003325699.flac,1,-4.075767
+ASVspoof 5,E_0003325748.flac,0,-6.262556
+ASVspoof 5,E_0003325771.flac,0,-7.992233
+ASVspoof 5,E_0003325774.flac,0,-5.559573
+ASVspoof 5,E_0003325776.flac,0,-0.287276
+ASVspoof 5,E_0003325787.flac,0,-2.097634
+ASVspoof 5,E_0003325794.flac,0,-5.418328
+ASVspoof 5,E_0002962484.flac,0,-6.728347
+ASVspoof 5,E_0002962497.flac,0,-3.759858
+ASVspoof 5,E_0002962510.flac,0,-1.042729
+ASVspoof 5,E_0002962525.flac,0,-4.118803
+ASVspoof 5,E_0002962531.flac,0,-5.413146
+ASVspoof 5,E_0002962532.flac,0,-5.727154
+ASVspoof 5,E_0002962539.flac,0,-6.452903
+ASVspoof 5,E_0002962556.flac,0,-8.366393
+ASVspoof 5,E_0002962560.flac,0,-1.355402
+ASVspoof 5,E_0002962569.flac,0,-2.059686
+ASVspoof 5,E_0002962599.flac,0,-4.703745
+ASVspoof 5,E_0002962600.flac,0,-6.000765
+ASVspoof 5,E_0002962627.flac,0,-3.859273
+ASVspoof 5,E_0002962639.flac,1,-4.71572
+ASVspoof 5,E_0002962655.flac,0,-2.259657
+ASVspoof 5,E_0002962684.flac,0,-5.277961
+ASVspoof 5,E_0002962689.flac,0,-4.525033
+ASVspoof 5,E_0002962691.flac,1,-3.653254
+ASVspoof 5,E_0002962695.flac,1,-5.748532
+ASVspoof 5,E_0002962735.flac,0,-2.728147
+ASVspoof 5,E_0002962741.flac,1,-5.973996
+ASVspoof 5,E_0002962752.flac,0,-7.809667
+ASVspoof 5,E_0002962753.flac,0,-4.532799
+ASVspoof 5,E_0002962782.flac,0,-3.063589
+ASVspoof 5,E_0002962794.flac,0,-7.423664
+ASVspoof 5,E_0002962802.flac,0,-4.089935
+ASVspoof 5,E_0002962816.flac,0,-6.898329
+ASVspoof 5,E_0002962831.flac,0,-4.412784
+ASVspoof 5,E_0002962870.flac,1,-2.074616
+ASVspoof 5,E_0002962872.flac,0,-11.087465
+ASVspoof 5,E_0002962889.flac,0,-3.694571
+ASVspoof 5,E_0002962892.flac,0,-9.526308
+ASVspoof 5,E_0002962913.flac,0,-5.142666
+ASVspoof 5,E_0002962917.flac,1,-0.926079
+ASVspoof 5,E_0002962919.flac,1,-3.472151
+ASVspoof 5,E_0002962924.flac,0,-5.398582
+ASVspoof 5,E_0002962950.flac,0,-2.332972
+ASVspoof 5,E_0002962991.flac,0,-8.486609
+ASVspoof 5,E_0002963009.flac,1,-3.029176
+ASVspoof 5,E_0002963013.flac,0,-5.515694
+ASVspoof 5,E_0002963040.flac,1,-6.263635
+ASVspoof 5,E_0002963050.flac,0,-3.813802
+ASVspoof 5,E_0002963082.flac,0,-2.671451
+ASVspoof 5,E_0002963102.flac,1,-4.582998
+ASVspoof 5,E_0002963125.flac,0,-6.935878
+ASVspoof 5,E_0002963144.flac,1,-8.884809
+ASVspoof 5,E_0002963195.flac,0,0.632904
+ASVspoof 5,E_0002963197.flac,0,-4.383285
+ASVspoof 5,E_0002963222.flac,0,-7.538715
+ASVspoof 5,E_0002963278.flac,0,-3.781181
+ASVspoof 5,E_0002963280.flac,0,0.843077
+ASVspoof 5,E_0002963286.flac,0,-4.325111
+ASVspoof 5,E_0002963321.flac,0,-4.734368
+ASVspoof 5,E_0002963335.flac,0,-2.240141
+ASVspoof 5,E_0002963350.flac,0,-1.744346
+ASVspoof 5,E_0002963358.flac,0,-5.839535
+ASVspoof 5,E_0002963408.flac,1,-1.108407
+ASVspoof 5,E_0002963416.flac,1,-5.607482
+ASVspoof 5,E_0002963417.flac,0,-3.202006
+ASVspoof 5,E_0002963438.flac,0,-5.91484
+ASVspoof 5,E_0002963441.flac,1,-1.658074
+ASVspoof 5,E_0002963448.flac,0,-8.508299
+ASVspoof 5,E_0002963452.flac,0,1.914728
+ASVspoof 5,E_0002963471.flac,1,-4.610716
+ASVspoof 5,E_0002963477.flac,0,-8.390736
+ASVspoof 5,E_0002963479.flac,0,-7.167254
+ASVspoof 5,E_0002963522.flac,1,-2.431303
+ASVspoof 5,E_0002963560.flac,0,-3.164362
+ASVspoof 5,E_0002963565.flac,0,-8.071678
+ASVspoof 5,E_0002963576.flac,0,-3.782691
+ASVspoof 5,E_0002963588.flac,0,-2.695274
+ASVspoof 5,E_0002963616.flac,1,-4.32657
+ASVspoof 5,E_0002963618.flac,0,-4.043265
+ASVspoof 5,E_0002963623.flac,0,-0.882762
+ASVspoof 5,E_0002963665.flac,0,-6.290796
+ASVspoof 5,E_0002963669.flac,0,-6.100595
+ASVspoof 5,E_0002963709.flac,1,-3.435134
+ASVspoof 5,E_0002963717.flac,0,-2.697541
+ASVspoof 5,E_0002963727.flac,0,-4.886735
+ASVspoof 5,E_0002963748.flac,0,-4.135188
+ASVspoof 5,E_0002963752.flac,0,-1.766626
+ASVspoof 5,E_0002963769.flac,0,-4.153887
+ASVspoof 5,E_0002963771.flac,0,-7.593648
+ASVspoof 5,E_0002963776.flac,0,-5.53534
+ASVspoof 5,E_0002963777.flac,0,-6.787519
+ASVspoof 5,E_0002963780.flac,0,-3.575345
+ASVspoof 5,E_0002963796.flac,1,-2.145617
+ASVspoof 5,E_0002963807.flac,0,-4.32509
+ASVspoof 5,E_0002963820.flac,0,-6.458081
+ASVspoof 5,E_0002963844.flac,0,-5.593666
+ASVspoof 5,E_0002963859.flac,1,-5.43406
+ASVspoof 5,E_0002963860.flac,0,-4.455932
+ASVspoof 5,E_0002963871.flac,0,-5.025098
+ASVspoof 5,E_0002963876.flac,1,-3.857405
+ASVspoof 5,E_0002963878.flac,0,-5.401013
+ASVspoof 5,E_0002963889.flac,0,-2.519603
+ASVspoof 5,E_0002963892.flac,0,-3.468162
+ASVspoof 5,E_0002963896.flac,0,-4.096298
+ASVspoof 5,E_0002963909.flac,0,-3.616501
+ASVspoof 5,E_0002963928.flac,0,-6.037056
+ASVspoof 5,E_0002702629.flac,0,-8.250078
+ASVspoof 5,E_0002702637.flac,1,-1.055198
+ASVspoof 5,E_0002702650.flac,0,-7.312035
+ASVspoof 5,E_0002702653.flac,1,-4.956344
+ASVspoof 5,E_0002702677.flac,0,-2.719638
+ASVspoof 5,E_0002702689.flac,0,-1.74337
+ASVspoof 5,E_0002702695.flac,0,-2.666444
+ASVspoof 5,E_0002702697.flac,0,-11.275192
+ASVspoof 5,E_0002702708.flac,0,-6.494069
+ASVspoof 5,E_0002702711.flac,0,-4.216228
+ASVspoof 5,E_0002702746.flac,1,0.240874
+ASVspoof 5,E_0002702748.flac,0,-7.198848
+ASVspoof 5,E_0002702782.flac,1,1.173913
+ASVspoof 5,E_0002702790.flac,0,-2.950578
+ASVspoof 5,E_0002702808.flac,0,-3.596008
+ASVspoof 5,E_0002702812.flac,0,-7.867356
+ASVspoof 5,E_0002702828.flac,0,-9.238239
+ASVspoof 5,E_0002702868.flac,0,-3.805343
+ASVspoof 5,E_0002702870.flac,0,-1.093068
+ASVspoof 5,E_0002702887.flac,1,-2.825265
+ASVspoof 5,E_0002702897.flac,0,-3.532157
+ASVspoof 5,E_0002702907.flac,0,-2.219239
+ASVspoof 5,E_0002702914.flac,1,-8.36875
+ASVspoof 5,E_0002702923.flac,0,-3.760107
+ASVspoof 5,E_0002702940.flac,1,-4.981087
+ASVspoof 5,E_0002702949.flac,0,-6.101978
+ASVspoof 5,E_0002702959.flac,1,0.348751
+ASVspoof 5,E_0002702963.flac,0,-2.409302
+ASVspoof 5,E_0002702968.flac,0,-5.104023
+ASVspoof 5,E_0002702986.flac,0,-4.304192
+ASVspoof 5,E_0002703007.flac,0,-2.488399
+ASVspoof 5,E_0002703017.flac,0,-7.633049
+ASVspoof 5,E_0002703018.flac,0,-9.60614
+ASVspoof 5,E_0002703040.flac,0,-4.553061
+ASVspoof 5,E_0002703060.flac,0,-4.996717
+ASVspoof 5,E_0002703063.flac,0,-4.997107
+ASVspoof 5,E_0002703081.flac,0,-5.284524
+ASVspoof 5,E_0002703093.flac,0,-3.11586
+ASVspoof 5,E_0002703094.flac,0,-1.592872
+ASVspoof 5,E_0002703100.flac,0,-7.06356
+ASVspoof 5,E_0002703131.flac,1,1.566471
+ASVspoof 5,E_0002703134.flac,0,-6.501876
+ASVspoof 5,E_0002703135.flac,0,-4.756028
+ASVspoof 5,E_0002703179.flac,0,-3.01186
+ASVspoof 5,E_0002703193.flac,0,-2.789616
+ASVspoof 5,E_0002703227.flac,0,-1.962438
+ASVspoof 5,E_0002703234.flac,0,-9.493872
+ASVspoof 5,E_0002703242.flac,0,-4.339502
+ASVspoof 5,E_0002703290.flac,0,-7.870316
+ASVspoof 5,E_0002703292.flac,0,-4.248109
+ASVspoof 5,E_0002703323.flac,0,-5.781554
+ASVspoof 5,E_0002703349.flac,0,-2.83399
+ASVspoof 5,E_0002703351.flac,0,-5.174732
+ASVspoof 5,E_0002703367.flac,0,-6.730203
+ASVspoof 5,E_0002703379.flac,0,-7.051823
+ASVspoof 5,E_0002703400.flac,0,-5.494163
+ASVspoof 5,E_0002703401.flac,0,-5.148328
+ASVspoof 5,E_0002703421.flac,1,-4.73222
+ASVspoof 5,E_0002703438.flac,0,-10.616284
+ASVspoof 5,E_0002703473.flac,1,-5.549501
+ASVspoof 5,E_0002703545.flac,0,-7.788018
+ASVspoof 5,E_0002703548.flac,0,-8.407499
+ASVspoof 5,E_0002703566.flac,1,-5.121963
+ASVspoof 5,E_0002703576.flac,0,-4.346968
+ASVspoof 5,E_0002703584.flac,0,-0.951833
+ASVspoof 5,E_0002703635.flac,0,-6.932519
+ASVspoof 5,E_0002703643.flac,0,-5.796072
+ASVspoof 5,E_0002703671.flac,0,-4.807679
+ASVspoof 5,E_0002703691.flac,0,-5.428854
+ASVspoof 5,E_0002703698.flac,0,-4.027427
+ASVspoof 5,E_0002703719.flac,0,-6.687256
+ASVspoof 5,E_0002703721.flac,0,-4.300871
+ASVspoof 5,E_0002703734.flac,0,-2.288959
+ASVspoof 5,E_0002703740.flac,1,-1.479686
+ASVspoof 5,E_0002703756.flac,1,-5.238767
+ASVspoof 5,E_0002703777.flac,0,-3.502779
+ASVspoof 5,E_0002703780.flac,0,-5.406134
+ASVspoof 5,E_0002703791.flac,0,-4.045847
+ASVspoof 5,E_0002703804.flac,1,-5.819765
+ASVspoof 5,E_0002703822.flac,0,-2.698744
+ASVspoof 5,E_0002703856.flac,1,-0.327102
+ASVspoof 5,E_0002703866.flac,0,-10.347457
+ASVspoof 5,E_0002703885.flac,0,-5.98736
+ASVspoof 5,E_0002703890.flac,0,-6.195613
+ASVspoof 5,E_0002703904.flac,0,-4.711064
+ASVspoof 5,E_0002703914.flac,0,-6.857335
+ASVspoof 5,E_0002703915.flac,1,-1.232473
+ASVspoof 5,E_0002703935.flac,0,-10.506094
+ASVspoof 5,E_0002703955.flac,0,-2.800052
+ASVspoof 5,E_0002703961.flac,0,-5.742146
+ASVspoof 5,E_0002703991.flac,0,-6.69793
+ASVspoof 5,E_0002703996.flac,0,-3.272803
+ASVspoof 5,E_0002704030.flac,0,-11.45338
+ASVspoof 5,E_0002704036.flac,1,-3.487162
+ASVspoof 5,E_0002704040.flac,0,-3.073344
+ASVspoof 5,E_0002704065.flac,0,-0.138981
+ASVspoof 5,E_0002704092.flac,1,-4.564403
+ASVspoof 5,E_0002704109.flac,0,-3.074426
+ASVspoof 5,E_0002704114.flac,0,-4.496941
+ASVspoof 5,E_0002704123.flac,1,-5.755056
+ASVspoof 5,E_0001693847.flac,0,-5.946624
+ASVspoof 5,E_0001693851.flac,0,-3.786581
+ASVspoof 5,E_0001693889.flac,0,-7.792856
+ASVspoof 5,E_0001693893.flac,0,-8.082364
+ASVspoof 5,E_0001693894.flac,0,-5.456389
+ASVspoof 5,E_0001693897.flac,0,-7.744824
+ASVspoof 5,E_0001693907.flac,0,-6.795343
+ASVspoof 5,E_0001693910.flac,0,-4.370509
+ASVspoof 5,E_0001693927.flac,0,-4.069002
+ASVspoof 5,E_0001693936.flac,0,-7.575509
+ASVspoof 5,E_0001693943.flac,0,-3.449867
+ASVspoof 5,E_0001693964.flac,1,0.678674
+ASVspoof 5,E_0001693975.flac,1,-3.731241
+ASVspoof 5,E_0001693976.flac,0,-4.43644
+ASVspoof 5,E_0001693981.flac,0,-4.536937
+ASVspoof 5,E_0001693997.flac,1,-3.498356
+ASVspoof 5,E_0001694013.flac,1,-2.517426
+ASVspoof 5,E_0001694034.flac,0,-4.795716
+ASVspoof 5,E_0001694062.flac,0,-7.171359
+ASVspoof 5,E_0001694086.flac,0,-4.796378
+ASVspoof 5,E_0001694099.flac,0,-5.042767
+ASVspoof 5,E_0001694100.flac,1,-2.41974
+ASVspoof 5,E_0001694103.flac,0,-6.393709
+ASVspoof 5,E_0001694111.flac,0,-6.322653
+ASVspoof 5,E_0001694121.flac,0,-3.291502
+ASVspoof 5,E_0001694155.flac,0,-5.351408
+ASVspoof 5,E_0001694160.flac,0,-5.588269
+ASVspoof 5,E_0001694168.flac,0,-6.046063
+ASVspoof 5,E_0001694186.flac,0,-4.927818
+ASVspoof 5,E_0001694204.flac,0,-3.323573
+ASVspoof 5,E_0001694243.flac,1,0.118146
+ASVspoof 5,E_0001694248.flac,0,-8.732795
+ASVspoof 5,E_0001694252.flac,0,-5.161641
+ASVspoof 5,E_0001694258.flac,0,-4.89251
+ASVspoof 5,E_0001694261.flac,0,-6.312303
+ASVspoof 5,E_0001694262.flac,0,-5.898725
+ASVspoof 5,E_0001694263.flac,0,-4.344213
+ASVspoof 5,E_0001694270.flac,0,-5.563306
+ASVspoof 5,E_0001694290.flac,0,-2.381407
+ASVspoof 5,E_0001694299.flac,1,-0.98442
+ASVspoof 5,E_0001694305.flac,0,-5.021903
+ASVspoof 5,E_0001694322.flac,0,-1.588
+ASVspoof 5,E_0001694333.flac,0,-7.132636
+ASVspoof 5,E_0001694334.flac,0,-6.910319
+ASVspoof 5,E_0001694337.flac,0,-10.002245
+ASVspoof 5,E_0001694338.flac,1,-0.194227
+ASVspoof 5,E_0001694354.flac,0,-1.711708
+ASVspoof 5,E_0001694359.flac,1,-2.557807
+ASVspoof 5,E_0001694362.flac,0,-5.803159
+ASVspoof 5,E_0001694364.flac,0,-2.108755
+ASVspoof 5,E_0001694375.flac,0,-3.816159
+ASVspoof 5,E_0001694389.flac,0,-2.680115
+ASVspoof 5,E_0001694393.flac,0,-5.419168
+ASVspoof 5,E_0001694411.flac,0,-4.471869
+ASVspoof 5,E_0001694427.flac,0,-2.665735
+ASVspoof 5,E_0001694467.flac,0,-2.838816
+ASVspoof 5,E_0001694529.flac,1,-1.574424
+ASVspoof 5,E_0001694544.flac,0,-2.790519
+ASVspoof 5,E_0001694554.flac,0,-5.234833
+ASVspoof 5,E_0001694555.flac,0,-5.487453
+ASVspoof 5,E_0001694600.flac,0,-3.429282
+ASVspoof 5,E_0001694611.flac,0,-1.086769
+ASVspoof 5,E_0001694625.flac,0,-1.852809
+ASVspoof 5,E_0001694636.flac,0,-4.450743
+ASVspoof 5,E_0001694665.flac,0,-4.666345
+ASVspoof 5,E_0001694692.flac,0,-5.194801
+ASVspoof 5,E_0001694693.flac,1,-8.325985
+ASVspoof 5,E_0001694696.flac,0,-0.465
+ASVspoof 5,E_0001694712.flac,0,-6.693153
+ASVspoof 5,E_0001694715.flac,0,-10.519909
+ASVspoof 5,E_0001694721.flac,0,-2.910161
+ASVspoof 5,E_0001694723.flac,1,-1.083998
+ASVspoof 5,E_0001694747.flac,1,-6.860548
+ASVspoof 5,E_0001694753.flac,0,-5.011362
+ASVspoof 5,E_0001694772.flac,0,-4.106609
+ASVspoof 5,E_0001694807.flac,0,-4.779912
+ASVspoof 5,E_0001694842.flac,0,0.213975
+ASVspoof 5,E_0001694868.flac,0,-8.425027
+ASVspoof 5,E_0001694883.flac,0,-4.108449
+ASVspoof 5,E_0001694897.flac,0,-4.130421
+ASVspoof 5,E_0001694902.flac,1,-8.085306
+ASVspoof 5,E_0001694934.flac,0,-4.588916
+ASVspoof 5,E_0001694943.flac,0,-5.663108
+ASVspoof 5,E_0001694950.flac,0,-6.912699
+ASVspoof 5,E_0001694966.flac,0,-2.845501
+ASVspoof 5,E_0001694970.flac,0,-3.030014
+ASVspoof 5,E_0001694972.flac,1,-8.733891
+ASVspoof 5,E_0001694988.flac,1,-2.826395
+ASVspoof 5,E_0001694991.flac,1,-3.509368
+ASVspoof 5,E_0001694997.flac,0,-3.764618
+ASVspoof 5,E_0001695003.flac,0,-7.112786
+ASVspoof 5,E_0001695026.flac,0,-2.954474
+ASVspoof 5,E_0001695031.flac,0,-7.774796
+ASVspoof 5,E_0001695048.flac,0,-2.854743
+ASVspoof 5,E_0001695051.flac,0,-2.184703
+ASVspoof 5,E_0001695098.flac,0,-3.145463
+ASVspoof 5,E_0001695110.flac,0,-2.807105
+ASVspoof 5,E_0001695118.flac,0,-3.522405
+ASVspoof 5,E_0001695138.flac,1,-2.706884
+ASVspoof 5,E_0001695147.flac,1,-0.591866
+ASVspoof 5,E_0008873270.flac,1,-6.240151
+ASVspoof 5,E_0008873275.flac,0,-4.710645
+ASVspoof 5,E_0008873279.flac,0,-5.66888
+ASVspoof 5,E_0008873284.flac,0,-4.877945
+ASVspoof 5,E_0008873298.flac,0,-1.829034
+ASVspoof 5,E_0008873349.flac,0,-6.005918
+ASVspoof 5,E_0008873363.flac,1,-2.988892
+ASVspoof 5,E_0008873366.flac,0,-2.918966
+ASVspoof 5,E_0008873378.flac,0,-3.938172
+ASVspoof 5,E_0008873404.flac,0,-6.709308
+ASVspoof 5,E_0008873418.flac,0,-6.283468
+ASVspoof 5,E_0008873420.flac,0,-4.451658
+ASVspoof 5,E_0008873449.flac,1,-1.321907
+ASVspoof 5,E_0008873512.flac,1,-4.631627
+ASVspoof 5,E_0008873521.flac,0,-0.338261
+ASVspoof 5,E_0008873522.flac,0,-5.331478
+ASVspoof 5,E_0008873525.flac,0,-9.645287
+ASVspoof 5,E_0008873531.flac,0,-6.220128
+ASVspoof 5,E_0008873544.flac,0,-9.55542
+ASVspoof 5,E_0008873546.flac,0,-7.054338
+ASVspoof 5,E_0008873567.flac,0,-8.054235
+ASVspoof 5,E_0008873604.flac,1,-4.648781
+ASVspoof 5,E_0008873611.flac,0,-6.49107
+ASVspoof 5,E_0008873612.flac,1,-3.208818
+ASVspoof 5,E_0008873634.flac,1,1.230879
+ASVspoof 5,E_0008873636.flac,0,-5.787934
+ASVspoof 5,E_0008873655.flac,0,-3.019846
+ASVspoof 5,E_0008873686.flac,0,-4.562181
+ASVspoof 5,E_0008873754.flac,0,-5.474957
+ASVspoof 5,E_0008873756.flac,0,-4.723994
+ASVspoof 5,E_0008873760.flac,0,-4.48961
+ASVspoof 5,E_0008873777.flac,0,-2.559215
+ASVspoof 5,E_0008873781.flac,0,-5.251175
+ASVspoof 5,E_0008873784.flac,0,-6.443301
+ASVspoof 5,E_0008873789.flac,1,-5.725111
+ASVspoof 5,E_0008873793.flac,1,-7.15013
+ASVspoof 5,E_0008873794.flac,1,-1.345095
+ASVspoof 5,E_0008873798.flac,0,-3.329589
+ASVspoof 5,E_0008873813.flac,0,-2.761354
+ASVspoof 5,E_0008873843.flac,1,-1.128472
+ASVspoof 5,E_0008873847.flac,0,-3.895901
+ASVspoof 5,E_0008873868.flac,0,-3.063602
+ASVspoof 5,E_0008873892.flac,1,0.195699
+ASVspoof 5,E_0008873898.flac,0,-2.048155
+ASVspoof 5,E_0008873928.flac,0,-5.00117
+ASVspoof 5,E_0008873944.flac,1,-1.8299
+ASVspoof 5,E_0008873950.flac,0,-6.613968
+ASVspoof 5,E_0008873994.flac,0,-4.46331
+ASVspoof 5,E_0008874000.flac,0,-3.631064
+ASVspoof 5,E_0008874002.flac,0,-3.237442
+ASVspoof 5,E_0008874031.flac,0,-7.859152
+ASVspoof 5,E_0008874041.flac,0,-6.872693
+ASVspoof 5,E_0008874042.flac,0,-3.597439
+ASVspoof 5,E_0008874051.flac,0,-4.657917
+ASVspoof 5,E_0008874062.flac,0,-7.55264
+ASVspoof 5,E_0008874075.flac,0,-2.117043
+ASVspoof 5,E_0008874108.flac,0,1.008224
+ASVspoof 5,E_0008874134.flac,0,-2.617585
+ASVspoof 5,E_0008874164.flac,0,-6.290771
+ASVspoof 5,E_0008874194.flac,0,-3.444125
+ASVspoof 5,E_0008874200.flac,0,-5.1408
+ASVspoof 5,E_0008874222.flac,0,-3.008415
+ASVspoof 5,E_0008874256.flac,0,-5.360642
+ASVspoof 5,E_0008874269.flac,0,-4.46329
+ASVspoof 5,E_0008874277.flac,0,-6.380619
+ASVspoof 5,E_0008874294.flac,0,-5.439872
+ASVspoof 5,E_0008874311.flac,0,-7.121231
+ASVspoof 5,E_0008874318.flac,0,-5.740964
+ASVspoof 5,E_0008874319.flac,0,-7.425302
+ASVspoof 5,E_0008874350.flac,0,-2.631342
+ASVspoof 5,E_0008874364.flac,0,-5.334223
+ASVspoof 5,E_0008874366.flac,0,-2.176595
+ASVspoof 5,E_0008874367.flac,1,-0.354334
+ASVspoof 5,E_0008874381.flac,0,-8.151966
+ASVspoof 5,E_0008874389.flac,1,-1.800299
+ASVspoof 5,E_0008874392.flac,0,-4.987902
+ASVspoof 5,E_0008874403.flac,0,-2.535991
+ASVspoof 5,E_0008874407.flac,0,0.466353
+ASVspoof 5,E_0008874414.flac,0,-7.976742
+ASVspoof 5,E_0008874426.flac,1,1.239859
+ASVspoof 5,E_0008874441.flac,0,-12.44292
+ASVspoof 5,E_0008874443.flac,0,-5.197121
+ASVspoof 5,E_0008874459.flac,0,-4.093162
+ASVspoof 5,E_0008874486.flac,1,-6.896401
+ASVspoof 5,E_0008874519.flac,0,-8.598709
+ASVspoof 5,E_0008874521.flac,0,-6.787943
+ASVspoof 5,E_0008874526.flac,0,-6.877607
+ASVspoof 5,E_0008874532.flac,1,-6.618419
+ASVspoof 5,E_0008874535.flac,1,-0.615172
+ASVspoof 5,E_0008874539.flac,0,1.115322
+ASVspoof 5,E_0008874546.flac,0,-0.791131
+ASVspoof 5,E_0008874550.flac,0,-1.224849
+ASVspoof 5,E_0008874585.flac,0,-4.388028
+ASVspoof 5,E_0008874611.flac,0,-1.368157
+ASVspoof 5,E_0008874617.flac,0,-5.055268
+ASVspoof 5,E_0008874629.flac,0,-4.279054
+ASVspoof 5,E_0008874636.flac,0,-2.111664
+ASVspoof 5,E_0008874641.flac,1,1.057668
+ASVspoof 5,E_0008874643.flac,0,-2.215506
+ASVspoof 5,E_0008874650.flac,1,-9.304802
+ASVspoof 5,E_0001249313.flac,1,-2.190771
+ASVspoof 5,E_0001249356.flac,0,-3.542211
+ASVspoof 5,E_0001249384.flac,0,-1.218913
+ASVspoof 5,E_0001249387.flac,0,-5.323164
+ASVspoof 5,E_0001249400.flac,0,-2.740529
+ASVspoof 5,E_0001249410.flac,0,-3.250304
+ASVspoof 5,E_0001249434.flac,0,-5.819784
+ASVspoof 5,E_0001249438.flac,0,-5.962227
+ASVspoof 5,E_0001249445.flac,0,-10.558687
+ASVspoof 5,E_0001249447.flac,0,-4.973217
+ASVspoof 5,E_0001249471.flac,0,-2.839431
+ASVspoof 5,E_0001249476.flac,0,-6.032632
+ASVspoof 5,E_0001249480.flac,1,-0.247804
+ASVspoof 5,E_0001249514.flac,0,-6.406384
+ASVspoof 5,E_0001249582.flac,0,-1.955334
+ASVspoof 5,E_0001249590.flac,1,0.221226
+ASVspoof 5,E_0001249595.flac,0,-8.451126
+ASVspoof 5,E_0001249598.flac,0,-5.937883
+ASVspoof 5,E_0001249607.flac,0,-4.434427
+ASVspoof 5,E_0001249608.flac,1,-4.443324
+ASVspoof 5,E_0001249615.flac,0,-4.119802
+ASVspoof 5,E_0001249618.flac,0,-2.038992
+ASVspoof 5,E_0001249634.flac,0,-7.966305
+ASVspoof 5,E_0001249656.flac,0,-1.291885
+ASVspoof 5,E_0001249703.flac,0,-5.812294
+ASVspoof 5,E_0001249737.flac,1,-0.988703
+ASVspoof 5,E_0001249739.flac,0,-0.853576
+ASVspoof 5,E_0001249760.flac,0,-1.594894
+ASVspoof 5,E_0001249766.flac,0,-6.040371
+ASVspoof 5,E_0001249825.flac,0,-1.75657
+ASVspoof 5,E_0001249858.flac,0,-8.314223
+ASVspoof 5,E_0001249862.flac,0,-6.792081
+ASVspoof 5,E_0001249867.flac,0,-5.227105
+ASVspoof 5,E_0001249872.flac,0,-9.561556
+ASVspoof 5,E_0001249883.flac,0,-3.170763
+ASVspoof 5,E_0001249902.flac,0,-2.594231
+ASVspoof 5,E_0001249940.flac,0,-10.18618
+ASVspoof 5,E_0001249944.flac,0,-5.815889
+ASVspoof 5,E_0001249953.flac,0,-0.106079
+ASVspoof 5,E_0001249964.flac,0,-5.369471
+ASVspoof 5,E_0001249974.flac,1,-11.07452
+ASVspoof 5,E_0001249976.flac,0,-2.315039
+ASVspoof 5,E_0001249988.flac,0,0.439848
+ASVspoof 5,E_0001249989.flac,1,-8.989663
+ASVspoof 5,E_0001250030.flac,0,-5.04268
+ASVspoof 5,E_0001250058.flac,0,-3.787619
+ASVspoof 5,E_0001250079.flac,0,-3.714551
+ASVspoof 5,E_0001250080.flac,0,-2.275143
+ASVspoof 5,E_0001250094.flac,0,-2.151543
+ASVspoof 5,E_0001250112.flac,0,-4.773103
+ASVspoof 5,E_0001250127.flac,0,-0.54398
+ASVspoof 5,E_0001250144.flac,0,-7.785832
+ASVspoof 5,E_0001250159.flac,0,-5.113806
+ASVspoof 5,E_0001250161.flac,0,-7.560787
+ASVspoof 5,E_0001250189.flac,0,-7.438349
+ASVspoof 5,E_0001250208.flac,1,-1.601166
+ASVspoof 5,E_0001250212.flac,0,-5.005946
+ASVspoof 5,E_0001250265.flac,0,-5.880022
+ASVspoof 5,E_0001250266.flac,0,-4.352238
+ASVspoof 5,E_0001250280.flac,0,-4.52503
+ASVspoof 5,E_0001250292.flac,0,-4.009714
+ASVspoof 5,E_0001250308.flac,1,-4.995516
+ASVspoof 5,E_0001250322.flac,0,-2.377661
+ASVspoof 5,E_0001250338.flac,0,-6.493839
+ASVspoof 5,E_0001250340.flac,0,-6.377784
+ASVspoof 5,E_0001250344.flac,0,-5.702813
+ASVspoof 5,E_0001250384.flac,0,-4.569165
+ASVspoof 5,E_0001250386.flac,1,-2.745962
+ASVspoof 5,E_0001250389.flac,0,-3.701404
+ASVspoof 5,E_0001250395.flac,0,-10.983977
+ASVspoof 5,E_0001250414.flac,0,-5.434651
+ASVspoof 5,E_0001250447.flac,0,-1.797508
+ASVspoof 5,E_0001250451.flac,0,-8.410934
+ASVspoof 5,E_0001250462.flac,0,-1.807683
+ASVspoof 5,E_0001250467.flac,0,-5.670239
+ASVspoof 5,E_0001250475.flac,0,-2.91979
+ASVspoof 5,E_0001250497.flac,0,-7.034904
+ASVspoof 5,E_0001250513.flac,0,-7.321812
+ASVspoof 5,E_0001250525.flac,0,-4.828511
+ASVspoof 5,E_0001250537.flac,1,-3.03426
+ASVspoof 5,E_0001250550.flac,0,-8.132492
+ASVspoof 5,E_0001250579.flac,1,0.175603
+ASVspoof 5,E_0001250586.flac,0,-8.855677
+ASVspoof 5,E_0001250588.flac,0,-5.002372
+ASVspoof 5,E_0001250616.flac,1,-5.56518
+ASVspoof 5,E_0001250624.flac,0,-1.325492
+ASVspoof 5,E_0001250645.flac,0,-7.338135
+ASVspoof 5,E_0001250647.flac,0,0.373634
+ASVspoof 5,E_0001250653.flac,1,-2.769094
+ASVspoof 5,E_0001250655.flac,0,-1.450744
+ASVspoof 5,E_0001250670.flac,0,-2.373905
+ASVspoof 5,E_0001250672.flac,0,-4.897475
+ASVspoof 5,E_0001250677.flac,0,-3.453911
+ASVspoof 5,E_0001250717.flac,0,-6.940434
+ASVspoof 5,E_0001250718.flac,0,-4.408189
+ASVspoof 5,E_0001250839.flac,0,-5.012085
+ASVspoof 5,E_0001250853.flac,0,-3.267486
+ASVspoof 5,E_0001250854.flac,1,-2.670862
+ASVspoof 5,E_0001250872.flac,0,-6.998621
+ASVspoof 5,E_0001250896.flac,0,-3.638711
+ASVspoof 5,E_0008157263.flac,0,-5.935086
+ASVspoof 5,E_0008157328.flac,1,-2.362428
+ASVspoof 5,E_0008157335.flac,1,-1.862207
+ASVspoof 5,E_0008157343.flac,0,-2.430161
+ASVspoof 5,E_0008157351.flac,0,-5.578885
+ASVspoof 5,E_0008157352.flac,0,-4.517998
+ASVspoof 5,E_0008157371.flac,0,-5.197874
+ASVspoof 5,E_0008157381.flac,0,-2.820777
+ASVspoof 5,E_0008157405.flac,0,-2.988302
+ASVspoof 5,E_0008157429.flac,0,-1.745726
+ASVspoof 5,E_0008157441.flac,0,-3.69782
+ASVspoof 5,E_0008157463.flac,0,-8.083397
+ASVspoof 5,E_0008157464.flac,0,-7.492395
+ASVspoof 5,E_0008157466.flac,0,-8.291214
+ASVspoof 5,E_0008157468.flac,0,-3.206164
+ASVspoof 5,E_0008157487.flac,0,-3.355489
+ASVspoof 5,E_0008157516.flac,0,-0.987271
+ASVspoof 5,E_0008157530.flac,0,-9.136788
+ASVspoof 5,E_0008157547.flac,0,-7.725892
+ASVspoof 5,E_0008157580.flac,0,-3.305385
+ASVspoof 5,E_0008157593.flac,1,-2.834127
+ASVspoof 5,E_0008157604.flac,0,-6.422766
+ASVspoof 5,E_0008157605.flac,0,-4.121209
+ASVspoof 5,E_0008157650.flac,0,-0.60055
+ASVspoof 5,E_0008157698.flac,0,-1.586164
+ASVspoof 5,E_0008157707.flac,0,-3.95772
+ASVspoof 5,E_0008157715.flac,0,-8.107515
+ASVspoof 5,E_0008157725.flac,0,-7.078593
+ASVspoof 5,E_0008157731.flac,1,-10.924644
+ASVspoof 5,E_0008157735.flac,0,-4.240351
+ASVspoof 5,E_0008157769.flac,0,-5.638567
+ASVspoof 5,E_0008157776.flac,0,-1.555652
+ASVspoof 5,E_0008157786.flac,1,-0.976158
+ASVspoof 5,E_0008157802.flac,1,-4.808187
+ASVspoof 5,E_0008157803.flac,0,-7.524263
+ASVspoof 5,E_0008157826.flac,0,-3.433738
+ASVspoof 5,E_0008157829.flac,1,-5.402717
+ASVspoof 5,E_0008157839.flac,0,-4.006203
+ASVspoof 5,E_0008157841.flac,0,-2.060819
+ASVspoof 5,E_0008157850.flac,0,-4.961322
+ASVspoof 5,E_0008157860.flac,0,-7.35904
+ASVspoof 5,E_0008157869.flac,1,-0.925177
+ASVspoof 5,E_0008157882.flac,0,-7.802067
+ASVspoof 5,E_0008157916.flac,0,-5.006242
+ASVspoof 5,E_0008157964.flac,0,-7.681841
+ASVspoof 5,E_0008157993.flac,0,-5.717982
+ASVspoof 5,E_0008157997.flac,0,-4.502257
+ASVspoof 5,E_0008158009.flac,0,-5.929393
+ASVspoof 5,E_0008158030.flac,1,-7.350197
+ASVspoof 5,E_0008158041.flac,0,-2.6379
+ASVspoof 5,E_0008158047.flac,0,-7.852964
+ASVspoof 5,E_0008158083.flac,0,-6.210381
+ASVspoof 5,E_0008158125.flac,0,-1.242519
+ASVspoof 5,E_0008158128.flac,1,-2.340604
+ASVspoof 5,E_0008158179.flac,0,-5.863286
+ASVspoof 5,E_0008158181.flac,0,2.490182
+ASVspoof 5,E_0008158223.flac,1,-8.982327
+ASVspoof 5,E_0008158233.flac,1,2.222173
+ASVspoof 5,E_0008158272.flac,1,-1.52901
+ASVspoof 5,E_0008158283.flac,1,-1.458591
+ASVspoof 5,E_0008158313.flac,1,-2.641994
+ASVspoof 5,E_0008158357.flac,0,-2.940678
+ASVspoof 5,E_0008158399.flac,0,-3.161381
+ASVspoof 5,E_0008158438.flac,0,-2.809632
+ASVspoof 5,E_0008158439.flac,0,-4.842609
+ASVspoof 5,E_0008158475.flac,0,-4.292144
+ASVspoof 5,E_0008158476.flac,0,-2.484948
+ASVspoof 5,E_0008158506.flac,0,-1.862524
+ASVspoof 5,E_0008158551.flac,0,-6.101878
+ASVspoof 5,E_0008158558.flac,1,-1.947142
+ASVspoof 5,E_0008158576.flac,0,-3.160486
+ASVspoof 5,E_0008158591.flac,0,-8.922501
+ASVspoof 5,E_0008158596.flac,0,-6.281436
+ASVspoof 5,E_0008158652.flac,0,-7.035668
+ASVspoof 5,E_0008158661.flac,0,-0.851283
+ASVspoof 5,E_0008158671.flac,0,-5.990829
+ASVspoof 5,E_0008158697.flac,0,-4.391829
+ASVspoof 5,E_0008158711.flac,1,-1.00568
+ASVspoof 5,E_0008158713.flac,0,-0.540421
+ASVspoof 5,E_0008158714.flac,1,-1.409885
+ASVspoof 5,E_0008158734.flac,0,-5.059453
+ASVspoof 5,E_0008158735.flac,1,-2.221378
+ASVspoof 5,E_0008158736.flac,1,-3.271526
+ASVspoof 5,E_0008158746.flac,0,-7.899207
+ASVspoof 5,E_0008158776.flac,0,-3.79999
+ASVspoof 5,E_0008158783.flac,0,-8.387144
+ASVspoof 5,E_0008158795.flac,0,-4.856558
+ASVspoof 5,E_0008158799.flac,0,-9.836823
+ASVspoof 5,E_0008158823.flac,0,-8.747193
+ASVspoof 5,E_0008158836.flac,0,-8.019505
+ASVspoof 5,E_0008158854.flac,1,0.150538
+ASVspoof 5,E_0008158875.flac,0,-4.280375
+ASVspoof 5,E_0008158911.flac,1,-4.87262
+ASVspoof 5,E_0008158916.flac,0,-1.601007
+ASVspoof 5,E_0008158937.flac,0,-2.907497
+ASVspoof 5,E_0008158945.flac,0,-3.839131
+ASVspoof 5,E_0008158952.flac,0,-1.228725
+ASVspoof 5,E_0008158969.flac,0,-8.853432
+ASVspoof 5,E_0008158970.flac,0,-8.052671
+ASVspoof 5,E_0008158978.flac,1,-5.897809
+ASVspoof 5,E_0008921317.flac,0,-5.295899
+ASVspoof 5,E_0008921319.flac,0,-5.400015
+ASVspoof 5,E_0008921326.flac,1,-0.453441
+ASVspoof 5,E_0008921329.flac,0,-3.689559
+ASVspoof 5,E_0008921330.flac,0,-2.79563
+ASVspoof 5,E_0008921345.flac,0,-6.136158
+ASVspoof 5,E_0008921399.flac,0,-3.836932
+ASVspoof 5,E_0008921419.flac,0,-5.20154
+ASVspoof 5,E_0008921438.flac,0,-6.069184
+ASVspoof 5,E_0008921441.flac,1,-6.570688
+ASVspoof 5,E_0008921451.flac,0,-1.261611
+ASVspoof 5,E_0008921459.flac,0,-4.21373
+ASVspoof 5,E_0008921523.flac,0,-1.165852
+ASVspoof 5,E_0008921528.flac,0,-5.699958
+ASVspoof 5,E_0008921542.flac,0,-9.952995
+ASVspoof 5,E_0008921566.flac,0,-5.926763
+ASVspoof 5,E_0008921593.flac,0,-1.77227
+ASVspoof 5,E_0008921612.flac,0,-6.139214
+ASVspoof 5,E_0008921631.flac,0,-5.77625
+ASVspoof 5,E_0008921637.flac,0,-4.455452
+ASVspoof 5,E_0008921667.flac,0,-2.954879
+ASVspoof 5,E_0008921668.flac,0,-3.045916
+ASVspoof 5,E_0008921685.flac,0,-4.270897
+ASVspoof 5,E_0008921692.flac,0,-0.921052
+ASVspoof 5,E_0008921702.flac,0,-3.324422
+ASVspoof 5,E_0008921728.flac,0,-8.07256
+ASVspoof 5,E_0008921764.flac,0,-9.018393
+ASVspoof 5,E_0008921774.flac,0,-6.247977
+ASVspoof 5,E_0008921841.flac,0,-7.52257
+ASVspoof 5,E_0008921870.flac,1,1.510494
+ASVspoof 5,E_0008921872.flac,1,-1.472464
+ASVspoof 5,E_0008921884.flac,0,-5.682754
+ASVspoof 5,E_0008921887.flac,0,-1.308599
+ASVspoof 5,E_0008921890.flac,0,-5.395843
+ASVspoof 5,E_0008921938.flac,0,0.04158
+ASVspoof 5,E_0008921947.flac,0,-6.178334
+ASVspoof 5,E_0008921948.flac,0,-5.661605
+ASVspoof 5,E_0008921972.flac,0,-4.933231
+ASVspoof 5,E_0008921995.flac,0,-2.191671
+ASVspoof 5,E_0008922005.flac,0,-7.889663
+ASVspoof 5,E_0008922019.flac,0,-4.3752
+ASVspoof 5,E_0008922031.flac,0,-8.171915
+ASVspoof 5,E_0008922091.flac,0,-6.873015
+ASVspoof 5,E_0008922098.flac,0,-2.633558
+ASVspoof 5,E_0008922111.flac,0,-3.944969
+ASVspoof 5,E_0008922125.flac,0,-3.627511
+ASVspoof 5,E_0008922140.flac,0,-1.449673
+ASVspoof 5,E_0008922146.flac,1,-0.117926
+ASVspoof 5,E_0008922180.flac,1,-1.445554
+ASVspoof 5,E_0008922187.flac,0,-2.569653
+ASVspoof 5,E_0008922203.flac,0,-5.191784
+ASVspoof 5,E_0008922223.flac,0,-6.811499
+ASVspoof 5,E_0008922228.flac,0,-5.665236
+ASVspoof 5,E_0008922229.flac,0,-4.971426
+ASVspoof 5,E_0008922230.flac,0,-6.265898
+ASVspoof 5,E_0008922282.flac,1,-3.607698
+ASVspoof 5,E_0008922283.flac,0,-5.323135
+ASVspoof 5,E_0008922296.flac,0,-1.271457
+ASVspoof 5,E_0008922303.flac,1,-1.167809
+ASVspoof 5,E_0008922321.flac,1,-2.212944
+ASVspoof 5,E_0008922327.flac,0,-5.826611
+ASVspoof 5,E_0008922354.flac,1,-3.169023
+ASVspoof 5,E_0008922380.flac,1,-5.084057
+ASVspoof 5,E_0008922387.flac,0,-7.190239
+ASVspoof 5,E_0008922389.flac,1,-0.965655
+ASVspoof 5,E_0008922394.flac,0,-9.499729
+ASVspoof 5,E_0008922404.flac,0,-5.717907
+ASVspoof 5,E_0008922407.flac,0,-7.663228
+ASVspoof 5,E_0008922447.flac,0,-1.49528
+ASVspoof 5,E_0008922491.flac,0,-2.095121
+ASVspoof 5,E_0008922504.flac,0,-4.065019
+ASVspoof 5,E_0008922510.flac,0,-6.859945
+ASVspoof 5,E_0008922532.flac,0,-1.298
+ASVspoof 5,E_0008922542.flac,0,-0.307864
+ASVspoof 5,E_0008922546.flac,0,-1.221373
+ASVspoof 5,E_0008922555.flac,0,-4.404384
+ASVspoof 5,E_0008922577.flac,0,-2.013508
+ASVspoof 5,E_0008922592.flac,1,-4.854017
+ASVspoof 5,E_0008922595.flac,0,-5.016331
+ASVspoof 5,E_0008922609.flac,1,-0.894145
+ASVspoof 5,E_0008922619.flac,0,-11.540424
+ASVspoof 5,E_0008922626.flac,1,-5.727056
+ASVspoof 5,E_0008922645.flac,1,-0.44835
+ASVspoof 5,E_0008922667.flac,0,-7.359691
+ASVspoof 5,E_0008922675.flac,0,-4.299829
+ASVspoof 5,E_0008922690.flac,0,-4.628206
+ASVspoof 5,E_0008922715.flac,1,-5.296403
+ASVspoof 5,E_0008922729.flac,0,-5.946491
+ASVspoof 5,E_0008922735.flac,0,-4.123116
+ASVspoof 5,E_0008922740.flac,0,-0.750329
+ASVspoof 5,E_0008922759.flac,0,-2.608876
+ASVspoof 5,E_0008922774.flac,0,-4.573887
+ASVspoof 5,E_0008922794.flac,0,-4.591772
+ASVspoof 5,E_0008922808.flac,0,-9.719156
+ASVspoof 5,E_0008922823.flac,0,-4.047005
+ASVspoof 5,E_0008922824.flac,0,-7.424452
+ASVspoof 5,E_0008922833.flac,0,-10.646179
+ASVspoof 5,E_0008922865.flac,1,-0.403887
+ASVspoof 5,E_0008922868.flac,0,-6.720573
+ASVspoof 5,E_0008922869.flac,0,-6.293446
+ASVspoof 5,E_0006573987.flac,0,-7.555577
+ASVspoof 5,E_0006573988.flac,0,-6.728105
+ASVspoof 5,E_0006573994.flac,0,-5.641066
+ASVspoof 5,E_0006574003.flac,0,-0.963594
+ASVspoof 5,E_0006574013.flac,1,-5.414318
+ASVspoof 5,E_0006574015.flac,0,-3.443811
+ASVspoof 5,E_0006574016.flac,0,-7.437039
+ASVspoof 5,E_0006574017.flac,0,-7.925397
+ASVspoof 5,E_0006574018.flac,0,-3.096153
+ASVspoof 5,E_0006574053.flac,0,-4.828978
+ASVspoof 5,E_0006574065.flac,1,-4.351805
+ASVspoof 5,E_0006574077.flac,0,-8.639217
+ASVspoof 5,E_0006574083.flac,1,-3.505779
+ASVspoof 5,E_0006574090.flac,0,-4.777704
+ASVspoof 5,E_0006574095.flac,0,-2.816102
+ASVspoof 5,E_0006574104.flac,0,-1.375457
+ASVspoof 5,E_0006574111.flac,0,-5.358174
+ASVspoof 5,E_0006574117.flac,1,-5.768508
+ASVspoof 5,E_0006574127.flac,1,-1.366053
+ASVspoof 5,E_0006574132.flac,0,-3.200418
+ASVspoof 5,E_0006574136.flac,0,-3.965974
+ASVspoof 5,E_0006574139.flac,0,0.096983
+ASVspoof 5,E_0006574159.flac,0,-6.783557
+ASVspoof 5,E_0006574162.flac,0,-0.243807
+ASVspoof 5,E_0006574164.flac,0,-5.47981
+ASVspoof 5,E_0006574168.flac,0,-7.328053
+ASVspoof 5,E_0006574178.flac,0,-8.982766
+ASVspoof 5,E_0006574186.flac,0,-7.495061
+ASVspoof 5,E_0006574206.flac,0,-9.303695
+ASVspoof 5,E_0006574229.flac,0,-6.884351
+ASVspoof 5,E_0006574230.flac,0,-1.591312
+ASVspoof 5,E_0006574241.flac,0,-8.794973
+ASVspoof 5,E_0006574252.flac,0,-1.253442
+ASVspoof 5,E_0006574256.flac,1,-2.112682
+ASVspoof 5,E_0006574266.flac,0,-3.799756
+ASVspoof 5,E_0006574359.flac,0,-4.100362
+ASVspoof 5,E_0006574365.flac,0,-7.562756
+ASVspoof 5,E_0006574372.flac,0,-5.189237
+ASVspoof 5,E_0006574397.flac,0,-5.426976
+ASVspoof 5,E_0006574400.flac,1,-1.724345
+ASVspoof 5,E_0006574420.flac,1,-0.486591
+ASVspoof 5,E_0006574421.flac,1,-4.598175
+ASVspoof 5,E_0006574423.flac,0,-3.693659
+ASVspoof 5,E_0006574429.flac,0,-5.917981
+ASVspoof 5,E_0006574473.flac,0,-1.894791
+ASVspoof 5,E_0006574505.flac,0,-5.060319
+ASVspoof 5,E_0006574527.flac,0,-5.697139
+ASVspoof 5,E_0006574537.flac,0,-4.804399
+ASVspoof 5,E_0006574552.flac,0,-4.211635
+ASVspoof 5,E_0006574561.flac,0,-7.460115
+ASVspoof 5,E_0006574580.flac,0,-4.280138
+ASVspoof 5,E_0006574587.flac,0,-9.101338
+ASVspoof 5,E_0006574592.flac,0,-1.818642
+ASVspoof 5,E_0006574600.flac,0,-5.798217
+ASVspoof 5,E_0006574635.flac,0,-9.936876
+ASVspoof 5,E_0006574645.flac,1,-7.598261
+ASVspoof 5,E_0006574665.flac,1,2.479213
+ASVspoof 5,E_0006574722.flac,0,-1.007385
+ASVspoof 5,E_0006574729.flac,1,-1.928382
+ASVspoof 5,E_0006574752.flac,0,-4.693067
+ASVspoof 5,E_0006574758.flac,1,-2.119755
+ASVspoof 5,E_0006574767.flac,0,-6.463878
+ASVspoof 5,E_0006574775.flac,0,-3.719286
+ASVspoof 5,E_0006574786.flac,1,-4.039886
+ASVspoof 5,E_0006574790.flac,0,-6.029197
+ASVspoof 5,E_0006574799.flac,0,-4.57232
+ASVspoof 5,E_0006574816.flac,0,-5.037948
+ASVspoof 5,E_0006574821.flac,0,-3.097355
+ASVspoof 5,E_0006574832.flac,0,1.530612
+ASVspoof 5,E_0006574864.flac,0,-7.480658
+ASVspoof 5,E_0006574872.flac,0,-10.344056
+ASVspoof 5,E_0006574888.flac,0,-1.072639
+ASVspoof 5,E_0006574889.flac,0,-8.034064
+ASVspoof 5,E_0006574891.flac,1,-3.797852
+ASVspoof 5,E_0006574895.flac,1,-2.102963
+ASVspoof 5,E_0006574905.flac,0,-3.394917
+ASVspoof 5,E_0006574909.flac,0,-6.938326
+ASVspoof 5,E_0006574913.flac,0,-4.378037
+ASVspoof 5,E_0006574925.flac,0,0.048766
+ASVspoof 5,E_0006574932.flac,0,-3.973664
+ASVspoof 5,E_0006574988.flac,0,-8.650606
+ASVspoof 5,E_0006575018.flac,0,-5.985887
+ASVspoof 5,E_0006575019.flac,0,-8.832953
+ASVspoof 5,E_0006575039.flac,0,-1.175431
+ASVspoof 5,E_0006575042.flac,0,-2.830727
+ASVspoof 5,E_0006575065.flac,1,-4.64713
+ASVspoof 5,E_0006575080.flac,1,-1.480484
+ASVspoof 5,E_0006575115.flac,1,-1.598153
+ASVspoof 5,E_0006575133.flac,0,-2.71006
+ASVspoof 5,E_0006575140.flac,0,-6.498002
+ASVspoof 5,E_0006575143.flac,0,-2.754054
+ASVspoof 5,E_0006575145.flac,0,-7.695435
+ASVspoof 5,E_0006575149.flac,0,-2.727563
+ASVspoof 5,E_0006575158.flac,0,-4.535264
+ASVspoof 5,E_0006575165.flac,0,-0.41732
+ASVspoof 5,E_0006575188.flac,0,-8.500906
+ASVspoof 5,E_0006575220.flac,0,-6.695386
+ASVspoof 5,E_0006575227.flac,0,-0.89676
+ASVspoof 5,E_0006575242.flac,1,-1.35318
+ASVspoof 5,E_0006575262.flac,0,-1.275367
+ASVspoof 5,E_0001061297.flac,0,-0.654338
+ASVspoof 5,E_0001061310.flac,0,-1.82184
+ASVspoof 5,E_0001061321.flac,0,-2.117891
+ASVspoof 5,E_0001061324.flac,1,-2.040195
+ASVspoof 5,E_0001061325.flac,0,-3.143146
+ASVspoof 5,E_0001061328.flac,0,-1.368855
+ASVspoof 5,E_0001061353.flac,0,-8.33334
+ASVspoof 5,E_0001061355.flac,1,-6.33305
+ASVspoof 5,E_0001061372.flac,1,1.40147
+ASVspoof 5,E_0001061415.flac,0,-2.077529
+ASVspoof 5,E_0001061456.flac,0,-2.723702
+ASVspoof 5,E_0001061458.flac,0,-7.556514
+ASVspoof 5,E_0001061478.flac,0,-3.456859
+ASVspoof 5,E_0001061485.flac,0,-6.669551
+ASVspoof 5,E_0001061488.flac,0,-2.216631
+ASVspoof 5,E_0001061499.flac,1,1.399456
+ASVspoof 5,E_0001061514.flac,0,-0.599281
+ASVspoof 5,E_0001061524.flac,0,-3.552701
+ASVspoof 5,E_0001061525.flac,0,-0.487124
+ASVspoof 5,E_0001061531.flac,1,-4.328397
+ASVspoof 5,E_0001061552.flac,0,-5.180709
+ASVspoof 5,E_0001061562.flac,1,3.492087
+ASVspoof 5,E_0001061587.flac,1,-5.947874
+ASVspoof 5,E_0001061601.flac,1,-1.242262
+ASVspoof 5,E_0001061611.flac,0,-2.445932
+ASVspoof 5,E_0001061626.flac,0,-6.262289
+ASVspoof 5,E_0001061657.flac,1,-6.274933
+ASVspoof 5,E_0001061658.flac,1,-0.888849
+ASVspoof 5,E_0001061659.flac,0,-7.365966
+ASVspoof 5,E_0001061678.flac,0,-4.575542
+ASVspoof 5,E_0001061693.flac,0,-3.42201
+ASVspoof 5,E_0001061707.flac,1,-2.284947
+ASVspoof 5,E_0001061722.flac,0,-4.463177
+ASVspoof 5,E_0001061731.flac,0,-0.421321
+ASVspoof 5,E_0001061747.flac,1,-2.069713
+ASVspoof 5,E_0001061748.flac,0,-3.635828
+ASVspoof 5,E_0001061782.flac,0,-1.575753
+ASVspoof 5,E_0001061788.flac,0,-2.887996
+ASVspoof 5,E_0001061800.flac,0,-3.975149
+ASVspoof 5,E_0001061843.flac,0,-3.663681
+ASVspoof 5,E_0001061845.flac,1,-3.074069
+ASVspoof 5,E_0001061893.flac,0,-3.864291
+ASVspoof 5,E_0001061894.flac,0,-3.820663
+ASVspoof 5,E_0001061904.flac,0,-6.769931
+ASVspoof 5,E_0001061953.flac,0,-4.640023
+ASVspoof 5,E_0001061958.flac,0,-4.028773
+ASVspoof 5,E_0001061978.flac,1,0.2261
+ASVspoof 5,E_0001061979.flac,0,-0.037303
+ASVspoof 5,E_0001061980.flac,0,-6.775322
+ASVspoof 5,E_0001062039.flac,0,-5.506483
+ASVspoof 5,E_0001062049.flac,0,-2.898718
+ASVspoof 5,E_0001062090.flac,0,-6.635038
+ASVspoof 5,E_0001062143.flac,0,-8.069065
+ASVspoof 5,E_0001062151.flac,0,-2.171791
+ASVspoof 5,E_0001062166.flac,0,-4.000479
+ASVspoof 5,E_0001062180.flac,1,-6.017963
+ASVspoof 5,E_0001062194.flac,0,-3.288557
+ASVspoof 5,E_0001062199.flac,0,-3.465036
+ASVspoof 5,E_0001062219.flac,0,-4.265187
+ASVspoof 5,E_0001062221.flac,1,2.813452
+ASVspoof 5,E_0001062231.flac,0,-4.235511
+ASVspoof 5,E_0001062241.flac,1,-4.561219
+ASVspoof 5,E_0001062244.flac,0,0.789052
+ASVspoof 5,E_0001062279.flac,0,-3.269214
+ASVspoof 5,E_0001062280.flac,0,-7.506382
+ASVspoof 5,E_0001062290.flac,0,-7.332735
+ASVspoof 5,E_0001062369.flac,0,-3.278946
+ASVspoof 5,E_0001062427.flac,0,-6.166563
+ASVspoof 5,E_0001062461.flac,0,0.236497
+ASVspoof 5,E_0001062471.flac,1,-6.396598
+ASVspoof 5,E_0001062475.flac,0,-6.843723
+ASVspoof 5,E_0001062487.flac,0,-1.422704
+ASVspoof 5,E_0001062505.flac,0,-7.630677
+ASVspoof 5,E_0001062523.flac,0,-2.651485
+ASVspoof 5,E_0001062528.flac,0,-6.573123
+ASVspoof 5,E_0001062535.flac,0,-1.26564
+ASVspoof 5,E_0001062548.flac,0,-8.076263
+ASVspoof 5,E_0001062559.flac,0,-3.86286
+ASVspoof 5,E_0001062577.flac,0,-3.068897
+ASVspoof 5,E_0001062593.flac,0,-5.44992
+ASVspoof 5,E_0001062633.flac,0,-3.598651
+ASVspoof 5,E_0001062662.flac,0,-3.393889
+ASVspoof 5,E_0001062685.flac,1,-1.977376
+ASVspoof 5,E_0001062689.flac,1,-0.269586
+ASVspoof 5,E_0001062693.flac,1,-6.754783
+ASVspoof 5,E_0001062694.flac,0,-4.262625
+ASVspoof 5,E_0001062733.flac,0,-8.611168
+ASVspoof 5,E_0001062767.flac,0,-8.848616
+ASVspoof 5,E_0001062770.flac,1,0.725857
+ASVspoof 5,E_0001062775.flac,1,0.177022
+ASVspoof 5,E_0001062781.flac,0,-0.346498
+ASVspoof 5,E_0001062793.flac,1,-3.803214
+ASVspoof 5,E_0001062805.flac,0,-2.139084
+ASVspoof 5,E_0001062813.flac,0,-4.947845
+ASVspoof 5,E_0001062827.flac,0,-6.618187
+ASVspoof 5,E_0001062833.flac,1,-5.431212
+ASVspoof 5,E_0001062839.flac,1,-6.728974
+ASVspoof 5,E_0001062843.flac,0,0.416663
+ASVspoof 5,E_0001062857.flac,1,-5.905914
+ASVspoof 5,E_0001062893.flac,0,-3.948602
+ASVspoof 5,E_0007120650.flac,0,-7.551111
+ASVspoof 5,E_0007120653.flac,0,-5.396726
+ASVspoof 5,E_0007120696.flac,0,-2.163382
+ASVspoof 5,E_0007120716.flac,0,-5.624862
+ASVspoof 5,E_0007120729.flac,0,-6.416418
+ASVspoof 5,E_0007120730.flac,0,-5.694343
+ASVspoof 5,E_0007120743.flac,0,-4.47808
+ASVspoof 5,E_0007120753.flac,0,-7.688384
+ASVspoof 5,E_0007120755.flac,0,-4.330293
+ASVspoof 5,E_0007120790.flac,0,-8.369669
+ASVspoof 5,E_0007120794.flac,0,-4.615925
+ASVspoof 5,E_0007120797.flac,1,-2.55
+ASVspoof 5,E_0007120802.flac,1,-2.222351
+ASVspoof 5,E_0007120813.flac,0,-7.278516
+ASVspoof 5,E_0007120854.flac,0,-4.392097
+ASVspoof 5,E_0007120859.flac,0,-7.252601
+ASVspoof 5,E_0007120861.flac,0,-6.469799
+ASVspoof 5,E_0007120864.flac,1,-5.323679
+ASVspoof 5,E_0007120886.flac,0,2.736721
+ASVspoof 5,E_0007120895.flac,0,-2.007046
+ASVspoof 5,E_0007120898.flac,0,-6.856556
+ASVspoof 5,E_0007120918.flac,0,-5.394314
+ASVspoof 5,E_0007120932.flac,0,-4.629629
+ASVspoof 5,E_0007120933.flac,0,-5.168087
+ASVspoof 5,E_0007120950.flac,0,-3.696737
+ASVspoof 5,E_0007120958.flac,0,-3.387855
+ASVspoof 5,E_0007120981.flac,0,-9.450537
+ASVspoof 5,E_0007120984.flac,0,-5.427889
+ASVspoof 5,E_0007121012.flac,0,-4.026105
+ASVspoof 5,E_0007121032.flac,0,-3.181296
+ASVspoof 5,E_0007121035.flac,0,-1.01787
+ASVspoof 5,E_0007121154.flac,0,-8.154543
+ASVspoof 5,E_0007121160.flac,1,-6.392083
+ASVspoof 5,E_0007121167.flac,0,-5.19691
+ASVspoof 5,E_0007121181.flac,1,-5.889372
+ASVspoof 5,E_0007121194.flac,0,-4.397362
+ASVspoof 5,E_0007121223.flac,0,-5.724037
+ASVspoof 5,E_0007121257.flac,0,-2.043352
+ASVspoof 5,E_0007121261.flac,0,-5.081301
+ASVspoof 5,E_0007121286.flac,1,-4.783942
+ASVspoof 5,E_0007121295.flac,1,-3.67663
+ASVspoof 5,E_0007121302.flac,0,-5.244182
+ASVspoof 5,E_0007121306.flac,0,-3.943484
+ASVspoof 5,E_0007121308.flac,0,-1.864251
+ASVspoof 5,E_0007121312.flac,0,-2.737693
+ASVspoof 5,E_0007121341.flac,0,-4.096386
+ASVspoof 5,E_0007121347.flac,1,-4.316152
+ASVspoof 5,E_0007121364.flac,0,-6.258749
+ASVspoof 5,E_0007121367.flac,0,-9.577788
+ASVspoof 5,E_0007121376.flac,0,-5.29186
+ASVspoof 5,E_0007121387.flac,0,-5.294404
+ASVspoof 5,E_0007121396.flac,0,-8.909779
+ASVspoof 5,E_0007121405.flac,0,-8.251688
+ASVspoof 5,E_0007121407.flac,0,-3.513661
+ASVspoof 5,E_0007121443.flac,0,-2.159653
+ASVspoof 5,E_0007121456.flac,0,-2.221588
+ASVspoof 5,E_0007121476.flac,1,-5.804815
+ASVspoof 5,E_0007121500.flac,0,-6.820253
+ASVspoof 5,E_0007121508.flac,1,-5.642865
+ASVspoof 5,E_0007121512.flac,0,-3.459872
+ASVspoof 5,E_0007121529.flac,0,-6.911784
+ASVspoof 5,E_0007121551.flac,0,-4.311009
+ASVspoof 5,E_0007121553.flac,0,-7.735282
+ASVspoof 5,E_0007121555.flac,0,-8.645063
+ASVspoof 5,E_0007121576.flac,0,-5.02311
+ASVspoof 5,E_0007121595.flac,0,-2.413197
+ASVspoof 5,E_0007121600.flac,1,-1.962005
+ASVspoof 5,E_0007121616.flac,0,-3.820244
+ASVspoof 5,E_0007121650.flac,0,-6.389703
+ASVspoof 5,E_0007121672.flac,0,-8.596251
+ASVspoof 5,E_0007121691.flac,1,-3.277369
+ASVspoof 5,E_0007121698.flac,1,-7.201519
+ASVspoof 5,E_0007121700.flac,0,-6.889262
+ASVspoof 5,E_0007121708.flac,0,-7.191783
+ASVspoof 5,E_0007121721.flac,1,-5.85676
+ASVspoof 5,E_0007121740.flac,0,-5.145666
+ASVspoof 5,E_0007121767.flac,0,-3.649961
+ASVspoof 5,E_0007121772.flac,1,-6.105905
+ASVspoof 5,E_0007121776.flac,0,-4.894443
+ASVspoof 5,E_0007121790.flac,0,-1.008205
+ASVspoof 5,E_0007121791.flac,0,-2.859143
+ASVspoof 5,E_0007121793.flac,1,-3.668622
+ASVspoof 5,E_0007121801.flac,1,-0.136998
+ASVspoof 5,E_0007121807.flac,0,-1.88871
+ASVspoof 5,E_0007121837.flac,1,-2.204793
+ASVspoof 5,E_0007121859.flac,0,-2.539689
+ASVspoof 5,E_0007121876.flac,0,-6.684875
+ASVspoof 5,E_0007121877.flac,0,-6.235088
+ASVspoof 5,E_0007121882.flac,0,-4.774024
+ASVspoof 5,E_0007121889.flac,0,-2.926979
+ASVspoof 5,E_0007121938.flac,0,-8.402885
+ASVspoof 5,E_0007121944.flac,0,-1.890385
+ASVspoof 5,E_0007121962.flac,0,-1.340437
+ASVspoof 5,E_0007121976.flac,1,-7.033339
+ASVspoof 5,E_0007121977.flac,0,-1.983653
+ASVspoof 5,E_0007122026.flac,0,-7.920594
+ASVspoof 5,E_0007122027.flac,0,-2.563248
+ASVspoof 5,E_0007122028.flac,0,-5.229661
+ASVspoof 5,E_0007122045.flac,0,-3.793305
+ASVspoof 5,E_0007122051.flac,0,-3.628967
+ASVspoof 5,E_0005091762.flac,0,-2.130789
+ASVspoof 5,E_0005091800.flac,0,-5.332927
+ASVspoof 5,E_0005091806.flac,1,-0.742828
+ASVspoof 5,E_0005091820.flac,0,-5.879142
+ASVspoof 5,E_0005091834.flac,1,-6.48957
+ASVspoof 5,E_0005091859.flac,0,-2.492644
+ASVspoof 5,E_0005091874.flac,0,-0.34763
+ASVspoof 5,E_0005091877.flac,0,-7.620569
+ASVspoof 5,E_0005091878.flac,0,-3.926045
+ASVspoof 5,E_0005091885.flac,0,-3.347898
+ASVspoof 5,E_0005091913.flac,0,-6.430903
+ASVspoof 5,E_0005091946.flac,0,-6.972137
+ASVspoof 5,E_0005091954.flac,0,-5.256785
+ASVspoof 5,E_0005091961.flac,0,-8.728596
+ASVspoof 5,E_0005091962.flac,1,1.656578
+ASVspoof 5,E_0005091967.flac,0,-3.697921
+ASVspoof 5,E_0005091985.flac,0,-7.048301
+ASVspoof 5,E_0005092015.flac,0,-3.836661
+ASVspoof 5,E_0005092027.flac,0,-5.577394
+ASVspoof 5,E_0005092030.flac,0,-7.486562
+ASVspoof 5,E_0005092046.flac,0,-3.315875
+ASVspoof 5,E_0005092051.flac,1,-1.123858
+ASVspoof 5,E_0005092064.flac,0,-8.0733
+ASVspoof 5,E_0005092066.flac,1,-0.980013
+ASVspoof 5,E_0005092071.flac,0,-10.028944
+ASVspoof 5,E_0005092088.flac,0,-6.245664
+ASVspoof 5,E_0005092095.flac,1,-10.838797
+ASVspoof 5,E_0005092106.flac,1,-1.742031
+ASVspoof 5,E_0005092148.flac,0,-8.67083
+ASVspoof 5,E_0005092158.flac,1,-6.655655
+ASVspoof 5,E_0005092163.flac,0,-5.517631
+ASVspoof 5,E_0005092167.flac,0,-0.5995
+ASVspoof 5,E_0005092183.flac,0,-5.228975
+ASVspoof 5,E_0005092211.flac,0,-6.491887
+ASVspoof 5,E_0005092212.flac,0,-3.309821
+ASVspoof 5,E_0005092260.flac,1,-2.205428
+ASVspoof 5,E_0005092264.flac,0,-5.21148
+ASVspoof 5,E_0005092292.flac,0,-3.609306
+ASVspoof 5,E_0005092300.flac,1,-7.108824
+ASVspoof 5,E_0005092305.flac,0,-2.561042
+ASVspoof 5,E_0005092317.flac,0,-3.883937
+ASVspoof 5,E_0005092334.flac,0,-6.387498
+ASVspoof 5,E_0005092345.flac,0,-3.842391
+ASVspoof 5,E_0005092359.flac,1,-2.906485
+ASVspoof 5,E_0005092360.flac,1,-3.698238
+ASVspoof 5,E_0005092432.flac,0,-3.787124
+ASVspoof 5,E_0005092443.flac,0,-4.558681
+ASVspoof 5,E_0005092445.flac,0,-7.921755
+ASVspoof 5,E_0005092452.flac,0,-3.3228
+ASVspoof 5,E_0005092455.flac,0,-5.87141
+ASVspoof 5,E_0005092476.flac,0,-4.249158
+ASVspoof 5,E_0005092528.flac,0,-5.334488
+ASVspoof 5,E_0005092536.flac,0,-6.785238
+ASVspoof 5,E_0005092550.flac,0,2.999766
+ASVspoof 5,E_0005092565.flac,0,-6.983668
+ASVspoof 5,E_0005092575.flac,0,-2.309544
+ASVspoof 5,E_0005092576.flac,1,-4.163562
+ASVspoof 5,E_0005092581.flac,0,-4.916971
+ASVspoof 5,E_0005092585.flac,0,-7.392425
+ASVspoof 5,E_0005092588.flac,0,-11.300235
+ASVspoof 5,E_0005092634.flac,0,-6.6477
+ASVspoof 5,E_0005092640.flac,1,-4.368544
+ASVspoof 5,E_0005092697.flac,0,-1.938486
+ASVspoof 5,E_0005092702.flac,1,-1.356334
+ASVspoof 5,E_0005092705.flac,0,-4.930911
+ASVspoof 5,E_0005092712.flac,0,2.415313
+ASVspoof 5,E_0005092729.flac,0,-4.83223
+ASVspoof 5,E_0005092795.flac,0,-4.229079
+ASVspoof 5,E_0005092803.flac,1,-3.749593
+ASVspoof 5,E_0005092812.flac,0,-6.780148
+ASVspoof 5,E_0005092844.flac,0,-5.839916
+ASVspoof 5,E_0005092864.flac,0,-2.055273
+ASVspoof 5,E_0005092870.flac,0,-4.887263
+ASVspoof 5,E_0005092919.flac,0,-11.48746
+ASVspoof 5,E_0005092939.flac,1,-1.665393
+ASVspoof 5,E_0005092968.flac,1,-5.281914
+ASVspoof 5,E_0005092984.flac,0,-3.629063
+ASVspoof 5,E_0005092985.flac,0,-8.020313
+ASVspoof 5,E_0005092999.flac,1,-1.776029
+ASVspoof 5,E_0005093003.flac,0,-5.719425
+ASVspoof 5,E_0005093014.flac,0,-6.902776
+ASVspoof 5,E_0005093025.flac,0,-7.646423
+ASVspoof 5,E_0005093031.flac,0,-4.049812
+ASVspoof 5,E_0005093059.flac,0,-6.106143
+ASVspoof 5,E_0005093079.flac,0,-11.443439
+ASVspoof 5,E_0005093095.flac,0,-1.294958
+ASVspoof 5,E_0005093102.flac,0,-4.284089
+ASVspoof 5,E_0005093109.flac,0,-8.393561
+ASVspoof 5,E_0005093121.flac,0,-4.104501
+ASVspoof 5,E_0005093134.flac,0,-2.705661
+ASVspoof 5,E_0005093136.flac,0,-2.668916
+ASVspoof 5,E_0005093138.flac,0,-5.499786
+ASVspoof 5,E_0005093146.flac,1,-6.636622
+ASVspoof 5,E_0005093189.flac,1,-2.848969
+ASVspoof 5,E_0005093203.flac,0,-4.976088
+ASVspoof 5,E_0005093208.flac,0,-5.489614
+ASVspoof 5,E_0005093228.flac,0,-5.872478
+ASVspoof 5,E_0005093268.flac,1,-0.817557
+ASVspoof 5,E_0005093315.flac,0,-9.603354
+ASVspoof 5,E_0005093351.flac,1,2.322277
+ASVspoof 5,E_0000400391.flac,0,-4.477605
+ASVspoof 5,E_0000400392.flac,0,-1.938307
+ASVspoof 5,E_0000400408.flac,0,-8.424297
+ASVspoof 5,E_0000400416.flac,0,-2.711923
+ASVspoof 5,E_0000400441.flac,1,-2.93595
+ASVspoof 5,E_0000400448.flac,0,-5.510435
+ASVspoof 5,E_0000400450.flac,1,-2.991231
+ASVspoof 5,E_0000400452.flac,0,-3.881951
+ASVspoof 5,E_0000400472.flac,1,1.352705
+ASVspoof 5,E_0000400488.flac,0,-2.914278
+ASVspoof 5,E_0000400515.flac,0,-4.763241
+ASVspoof 5,E_0000400516.flac,1,-5.615118
+ASVspoof 5,E_0000400528.flac,0,-3.86376
+ASVspoof 5,E_0000400533.flac,0,-6.095594
+ASVspoof 5,E_0000400540.flac,0,-6.683914
+ASVspoof 5,E_0000400555.flac,0,-5.195231
+ASVspoof 5,E_0000400575.flac,0,-9.057465
+ASVspoof 5,E_0000400602.flac,0,-3.852523
+ASVspoof 5,E_0000400609.flac,0,-3.91376
+ASVspoof 5,E_0000400618.flac,0,-3.564884
+ASVspoof 5,E_0000400632.flac,1,-4.862935
+ASVspoof 5,E_0000400636.flac,0,-5.962551
+ASVspoof 5,E_0000400652.flac,0,-5.32287
+ASVspoof 5,E_0000400661.flac,0,-5.852179
+ASVspoof 5,E_0000400678.flac,0,-4.380393
+ASVspoof 5,E_0000400700.flac,1,-1.502988
+ASVspoof 5,E_0000400710.flac,0,3.300388
+ASVspoof 5,E_0000400712.flac,0,-3.461832
+ASVspoof 5,E_0000400720.flac,0,-2.758728
+ASVspoof 5,E_0000400736.flac,0,-1.761564
+ASVspoof 5,E_0000400741.flac,0,-5.682633
+ASVspoof 5,E_0000400750.flac,1,-3.577053
+ASVspoof 5,E_0000400753.flac,0,-6.520583
+ASVspoof 5,E_0000400758.flac,0,-5.424035
+ASVspoof 5,E_0000400765.flac,1,-6.524563
+ASVspoof 5,E_0000400768.flac,0,-3.709054
+ASVspoof 5,E_0000400774.flac,0,-6.712231
+ASVspoof 5,E_0000400856.flac,0,-7.18749
+ASVspoof 5,E_0000400863.flac,0,-3.402546
+ASVspoof 5,E_0000400868.flac,0,-5.175941
+ASVspoof 5,E_0000400900.flac,0,-4.964167
+ASVspoof 5,E_0000400924.flac,0,-1.97108
+ASVspoof 5,E_0000400927.flac,0,-7.383891
+ASVspoof 5,E_0000400934.flac,0,-8.660257
+ASVspoof 5,E_0000400945.flac,0,-9.047445
+ASVspoof 5,E_0000400949.flac,0,-2.535911
+ASVspoof 5,E_0000400980.flac,0,-2.381505
+ASVspoof 5,E_0000400994.flac,1,-4.553302
+ASVspoof 5,E_0000401011.flac,0,-8.255718
+ASVspoof 5,E_0000401018.flac,0,-6.505464
+ASVspoof 5,E_0000401027.flac,0,-3.077185
+ASVspoof 5,E_0000401041.flac,1,-6.756396
+ASVspoof 5,E_0000401056.flac,0,-7.138338
+ASVspoof 5,E_0000401067.flac,0,-5.237549
+ASVspoof 5,E_0000401068.flac,0,-2.552652
+ASVspoof 5,E_0000401079.flac,1,-5.595323
+ASVspoof 5,E_0000401081.flac,0,-6.366528
+ASVspoof 5,E_0000401097.flac,1,-8.81156
+ASVspoof 5,E_0000401098.flac,1,-1.690438
+ASVspoof 5,E_0000401100.flac,0,-1.130123
+ASVspoof 5,E_0000401102.flac,0,-3.756077
+ASVspoof 5,E_0000401117.flac,0,-9.651577
+ASVspoof 5,E_0000401135.flac,0,1.297992
+ASVspoof 5,E_0000401139.flac,1,-3.853049
+ASVspoof 5,E_0000401148.flac,0,-4.478818
+ASVspoof 5,E_0000401155.flac,0,-7.273658
+ASVspoof 5,E_0000401166.flac,0,-5.474387
+ASVspoof 5,E_0000401178.flac,1,-4.413271
+ASVspoof 5,E_0000401190.flac,0,-0.409373
+ASVspoof 5,E_0000401192.flac,1,-2.311499
+ASVspoof 5,E_0000401195.flac,0,-4.987374
+ASVspoof 5,E_0000401196.flac,1,-8.604937
+ASVspoof 5,E_0000401202.flac,1,-5.832108
+ASVspoof 5,E_0000401232.flac,0,-8.292458
+ASVspoof 5,E_0000401238.flac,1,1.303543
+ASVspoof 5,E_0000401260.flac,0,-4.928415
+ASVspoof 5,E_0000401291.flac,0,-3.634037
+ASVspoof 5,E_0000401322.flac,1,-1.434669
+ASVspoof 5,E_0000401343.flac,0,-4.997098
+ASVspoof 5,E_0000401388.flac,1,-4.234027
+ASVspoof 5,E_0000401393.flac,0,-8.532945
+ASVspoof 5,E_0000401402.flac,1,-5.147841
+ASVspoof 5,E_0000401419.flac,1,-4.300733
+ASVspoof 5,E_0000401441.flac,0,-2.541702
+ASVspoof 5,E_0000401445.flac,1,-1.105391
+ASVspoof 5,E_0000401458.flac,0,-1.712681
+ASVspoof 5,E_0000401506.flac,0,-3.833925
+ASVspoof 5,E_0000401509.flac,0,-6.54529
+ASVspoof 5,E_0000401523.flac,1,-2.436641
+ASVspoof 5,E_0000401534.flac,0,-2.355458
+ASVspoof 5,E_0000401561.flac,0,-1.143003
+ASVspoof 5,E_0000401563.flac,0,-6.385047
+ASVspoof 5,E_0000401569.flac,0,-0.12804
+ASVspoof 5,E_0000401578.flac,0,-4.059861
+ASVspoof 5,E_0000401587.flac,1,-2.355469
+ASVspoof 5,E_0000401600.flac,0,-3.081161
+ASVspoof 5,E_0000401610.flac,0,-8.2364
+ASVspoof 5,E_0000401638.flac,1,-3.366817
+ASVspoof 5,E_0000401671.flac,0,-1.779361
+ASVspoof 5,E_0000401692.flac,0,-1.986838
+ASVspoof 5,E_0000377167.flac,0,-5.009994
+ASVspoof 5,E_0000377194.flac,1,-3.579333
+ASVspoof 5,E_0000377196.flac,1,-6.525054
+ASVspoof 5,E_0000377209.flac,0,-1.994589
+ASVspoof 5,E_0000377216.flac,1,-0.571611
+ASVspoof 5,E_0000377268.flac,1,-6.474387
+ASVspoof 5,E_0000377269.flac,0,-8.441071
+ASVspoof 5,E_0000377272.flac,0,-5.459244
+ASVspoof 5,E_0000377291.flac,0,-2.610421
+ASVspoof 5,E_0000377322.flac,0,-5.494153
+ASVspoof 5,E_0000377326.flac,0,-8.890217
+ASVspoof 5,E_0000377330.flac,0,-6.614197
+ASVspoof 5,E_0000377332.flac,0,-7.763782
+ASVspoof 5,E_0000377339.flac,0,-6.798918
+ASVspoof 5,E_0000377364.flac,0,-7.244922
+ASVspoof 5,E_0000377367.flac,0,-4.762454
+ASVspoof 5,E_0000377378.flac,0,-6.246515
+ASVspoof 5,E_0000377399.flac,0,-2.759583
+ASVspoof 5,E_0000377441.flac,0,-0.642319
+ASVspoof 5,E_0000377448.flac,0,-2.291498
+ASVspoof 5,E_0000377450.flac,0,-2.58112
+ASVspoof 5,E_0000377470.flac,0,-2.745763
+ASVspoof 5,E_0000377476.flac,0,-2.53682
+ASVspoof 5,E_0000377479.flac,1,-8.070953
+ASVspoof 5,E_0000377489.flac,0,-7.063942
+ASVspoof 5,E_0000377502.flac,0,-2.953257
+ASVspoof 5,E_0000377520.flac,0,-3.738112
+ASVspoof 5,E_0000377533.flac,0,-1.399231
+ASVspoof 5,E_0000377553.flac,0,-9.292788
+ASVspoof 5,E_0000377609.flac,0,-7.158565
+ASVspoof 5,E_0000377616.flac,0,-5.972132
+ASVspoof 5,E_0000377630.flac,0,-5.813087
+ASVspoof 5,E_0000377641.flac,1,1.855175
+ASVspoof 5,E_0000377644.flac,0,-3.901304
+ASVspoof 5,E_0000377682.flac,0,-4.051929
+ASVspoof 5,E_0000377695.flac,0,-7.257241
+ASVspoof 5,E_0000377717.flac,1,-2.780447
+ASVspoof 5,E_0000377731.flac,0,-0.236544
+ASVspoof 5,E_0000377741.flac,0,-8.599299
+ASVspoof 5,E_0000377753.flac,0,-1.86079
+ASVspoof 5,E_0000377765.flac,0,-4.024471
+ASVspoof 5,E_0000377791.flac,0,-7.999404
+ASVspoof 5,E_0000377812.flac,0,-2.256658
+ASVspoof 5,E_0000377829.flac,1,-3.160616
+ASVspoof 5,E_0000377842.flac,0,-3.634477
+ASVspoof 5,E_0000377859.flac,1,-3.849158
+ASVspoof 5,E_0000377867.flac,1,2.385734
+ASVspoof 5,E_0000377888.flac,0,-4.989373
+ASVspoof 5,E_0000377893.flac,0,-5.557351
+ASVspoof 5,E_0000377901.flac,0,-6.457236
+ASVspoof 5,E_0000377908.flac,1,-7.984442
+ASVspoof 5,E_0000377921.flac,1,-1.702098
+ASVspoof 5,E_0000377925.flac,1,-3.889923
+ASVspoof 5,E_0000377938.flac,0,-5.758291
+ASVspoof 5,E_0000377974.flac,1,-1.688463
+ASVspoof 5,E_0000377986.flac,0,-9.529744
+ASVspoof 5,E_0000377999.flac,0,-4.763901
+ASVspoof 5,E_0000378002.flac,1,-0.602597
+ASVspoof 5,E_0000378032.flac,0,-3.672217
+ASVspoof 5,E_0000378035.flac,0,-5.438003
+ASVspoof 5,E_0000378047.flac,0,-1.528409
+ASVspoof 5,E_0000378059.flac,0,-8.036021
+ASVspoof 5,E_0000378082.flac,0,-5.20917
+ASVspoof 5,E_0000378093.flac,0,-8.003475
+ASVspoof 5,E_0000378125.flac,0,-4.407899
+ASVspoof 5,E_0000378140.flac,0,-6.785648
+ASVspoof 5,E_0000378146.flac,0,-7.416317
+ASVspoof 5,E_0000378157.flac,0,-2.410812
+ASVspoof 5,E_0000378174.flac,0,-5.727121
+ASVspoof 5,E_0000378179.flac,0,-7.151275
+ASVspoof 5,E_0000378190.flac,0,-6.338944
+ASVspoof 5,E_0000378201.flac,0,-6.147309
+ASVspoof 5,E_0000378209.flac,1,-0.169289
+ASVspoof 5,E_0000378215.flac,1,-2.194103
+ASVspoof 5,E_0000378228.flac,1,-2.923991
+ASVspoof 5,E_0000378231.flac,0,-2.420111
+ASVspoof 5,E_0000378236.flac,0,-8.758122
+ASVspoof 5,E_0000378283.flac,0,-6.68885
+ASVspoof 5,E_0000378286.flac,1,-0.084623
+ASVspoof 5,E_0000378297.flac,0,-1.86028
+ASVspoof 5,E_0000378319.flac,0,-3.21101
+ASVspoof 5,E_0000378328.flac,0,-3.985031
+ASVspoof 5,E_0000378335.flac,0,-6.338948
+ASVspoof 5,E_0000378364.flac,1,-2.370505
+ASVspoof 5,E_0000378388.flac,0,-4.719696
+ASVspoof 5,E_0000378392.flac,1,0.116444
+ASVspoof 5,E_0000378406.flac,0,-6.239926
+ASVspoof 5,E_0000378440.flac,0,-6.444734
+ASVspoof 5,E_0000378458.flac,1,-5.065711
+ASVspoof 5,E_0000378467.flac,0,-11.360152
+ASVspoof 5,E_0000378493.flac,0,-1.787584
+ASVspoof 5,E_0000378500.flac,0,-3.882076
+ASVspoof 5,E_0000378538.flac,0,-3.795708
+ASVspoof 5,E_0000378541.flac,0,-6.175511
+ASVspoof 5,E_0000378546.flac,0,-5.325101
+ASVspoof 5,E_0000378570.flac,1,-3.698215
+ASVspoof 5,E_0000378572.flac,0,-7.122211
+ASVspoof 5,E_0000378573.flac,1,-0.351961
+ASVspoof 5,E_0000378604.flac,0,-4.768882
+ASVspoof 5,E_0000378670.flac,0,-1.813682
+ASVspoof 5,E_0001144268.flac,0,-8.168932
+ASVspoof 5,E_0001144283.flac,0,-2.189094
+ASVspoof 5,E_0001144315.flac,0,-7.460023
+ASVspoof 5,E_0001144322.flac,1,-3.053967
+ASVspoof 5,E_0001144335.flac,0,-1.242545
+ASVspoof 5,E_0001144336.flac,0,-3.963382
+ASVspoof 5,E_0001144343.flac,0,-6.359399
+ASVspoof 5,E_0001144345.flac,0,-6.364515
+ASVspoof 5,E_0001144366.flac,0,-3.845439
+ASVspoof 5,E_0001144385.flac,1,-6.896093
+ASVspoof 5,E_0001144411.flac,0,-3.590824
+ASVspoof 5,E_0001144458.flac,0,-7.18131
+ASVspoof 5,E_0001144484.flac,0,-5.965981
+ASVspoof 5,E_0001144485.flac,0,-4.713867
+ASVspoof 5,E_0001144489.flac,0,-6.97438
+ASVspoof 5,E_0001144498.flac,0,-3.114069
+ASVspoof 5,E_0001144507.flac,0,-7.974596
+ASVspoof 5,E_0001144510.flac,0,-4.879198
+ASVspoof 5,E_0001144511.flac,0,-5.338857
+ASVspoof 5,E_0001144520.flac,0,-6.164927
+ASVspoof 5,E_0001144532.flac,1,-4.870961
+ASVspoof 5,E_0001144571.flac,0,-9.958775
+ASVspoof 5,E_0001144573.flac,0,-5.588727
+ASVspoof 5,E_0001144619.flac,0,-3.682751
+ASVspoof 5,E_0001144633.flac,0,-5.559316
+ASVspoof 5,E_0001144634.flac,1,-3.889988
+ASVspoof 5,E_0001144641.flac,0,-9.540387
+ASVspoof 5,E_0001144648.flac,1,-2.839043
+ASVspoof 5,E_0001144668.flac,0,-5.437097
+ASVspoof 5,E_0001144690.flac,0,-8.01422
+ASVspoof 5,E_0001144751.flac,0,-7.690046
+ASVspoof 5,E_0001144765.flac,0,-5.343837
+ASVspoof 5,E_0001144786.flac,1,-2.471468
+ASVspoof 5,E_0001144796.flac,0,-1.0994
+ASVspoof 5,E_0001144815.flac,0,0.108222
+ASVspoof 5,E_0001144816.flac,0,-9.37575
+ASVspoof 5,E_0001144822.flac,0,-0.62131
+ASVspoof 5,E_0001144834.flac,0,-4.407944
+ASVspoof 5,E_0001144861.flac,0,-7.942879
+ASVspoof 5,E_0001144863.flac,0,-3.118198
+ASVspoof 5,E_0001144883.flac,0,-2.183438
+ASVspoof 5,E_0001144893.flac,0,-5.581503
+ASVspoof 5,E_0001144903.flac,0,-3.660771
+ASVspoof 5,E_0001144921.flac,0,-6.11532
+ASVspoof 5,E_0001144930.flac,0,-5.603143
+ASVspoof 5,E_0001144969.flac,1,-7.130389
+ASVspoof 5,E_0001144979.flac,0,-9.390547
+ASVspoof 5,E_0001144980.flac,0,-5.240387
+ASVspoof 5,E_0001145008.flac,0,-9.444189
+ASVspoof 5,E_0001145033.flac,0,-2.324259
+ASVspoof 5,E_0001145044.flac,0,-2.95321
+ASVspoof 5,E_0001145074.flac,0,-3.327375
+ASVspoof 5,E_0001145097.flac,0,-3.787499
+ASVspoof 5,E_0001145108.flac,0,-8.583769
+ASVspoof 5,E_0001145113.flac,0,-2.245548
+ASVspoof 5,E_0001145130.flac,0,-0.713252
+ASVspoof 5,E_0001145162.flac,1,-2.919711
+ASVspoof 5,E_0001145174.flac,0,-2.474124
+ASVspoof 5,E_0001145189.flac,1,-1.050272
+ASVspoof 5,E_0001145199.flac,1,-2.589069
+ASVspoof 5,E_0001145202.flac,1,-2.519765
+ASVspoof 5,E_0001145209.flac,0,-2.538458
+ASVspoof 5,E_0001145213.flac,0,-3.706517
+ASVspoof 5,E_0001145218.flac,0,-2.735982
+ASVspoof 5,E_0001145222.flac,0,-8.293472
+ASVspoof 5,E_0001145229.flac,0,-3.270828
+ASVspoof 5,E_0001145234.flac,0,-6.952462
+ASVspoof 5,E_0001145255.flac,0,-2.605514
+ASVspoof 5,E_0001145256.flac,0,-4.325272
+ASVspoof 5,E_0001145260.flac,0,-7.277642
+ASVspoof 5,E_0001145266.flac,0,-5.139801
+ASVspoof 5,E_0001145278.flac,0,-5.757698
+ASVspoof 5,E_0001145288.flac,0,0.650906
+ASVspoof 5,E_0001145323.flac,0,-2.908203
+ASVspoof 5,E_0001145333.flac,0,-6.072227
+ASVspoof 5,E_0001145338.flac,0,-1.253179
+ASVspoof 5,E_0001145347.flac,0,-1.320936
+ASVspoof 5,E_0001145348.flac,0,-3.693988
+ASVspoof 5,E_0001145377.flac,0,-6.296094
+ASVspoof 5,E_0001145383.flac,0,-1.858802
+ASVspoof 5,E_0001145389.flac,0,-4.565602
+ASVspoof 5,E_0001145421.flac,0,-5.88496
+ASVspoof 5,E_0001145425.flac,0,-5.928428
+ASVspoof 5,E_0001145436.flac,0,-9.367939
+ASVspoof 5,E_0001145444.flac,0,-0.580838
+ASVspoof 5,E_0001145481.flac,0,-4.423188
+ASVspoof 5,E_0001145500.flac,1,-1.879916
+ASVspoof 5,E_0001145506.flac,0,-3.002792
+ASVspoof 5,E_0001145528.flac,0,-6.07683
+ASVspoof 5,E_0001145543.flac,1,-4.880535
+ASVspoof 5,E_0001145565.flac,1,-3.534926
+ASVspoof 5,E_0001145566.flac,0,-6.563128
+ASVspoof 5,E_0001145575.flac,0,-7.020295
+ASVspoof 5,E_0001145579.flac,0,-4.895974
+ASVspoof 5,E_0001145597.flac,0,-9.379264
+ASVspoof 5,E_0001145604.flac,0,-7.241374
+ASVspoof 5,E_0001145612.flac,0,-0.464901
+ASVspoof 5,E_0001145616.flac,0,-6.714219
+ASVspoof 5,E_0001145623.flac,0,-0.491142
+ASVspoof 5,E_0001145674.flac,0,-5.338625
+ASVspoof 5,E_0002647543.flac,0,-9.706681
+ASVspoof 5,E_0002647545.flac,0,-4.927457
+ASVspoof 5,E_0002647589.flac,0,-9.822757
+ASVspoof 5,E_0002647607.flac,1,-1.226017
+ASVspoof 5,E_0002647612.flac,1,-2.733077
+ASVspoof 5,E_0002647613.flac,1,-2.651181
+ASVspoof 5,E_0002647614.flac,1,1.817937
+ASVspoof 5,E_0002647621.flac,1,-4.491215
+ASVspoof 5,E_0002647623.flac,1,-5.299275
+ASVspoof 5,E_0002647649.flac,1,-2.666676
+ASVspoof 5,E_0002647653.flac,1,-0.451091
+ASVspoof 5,E_0002647669.flac,1,-2.181099
+ASVspoof 5,E_0002647710.flac,1,-2.025676
+ASVspoof 5,E_0002647726.flac,0,-3.559938
+ASVspoof 5,E_0002647728.flac,0,-2.55809
+ASVspoof 5,E_0002647758.flac,0,-3.977452
+ASVspoof 5,E_0002647768.flac,0,-4.041956
+ASVspoof 5,E_0002647790.flac,1,-6.939521
+ASVspoof 5,E_0002647805.flac,0,-5.416561
+ASVspoof 5,E_0002647827.flac,0,-6.990109
+ASVspoof 5,E_0002647835.flac,1,-6.235928
+ASVspoof 5,E_0002647838.flac,0,-2.155983
+ASVspoof 5,E_0002647850.flac,0,-1.736783
+ASVspoof 5,E_0002647865.flac,0,-3.02692
+ASVspoof 5,E_0002647877.flac,1,0.822527
+ASVspoof 5,E_0002647884.flac,1,-4.158416
+ASVspoof 5,E_0002647886.flac,0,-4.953418
+ASVspoof 5,E_0002647889.flac,0,-4.928049
+ASVspoof 5,E_0002647897.flac,0,-2.985002
+ASVspoof 5,E_0002647910.flac,0,-4.574791
+ASVspoof 5,E_0002647929.flac,0,-8.784333
+ASVspoof 5,E_0002647933.flac,0,-3.360042
+ASVspoof 5,E_0002647948.flac,0,-4.280014
+ASVspoof 5,E_0002647950.flac,0,-5.049036
+ASVspoof 5,E_0002647951.flac,1,-2.14344
+ASVspoof 5,E_0002647966.flac,0,-6.677838
+ASVspoof 5,E_0002647973.flac,0,-2.031549
+ASVspoof 5,E_0002647995.flac,0,-4.904132
+ASVspoof 5,E_0002648020.flac,0,0.377656
+ASVspoof 5,E_0002648050.flac,0,-6.181921
+ASVspoof 5,E_0002648051.flac,0,-6.051166
+ASVspoof 5,E_0002648059.flac,0,-4.516642
+ASVspoof 5,E_0002648070.flac,0,-5.054817
+ASVspoof 5,E_0002648088.flac,1,-1.664153
+ASVspoof 5,E_0002648102.flac,0,-1.185312
+ASVspoof 5,E_0002648109.flac,0,-2.91012
+ASVspoof 5,E_0002648159.flac,1,-5.73205
+ASVspoof 5,E_0002648170.flac,0,-2.247207
+ASVspoof 5,E_0002648189.flac,0,-2.672629
+ASVspoof 5,E_0002648198.flac,0,-6.035085
+ASVspoof 5,E_0002648214.flac,1,-3.051516
+ASVspoof 5,E_0002648215.flac,0,-4.958407
+ASVspoof 5,E_0002648219.flac,0,-1.98896
+ASVspoof 5,E_0002648240.flac,1,-3.445739
+ASVspoof 5,E_0002648243.flac,0,-2.35911
+ASVspoof 5,E_0002648252.flac,1,-4.18149
+ASVspoof 5,E_0002648253.flac,0,-1.232977
+ASVspoof 5,E_0002648256.flac,0,-4.747765
+ASVspoof 5,E_0002648279.flac,1,1.175094
+ASVspoof 5,E_0002648293.flac,0,-9.465321
+ASVspoof 5,E_0002648297.flac,1,-2.860867
+ASVspoof 5,E_0002648303.flac,0,-2.931145
+ASVspoof 5,E_0002648316.flac,0,-7.696709
+ASVspoof 5,E_0002648318.flac,0,-6.426949
+ASVspoof 5,E_0002648321.flac,1,-4.710728
+ASVspoof 5,E_0002648337.flac,0,-2.245615
+ASVspoof 5,E_0002648344.flac,0,-3.65667
+ASVspoof 5,E_0002648369.flac,1,-2.108838
+ASVspoof 5,E_0002648388.flac,0,-5.380487
+ASVspoof 5,E_0002648394.flac,0,-6.263784
+ASVspoof 5,E_0002648419.flac,0,-3.932152
+ASVspoof 5,E_0002648424.flac,0,-5.30525
+ASVspoof 5,E_0002648436.flac,0,-6.263229
+ASVspoof 5,E_0002648457.flac,0,-3.230032
+ASVspoof 5,E_0002648468.flac,0,-8.978737
+ASVspoof 5,E_0002648471.flac,0,-3.036919
+ASVspoof 5,E_0002648475.flac,0,-4.064288
+ASVspoof 5,E_0002648482.flac,0,-1.638952
+ASVspoof 5,E_0002648551.flac,0,-7.305496
+ASVspoof 5,E_0002648552.flac,1,2.178392
+ASVspoof 5,E_0002648558.flac,0,-3.014415
+ASVspoof 5,E_0002648566.flac,0,-0.815581
+ASVspoof 5,E_0002648579.flac,0,-6.475564
+ASVspoof 5,E_0002648583.flac,0,-2.272543
+ASVspoof 5,E_0002648646.flac,0,-8.619077
+ASVspoof 5,E_0002648650.flac,0,-3.310149
+ASVspoof 5,E_0002648656.flac,0,-6.905907
+ASVspoof 5,E_0002648676.flac,1,-0.633187
+ASVspoof 5,E_0002648682.flac,1,-7.314727
+ASVspoof 5,E_0002648709.flac,0,-4.523817
+ASVspoof 5,E_0002648728.flac,0,-2.974697
+ASVspoof 5,E_0002648741.flac,1,-6.706194
+ASVspoof 5,E_0002648743.flac,0,-5.86613
+ASVspoof 5,E_0002648753.flac,0,-0.56147
+ASVspoof 5,E_0002648759.flac,0,1.737692
+ASVspoof 5,E_0002648784.flac,0,-3.008889
+ASVspoof 5,E_0002648799.flac,0,-2.524824
+ASVspoof 5,E_0002648803.flac,0,-2.801152
+ASVspoof 5,E_0002648811.flac,0,-9.541779
+ASVspoof 5,E_0002648815.flac,0,-3.961962

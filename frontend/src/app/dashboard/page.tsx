@@ -191,12 +191,13 @@ export default function DashboardPage() {
           <p className="font-bold text-gray-900">Text detection</p>
           <p className="text-xs text-gray-600 mt-1">Opens the text detection page.</p>
         </Link>
-        <div className="bg-gray-50 rounded-xl border border-gray-200/80 p-5">
+        <Link
+          href="/audio-detection"
+          className="bg-white rounded-xl border border-gray-200/80 p-5 hover:border-blue-400 transition-colors"
+        >
           <p className="font-bold text-gray-900">Audio detection</p>
-          <p className="text-xs text-gray-600 mt-1">
-            Available through the API gateway. There is no page for it yet.
-          </p>
-        </div>
+          <p className="text-xs text-gray-600 mt-1">Opens the audio detection page.</p>
+        </Link>
       </div>
 
       {/* This session's scans */}

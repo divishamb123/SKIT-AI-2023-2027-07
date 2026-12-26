@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
@@ -12,3 +14,8 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+def utc_now() -> datetime:
+    """Current time with its time zone. Without one, the database takes it as local time."""
+    return datetime.now(timezone.utc)

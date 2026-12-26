@@ -13,12 +13,11 @@ import { useAuth } from '@/context/AuthContext';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, fillDemoCredentials, isAuthenticated, user } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const isClient = useIsClient();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
 
   // Field validation error states
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -28,21 +27,6 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
-
-  // Forgot password modal state
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotStatus, setForgotStatus] = useState<string | null>(null);
-
-  // Handle demo autofill
-  const handleQuickDemo = (type: 'analyst' | 'security' | 'auditor' | string) => {
-    const creds = fillDemoCredentials(type);
-    setEmail(creds.email);
-    setPassword(creds.password);
-    setEmailError(null);
-    setPasswordError(null);
-    setFormError(null);
-  };
 
   const handleBlurEmail = () => {
     if (email) {
@@ -69,12 +53,12 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const result = await login(email, password, rememberMe);
+      const result = await login(email, password);
       if (!result.success) {
         setFormError(result.error || 'Authentication failed. Please verify credentials.');
         setIsSubmitting(false);
       } else {
-        setFormSuccess('Authentication successful! Redirecting to Forensic Dashboard...');
+        setFormSuccess('Authentication successful! Opening the dashboard...');
         setTimeout(() => {
           router.push('/dashboard');
         }, 800);
@@ -83,18 +67,6 @@ export default function LoginPage() {
       setFormError('An unexpected network error occurred. Please try again.');
       setIsSubmitting(false);
     }
-  };
-
-  const handleForgotSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const err = validateEmail(forgotEmail);
-    if (err) {
-      setForgotStatus(`Error: ${err}`);
-      return;
-    }
-    setForgotStatus(
-      'Error: Password reset is not available. This demo sign-in keeps accounts in this browser only, and no email is sent.'
-    );
   };
 
   return (
@@ -154,7 +126,7 @@ export default function LoginPage() {
             id="login-email"
             name="email"
             type="email"
-            label="Corporate / Organization Email"
+            label="Email address"
             placeholder="e.g., analyst@aiforensics.io"
             value={email}
             onChange={(e) => {
@@ -199,25 +171,6 @@ export default function LoginPage() {
               }
             />
 
-            <div className="flex items-center justify-between mt-3 text-xs">
-              <label className="flex items-center text-gray-600 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                />
-                <span className="ml-2">Remember me for 30 days</span>
-              </label>
-
-              <button
-                type="button"
-                onClick={() => setShowForgotModal(true)}
-                className="font-medium text-blue-600 hover:text-blue-500 hover:underline cursor-pointer"
-              >
-                Forgot password?
-              </button>
-            </div>
           </div>
 
           <Button
@@ -227,110 +180,10 @@ export default function LoginPage() {
             fullWidth
             isLoading={isSubmitting}
           >
-            {isSubmitting ? 'Authenticating...' : 'Sign in to Console'}
+            {isSubmitting ? 'Authenticating...' : 'Sign in'}
           </Button>
-
-          {/* Quick Demo Credentials Panel */}
-          <div className="pt-4 mt-4 border-t border-gray-100">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider text-center mb-2.5">
-              Demo accounts (sign-in is checked in this browser only)
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('analyst')}
-                className="px-2 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors cursor-pointer text-center"
-              >
-                Lead Analyst
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('security')}
-                className="px-2 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors cursor-pointer text-center"
-              >
-                Security Lead
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('auditor')}
-                className="px-2 py-1.5 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors cursor-pointer text-center"
-              >
-                Compliance
-              </button>
-            </div>
-          </div>
         </form>
       </AuthCard>
-
-      {/* Forgot Password Modal */}
-      {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex justify-between items-start mb-4">
-              <h3 className="text-lg font-bold text-gray-900">Reset Password</h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowForgotModal(false);
-                  setForgotStatus(null);
-                }}
-                className="text-gray-400 hover:text-gray-600 cursor-pointer"
-                aria-label="Close modal"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </button>
-            </div>
-
-            {forgotStatus ? (
-              <div className="space-y-4">
-                <FormAlert
-                  type={forgotStatus.startsWith('Error') ? 'error' : 'success'}
-                  message={forgotStatus}
-                />
-                <Button
-                  fullWidth
-                  variant="outline"
-                  onClick={() => {
-                    setShowForgotModal(false);
-                    setForgotStatus(null);
-                  }}
-                >
-                  Back to Sign In
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleForgotSubmit} className="space-y-4">
-                <p className="text-sm text-gray-600">
-                  Enter the email address of your account.
-                </p>
-                <Input
-                  id="forgot-email"
-                  type="email"
-                  label="Email address"
-                  placeholder="analyst@aiforensics.io"
-                  value={forgotEmail}
-                  onChange={(e) => setForgotEmail(e.target.value)}
-                  required
-                />
-                <div className="flex gap-2 justify-end pt-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setShowForgotModal(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" variant="primary">
-                    Send Reset Link
-                  </Button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

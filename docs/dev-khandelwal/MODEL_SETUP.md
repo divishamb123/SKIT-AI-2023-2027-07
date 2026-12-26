@@ -7,7 +7,7 @@
 
 ## What the model needs
 
-The audio service uses the **AASIST-L** pretrained model (from the official NAVER AASIST repository). The weights file is NOT committed to Git (it's 85 MB, gitignored).
+The audio service uses the **AASIST-L** pretrained model (from the official NAVER AASIST repository). The weights file is not committed to Git (0.4 MB, ignored with all model files).
 
 You need to place the weights at:
 ```
@@ -25,12 +25,17 @@ volumes:
 
 ## Downloading the weights
 
-Download from the official AASIST release:
-```
-https://github.com/clovaai/aasist/releases
+Both files are in the official AASIST repository. From the repository root:
+```bash
+mkdir -p models/aasist_l_v1.0
+curl -L -o models/aasist_l_v1.0/AASIST-L.pth https://raw.githubusercontent.com/clovaai/aasist/main/models/weights/AASIST-L.pth
+curl -L -o models/aasist_l_v1.0/AASIST-L.conf https://raw.githubusercontent.com/clovaai/aasist/main/config/AASIST-L.conf
 ```
 
-Place the `.pth` and `.conf` files under `./models/aasist_l_v1.0/`.
+The file used for the results in this repository has 426,428 bytes and this SHA-256:
+```
+814331d088032bb4c3fa61cc014789eadeed464209dd094ab3a2dd6ffbdce27a  AASIST-L.pth
+```
 
 ---
 
@@ -39,9 +44,9 @@ Place the `.pth` and `.conf` files under `./models/aasist_l_v1.0/`.
 If the weights are absent, the service **starts anyway** in degraded mode:
 - `/internal/health` returns HTTP 503 with:
   ```json
-  {"status": "degraded", "reason": "model weights not found"}
+  {"status": "degraded", "model_loaded": false, "error": "Weight file not found: ..."}
   ```
-- Jobs submitted to the queue are marked `FAILED` with `error_message: "model not ready"`
+- Jobs submitted to the queue are marked `FAILED` with an `error_message` that starts with "Model unavailable"
 
 This prevents the container from crash-looping during development without the large weights file.
 
@@ -50,12 +55,7 @@ This prevents the container from crash-looping during development without the la
 ## Running with Docker Compose
 
 ```bash
-# 1. Place weights
-mkdir -p models/aasist_l_v1.0
-cp /path/to/AASIST-L.pth models/aasist_l_v1.0/
-cp /path/to/AASIST-L.conf models/aasist_l_v1.0/
-
-# 2. Start services
+# After downloading the weights as shown above
 cp .env.example .env
 # edit .env to set passwords
 docker-compose up --build audio-service

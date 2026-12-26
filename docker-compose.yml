@@ -68,7 +68,7 @@ services:
       retries: 5
 
   minio:
-    image: minio/minio:latest
+    build: docker/minio  # MinIO no longer publishes images on Docker Hub
     container_name: forensics-minio
     command: server /data --console-address ":9001"
     restart: unless-stopped
@@ -194,6 +194,9 @@ services:
     restart: unless-stopped
     networks:
       - forensics_net
+    volumes:
+      # Fine-tuned model, see docs/text_finetuning.md. Answers 503 while it is missing.
+      - ./services/text-service/outputs:/app/outputs:ro
     ports:
       - "8007:8007"
 

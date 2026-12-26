@@ -9,13 +9,13 @@ Sends a valid 2-second 16 kHz mono PCM .wav fixture through:
     -> MinIO storage key + PostgreSQL Job(QUEUED)
     -> RabbitMQ message serialization
     -> audio-service QueueConsumer (+ AudioPreprocessor + AASISTDetector + ThresholdCalibrator)
-    -> PostgreSQL Job(COMPLETED) + DetectionResult + Explanation
+    -> PostgreSQL Job(COMPLETED) + Report
     -> GET /api/v1/jobs/{job_id}
 
 Modes:
-  --live        Hit running Docker Compose services (default if services are up)
-  --in-process  Exercise real FastAPI gateway + real RabbitMQ JSON serialization +
-                real QueueConsumer in-process without needing Docker containers.
+  (default)     Use the running services
+  --in-process  Run the gateway and the worker in one process, with stand-ins for the
+                database, queue, storage and model. This is what CI runs.
 """
 
 import argparse
@@ -36,9 +36,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 API_GATEWAY_URL = os.getenv("E2E_API_GATEWAY_URL", "http://localhost:8000/api/v1")
-AUTH_SERVICE_URL = os.getenv(
-    "E2E_AUTH_SERVICE_URL", "http://localhost:8006/api/v1/auth"
-)
 
 
 def build_two_second_wav_bytes(
@@ -66,27 +63,18 @@ async def run_live_e2e() -> None:
     wav_bytes = build_two_second_wav_bytes()
     async with httpx.AsyncClient(timeout=30.0) as client:
         print("1. Registering/logging in test user...")
+        credentials = {"email": "audio_e2e@test.com", "password": "StrongPassword123!"}
         await client.post(
-            f"{AUTH_SERVICE_URL}/register",
-            json={
-                "name": "Audio E2E User",
-                "email": "audio_e2e@test.com",
-                "password": "StrongPassword123!",
-            },
+            f"{API_GATEWAY_URL}/auth/register",
+            json={"name": "Audio E2E User", **credentials},
         )
-        login_res = await client.post(
-            f"{AUTH_SERVICE_URL}/login",
-            json={"email": "audio_e2e@test.com", "password": "StrongPassword123!"},
-        )
-        login_res.raise_for_status()
-        token = login_res.json()["access_token"]
-        headers = {"Authorization": f"Bearer {token}"}
+        login_res = await client.post(f"{API_GATEWAY_URL}/auth/login", json=credentials)
+        login_res.raise_for_status()  # the client keeps the session cookies
 
         print("2. Uploading 2-second .wav with threshold_mode=high_security...")
         files = {"file": ("e2e_2sec.wav", wav_bytes, "audio/wav")}
         upload_res = await client.post(
             f"{API_GATEWAY_URL}/detect/audio?threshold_mode=high_security",
-            headers=headers,
             files=files,
         )
         assert (
@@ -103,9 +91,7 @@ async def run_live_e2e() -> None:
         states_seen: list[str] = []
         final_job: dict[str, Any] = {}
         for _ in range(30):
-            job_res = await client.get(
-                f"{API_GATEWAY_URL}/jobs/{job_id}", headers=headers
-            )
+            job_res = await client.get(f"{API_GATEWAY_URL}/jobs/{job_id}")
             assert job_res.status_code == 200, job_res.text
             final_job = job_res.json()
             st = final_job["status"]

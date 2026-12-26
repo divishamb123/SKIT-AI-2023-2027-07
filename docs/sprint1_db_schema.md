@@ -1,89 +1,61 @@
-# Sprint 1 — Database Schema
+# Database Schema (Sprint 1)
 
-Source of truth: [`shared/db/alembic/versions/001_initial_migration.py`](../../shared/db/alembic/versions/001_initial_migration.py)
+Source: [`shared/db/alembic/versions/001_initial_migration.py`](../shared/db/alembic/versions/001_initial_migration.py)
 
-Three tables are created in this migration. All use UUID primary keys (PostgreSQL `uuid` type, default `gen_random_uuid()`).
-
----
+There are three tables. Primary keys are UUIDs created by the application. All times are stored with a time zone.
 
 ## `users`
 
-| Column | Type | Constraints |
+| Column | Type | Rules |
 |---|---|---|
-| `id` | UUID | PK, default `gen_random_uuid()` |
-| `name` | VARCHAR | NOT NULL |
-| `email` | VARCHAR | NOT NULL, UNIQUE |
-| `password_hash` | VARCHAR | NOT NULL — Argon2 hash |
-| `role` | VARCHAR | NOT NULL, CHECK IN (`'user'`, `'admin'`, `'analyst'`), default `'user'` |
-| `is_active` | BOOLEAN | NOT NULL, default `true` |
-| `created_at` | TIMESTAMP | NOT NULL, default `now()` |
-| `updated_at` | TIMESTAMP | NOT NULL, default `now()` |
-
----
+| `id` | UUID | primary key |
+| `name` | VARCHAR(255) | required |
+| `email` | VARCHAR(255) | required, unique; also unique when letter case is ignored |
+| `password_hash` | VARCHAR(255) | required, bcrypt hash |
+| `role` | VARCHAR(20) | `user` (default), `admin` or `analyst` |
+| `is_active` | BOOLEAN | default `true` |
+| `created_at`, `updated_at` | TIMESTAMPTZ | default: current time |
 
 ## `jobs`
 
-| Column | Type | Constraints |
+| Column | Type | Rules |
 |---|---|---|
-| `id` | UUID | PK |
-| `user_id` | UUID | FK → `users.id`, NOT NULL |
-| `status` | `job_status` ENUM | NOT NULL, default `'queued'` |
-| `modality` | `modality_type` ENUM | NOT NULL |
-| `input_type` | VARCHAR | NOT NULL |
-| `input_text` | TEXT | nullable (text modality only) |
-| `input_object_key` | VARCHAR | nullable (file modalities) |
-| `file_name` | VARCHAR | nullable |
-| `file_size_bytes` | BIGINT | nullable |
-| `file_mime_type` | VARCHAR | nullable |
-| `file_sha256` | VARCHAR | nullable |
-| `priority` | SMALLINT | NOT NULL, default `5`, CHECK 1–10 |
-| `retry_count` | SMALLINT | NOT NULL, default `0` |
-| `max_retries` | SMALLINT | NOT NULL, default `3` |
-| `queue_name` | VARCHAR | nullable |
-| `worker_id` | VARCHAR | nullable |
-| `error_message` | TEXT | nullable |
-| `error_code` | VARCHAR | nullable |
-| `queued_at` | TIMESTAMP | nullable |
-| `started_at` | TIMESTAMP | nullable |
-| `completed_at` | TIMESTAMP | nullable |
-| `created_at` | TIMESTAMP | NOT NULL, default `now()` |
-| `deleted_at` | TIMESTAMP | nullable (soft-delete) |
-
-**ENUMs (created in migration):**
-- `job_status`: `queued`, `processing`, `completed`, `failed`, `cancelled`
-- `modality_type`: `text`, `image`, `audio`, `video`, `multimodal`
-
----
+| `id` | UUID | primary key |
+| `user_id` | UUID | required, `users.id`; jobs are deleted with the user |
+| `status` | `job_status` | required: `queued`, `processing`, `completed`, `failed`, `cancelled` |
+| `modality` | `modality_type` | required: `text`, `image`, `audio`, `video`, `multimodal` |
+| `input_type` | VARCHAR(10) | `text` or `file` |
+| `input_text` | TEXT | set only when `input_type` is `text` |
+| `input_object_key` | VARCHAR(1024) | set only when `input_type` is `file` |
+| `file_name` | VARCHAR(512) | optional |
+| `file_size_bytes` | BIGINT | optional |
+| `file_mime_type` | VARCHAR(128) | optional |
+| `file_sha256` | VARCHAR(64) | optional |
+| `priority` | SMALLINT | 1 to 10, default 5 |
+| `retry_count` | SMALLINT | default 0 |
+| `max_retries` | SMALLINT | default 3 |
+| `queue_name` | VARCHAR(64) | optional |
+| `worker_id` | VARCHAR(128) | optional |
+| `error_message` | TEXT | error text; for a completed job, the result as JSON |
+| `error_code` | VARCHAR(64) | optional |
+| `queued_at`, `started_at`, `completed_at`, `deleted_at` | TIMESTAMPTZ | optional |
+| `created_at` | TIMESTAMPTZ | default: current time |
 
 ## `reports`
 
-| Column | Type | Constraints |
+| Column | Type | Rules |
 |---|---|---|
-| `id` | UUID | PK |
-| `job_id` | UUID | FK → `jobs.id`, NOT NULL |
-| `report_type` | `report_type` ENUM | NOT NULL |
-| `status` | `report_status` ENUM | NOT NULL, default `'pending'` |
-| `minio_object_key` | VARCHAR | nullable |
-| `file_size_bytes` | BIGINT | nullable |
-| `file_sha256` | VARCHAR | nullable |
-| `signed_url` | TEXT | nullable |
-| `signed_url_expires` | TIMESTAMP | nullable |
-| `generation_time_ms` | INTEGER | nullable |
-| `error_message` | TEXT | nullable |
-| `generated_at` | TIMESTAMP | nullable |
-| `created_at` | TIMESTAMP | NOT NULL, default `now()` |
+| `id` | UUID | primary key |
+| `job_id` | UUID | required, `jobs.id`; reports are deleted with the job |
+| `report_type` | `report_type` | required: `pdf`, `json`, `html` |
+| `status` | `report_status` | required: `pending`, `generating`, `completed`, `failed` |
+| `minio_object_key` | VARCHAR(1024) | optional |
+| `file_size_bytes` | BIGINT | optional |
+| `file_sha256` | VARCHAR(64) | optional |
+| `signed_url` | TEXT | optional |
+| `signed_url_expires`, `generated_at` | TIMESTAMPTZ | optional |
+| `generation_time_ms` | INTEGER | optional |
+| `error_message` | TEXT | optional |
+| `created_at` | TIMESTAMPTZ | default: current time |
 
-**ENUMs:**
-- `report_type`: `pdf`, `json`, `html`
-- `report_status`: `pending`, `generating`, `completed`, `failed`
-
-**Unique constraint:** `(job_id, report_type)` — one report per type per job.
-
----
-
-## Relationships
-
-```
-users (1) ──< jobs (many)
-jobs  (1) ──< reports (many)
-```
+Each job can have one report of each type. No PDF or HTML reports are made yet.

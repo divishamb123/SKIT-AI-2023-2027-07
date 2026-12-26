@@ -1,8 +1,7 @@
 """
-Comprehensive Sprint 3 Final Sign-Off Audit Tests for Audio Forensics & Infrastructure.
+Checks on the Sprint 3 audio files, settings and stored results.
 
-Dev Khandelwal (23ESKCA035) — Audits all 4 Form-2 Sprint 3 Deliverables plus Docker/CI parity.
-Pure Python so it executes directly inside GitHub Actions CI without heavy ML packages.
+Dev Khandelwal (23ESKCA035) — Pure Python, so it runs in CI without the ML packages.
 """
 
 from __future__ import annotations
@@ -55,7 +54,7 @@ def test_sprint3_form2_deliverable2_asvspoof_eer_under_one_percent():
 
 
 def test_sprint3_form2_deliverable3_in_the_wild_generalisation_artifacts():
-    """Verify unseen A07–A19 + 6 real acoustic-channel generalisation study artifacts."""
+    """The stored study covers attacks A07 to A19 and 6 recording conditions."""
     gen_json = REPO_ROOT / "results" / "audio_in_the_wild_metrics.json"
     gen_fig = REPO_ROOT / "docs" / "figures" / "audio_generalization_gap.png"
     gen_doc = REPO_ROOT / "docs" / "dev-khandelwal" / "AUDIO_GENERALIZATION_STUDY.md"
@@ -66,9 +65,9 @@ def test_sprint3_form2_deliverable3_in_the_wild_generalisation_artifacts():
     assert gen_doc.is_file()
 
     payload = json.loads(gen_json.read_text(encoding="utf-8"))
-    assert payload["full_eval_unseen_summary"]["total_unseen_samples"] == 71237
+    assert payload["full_eval_summary"]["total_samples"] == 71237
     assert len(payload["per_generator"]) == 13
-    assert len(payload["acoustic_stress"]["unseen_eval_by_channel"]) >= 6
+    assert len(payload["acoustic_stress"]["eval_by_channel"]) >= 6
 
 
 def test_sprint3_form2_deliverable4_retry_timeout_dlx_and_preprocessor_guards():

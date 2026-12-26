@@ -1,8 +1,8 @@
 """
-test_predict.py — Unit tests for text-service /detect endpoint
+test_predict.py — Unit tests for text-service
 
-Verifies the interface contract against the TextDetectionResponse schema
-for both human-written and AI-generated samples.
+The rules around the model (threshold, windows, missing model) are tested with stand-ins.
+The last test uses the trained model and is skipped where it is not present.
 """
 
 from pathlib import Path
@@ -20,98 +20,121 @@ for mod in list(sys.modules.keys()):
 from fastapi.testclient import TestClient
 import pytest
 
+from app.core import model as model_module
+from app.core.model import DEFAULT_MODEL_PATH, TextDetector
 from app.main import app
 from app.schemas import TextDetectionResponse
 
-# Clearly human-written sample: organic phrasing, personal experience, narrative flow
-HUMAN_TEXT_SAMPLE = (
-    "Yesterday afternoon, I went down to the local farmers market to pick up some fresh Honeycrisp apples, "
-    "a loaf of sourdough cinnamon bread, and raw wildflower honey. The weather was unusually crisp for late September, "
-    "and the vendor mentioned that this year's harvest was one of the best their family orchard had seen in a decade."
-)
-
-# Clearly AI-generated sample: formal, generic academic tone, standard LLM transition markers
-AI_TEXT_SAMPLE = (
-    "In conclusion, artificial intelligence continues to transform modern society across numerous sectors and domains. "
-    "Furthermore, it is crucial to recognize that large language models utilize probabilistic token prediction mechanisms "
-    "to generate coherent, contextually aligned output. Consequently, comprehensive verification frameworks and robust "
-    "evaluative standards must be systematically deployed to uphold digital authenticity and safeguard against automated deception."
+HUMAN_TEXT = (
+    "Yesterday afternoon, I went down to the local farmers market to pick up some fresh "
+    "Honeycrisp apples, a loaf of sourdough cinnamon bread, and raw wildflower honey."
 )
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def client():
     return TestClient(app)
 
 
-def test_predict_human_sample_contract(client: TestClient):
-    """Hits /detect with a clearly human-written sample and asserts response matches TextDetectionResponse schema."""
-    response = client.post("/detect", json={"text": HUMAN_TEXT_SAMPLE})
+@pytest.fixture
+def use_detector(monkeypatch):
+    """Make the API use the given detector."""
+
+    def use(detector):
+        for module in ("app.api.detect", "app.api.health"):
+            monkeypatch.setattr(sys.modules[module], "detector", detector)
+
+    return use
+
+
+@pytest.fixture
+def missing(tmp_path) -> TextDetector:
+    return TextDetector(str(tmp_path / "no-model"))
+
+
+@pytest.fixture
+def scored(missing, monkeypatch):
+    """Detector with threshold 0.7 and a fixed AI score."""
+
+    def with_score(score: float) -> TextDetector:
+        missing.model = object()
+        missing.threshold = 0.7
+        monkeypatch.setattr(missing, "ai_probability", lambda text: score)
+        return missing
+
+    return with_score
+
+
+@pytest.mark.parametrize(
+    "score, label, confidence",
+    [(0.9, "ai", 0.9), (0.7, "ai", 0.7), (0.69, "human", 0.31), (0.1, "human", 0.9)],
+)
+def test_label_follows_the_tuned_threshold(
+    client, use_detector, scored, score, label, confidence
+):
+    """0.69 is above 0.5 but below the tuned threshold, so it is not marked as AI."""
+    use_detector(scored(score))
+    response = client.post("/detect", json={"text": HUMAN_TEXT})
     assert response.status_code == 200
-
-    data = response.json()
-
-    # Validate dictionary fields and types
-    assert "label" in data
-    assert data["label"] in ["ai", "human"]
-    assert "confidence" in data
-    assert isinstance(data["confidence"], (float, int))
-    assert 0.0 <= data["confidence"] <= 1.0
-    assert "model_version" in data
-    assert isinstance(data["model_version"], str)
-    assert len(data["model_version"]) > 0
-
-    # Validate against Pydantic schema contract
-    parsed = TextDetectionResponse(**data)
-    assert parsed.label in ("ai", "human")
-    assert 0.0 <= parsed.confidence <= 1.0
-    assert parsed.model_version == data["model_version"]
+    parsed = TextDetectionResponse(**response.json())
+    assert parsed.label == label
+    assert parsed.confidence == pytest.approx(confidence)
+    assert parsed.ai_probability == pytest.approx(score)
+    assert parsed.threshold == 0.7
 
 
-def test_predict_ai_sample_contract(client: TestClient):
-    """Hits /detect with a clearly AI-generated sample and asserts response matches TextDetectionResponse schema."""
-    response = client.post("/detect", json={"text": AI_TEXT_SAMPLE})
-    assert response.status_code == 200
-
-    data = response.json()
-
-    # Validate dictionary fields and types
-    assert "label" in data
-    assert data["label"] in ["ai", "human"]
-    assert "confidence" in data
-    assert isinstance(data["confidence"], (float, int))
-    assert 0.0 <= data["confidence"] <= 1.0
-    assert "model_version" in data
-    assert isinstance(data["model_version"], str)
-    assert len(data["model_version"]) > 0
-
-    # Validate against Pydantic schema contract
-    parsed = TextDetectionResponse(**data)
-    assert parsed.label in ("ai", "human")
-    assert 0.0 <= parsed.confidence <= 1.0
-    assert parsed.model_version == data["model_version"]
+def test_missing_model_is_reported_and_never_guessed(client, use_detector, missing):
+    use_detector(missing)
+    response = client.post("/detect", json={"text": HUMAN_TEXT})
+    assert response.status_code == 503
+    assert "No trained text model" in response.json()["detail"]
+    health = client.get("/health")
+    assert health.status_code == 503
+    assert health.json()["model_loaded"] is False
 
 
-def test_predict_empty_text_validation(client: TestClient):
-    """Verify that an empty or whitespace-only text request is rejected with 400 Bad Request."""
-    response = client.post("/detect", json={"text": "   "})
-    assert response.status_code == 400
-    assert "Text cannot be empty" in response.json().get("detail", "")
-
-
-def test_health_endpoint(client: TestClient):
-    """Verify that /health endpoint responds successfully."""
+def test_health_when_ready(client, use_detector, scored):
+    use_detector(scored(0.5))
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json().get("status") == "ok"
+    assert response.json()["status"] == "ok"
+    assert response.json()["threshold"] == 0.7
 
 
-def test_model_loading_default_fallback():
-    """Verify that when MODEL_PATH is unset or empty, the detector defaults to microsoft/deberta-v3-base."""
-    from app.core.model import DEFAULT_MODEL_NAME, detector
+def test_empty_text_is_rejected(client):
+    response = client.post("/detect", json={"text": "   "})
+    assert response.status_code == 400
+    assert "Text cannot be empty" in response.json()["detail"]
 
-    assert detector.model_name == DEFAULT_MODEL_NAME
-    assert detector.model_version == f"{DEFAULT_MODEL_NAME}-pretrained"
-    verdict = detector.predict("Simple test sentence to verify inference fallback.")
-    assert verdict.model_version == f"{DEFAULT_MODEL_NAME}-pretrained"
-    assert verdict.label in ["ai", "human"]
+
+class CharTokenizer:
+    """One token per character."""
+
+    def __call__(self, text, add_special_tokens):
+        return {"input_ids": list(range(len(text)))}
+
+    def build_inputs_with_special_tokens(self, ids):
+        return ids
+
+
+@pytest.mark.parametrize(
+    "length, sizes",
+    [(10, [10]), (254, [254]), (400, [254, 146]), (300, [254, 254]), (9999, [254] * 8)],
+)
+def test_long_texts_are_read_in_windows(missing, length, sizes):
+    missing.tokenizer = CharTokenizer()
+    windows = missing._windows("x" * length)
+    assert [len(w) for w in windows] == sizes
+    if length <= model_module.MAX_WINDOWS * 254:
+        assert windows[-1][-1] == length - 1  # the end of the text is read
+
+
+@pytest.mark.skipif(
+    not (DEFAULT_MODEL_PATH / "config.json").is_file(), reason="No trained model here"
+)
+def test_trained_model_is_deterministic_and_reads_long_texts():
+    detector = TextDetector()
+    assert detector.is_ready(), detector.error
+    first, second = detector.predict(HUMAN_TEXT), detector.predict(HUMAN_TEXT)
+    assert first == second
+    assert len(detector.window_logits(HUMAN_TEXT * 12)) > 1

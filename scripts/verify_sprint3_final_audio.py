@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-verify_sprint3_final_audio.py — Master Sprint 3 Sign-Off Verifier
-==================================================================
-Dev Khandelwal (23ESKCA035) — Complete Form-2 Sprint 3 Audio Audit
+verify_sprint3_final_audio.py — Checks on the Sprint 3 audio work
 
-Audits all 4 Form-2 Sprint 3 Deliverables plus CI/Docker deployment parity:
+Dev Khandelwal (23ESKCA035) — Checks that these parts exist and agree with the stored results:
   1. Tuned audio decision threshold (ThresholdCalibrator + Gateway/Worker integration)
   2. Measured EER on ASVspoof 2019 LA against <= 1.0% target + DET/ROC & confusion plots
-  3. Cross-generator (A07–A19) & In-the-Wild acoustic-channel generalisation study
-  4. Hardened retry, timeout & DLX worker, Docker packaging, E2E pipeline & CI wiring
+  3. Results per attack (A07-A19) and on altered recordings
+  4. Retries, timeouts and failed-job queue, Docker files, pipeline test and CI steps
+
+It does not measure the detector on other recordings (scripts/evaluate_audio_independent.py)
+and does not start the Docker containers.
 
 Run from repository root:
     python scripts/verify_sprint3_final_audio.py
@@ -54,7 +55,7 @@ def _run_subprocess(cmd: list[str]) -> tuple[int, str]:
 
 
 print("\n" + "=" * 74)
-print("SPRINT 3 FINAL SIGN-OFF VERIFIER — Dev Khandelwal (23ESKCA035)")
+print("SPRINT 3 AUDIO CHECKS — Dev Khandelwal (23ESKCA035)")
 print("=" * 74)
 
 # ---------------------------------------------------------------------------
@@ -100,7 +101,7 @@ print("\n[Stage 2/4] Form-2 Deliverable 2 — ASVspoof 2019 LA EER <= 1.0% & Plo
 tuning_path = REPO_ROOT / "results" / "audio_threshold_tuning_metrics.json"
 tuning = json.loads(tuning_path.read_text(encoding="utf-8"))
 check(
-    "Verified EER = 0.9917% <= 1.0% across N=71,237 with ROC-AUC >= 0.999",
+    "Stored EER = 0.9917% <= 1.0% on 71,237 ASVspoof 2019 clips, ROC-AUC >= 0.999",
     tuning["total_samples"] == 71237
     and tuning["target_met"] is True
     and tuning["verified_eer_percent"] <= 1.0
@@ -124,24 +125,22 @@ check(
 )
 
 # ---------------------------------------------------------------------------
-# Stage 3: In-the-Wild & Unseen Generator Generalisation
+# Stage 3: Attack types and altered recordings
 # ---------------------------------------------------------------------------
-print(
-    "\n[Stage 3/4] Form-2 Deliverable 3 — In-the-Wild & Cross-Generator Generalisation"
-)
+print("\n[Stage 3/4] Form-2 Deliverable 3 — Attack types and altered recordings")
 gen_json_path = REPO_ROOT / "results" / "audio_in_the_wild_metrics.json"
 gen_fig_path = REPO_ROOT / "docs" / "figures" / "audio_generalization_gap.png"
 gen_doc_path = REPO_ROOT / "docs" / "dev-khandelwal" / "AUDIO_GENERALIZATION_STUDY.md"
 gen_data = json.loads(gen_json_path.read_text(encoding="utf-8"))
 
 check(
-    "Unseen generators A07–A19 (71,237 eval samples) & 6 real acoustic channels measured",
+    "Results stored for attacks A07-A19 (71,237 clips) and 6 recording conditions",
     len(gen_data["per_generator"]) == 13
-    and gen_data["full_eval_unseen_summary"]["total_unseen_samples"] == 71237
-    and len(gen_data["acoustic_stress"]["unseen_eval_by_channel"]) >= 6
+    and gen_data["full_eval_summary"]["total_samples"] == 71237
+    and len(gen_data["acoustic_stress"]["eval_by_channel"]) >= 6
     and gen_fig_path.is_file()
     and gen_doc_path.is_file(),
-    f"Hardest unseen={gen_data['full_eval_unseen_summary']['hardest_unseen_system']}, "
+    f"Hardest attack={gen_data['full_eval_summary']['hardest_attack']}, "
     f"channel gap={gen_data['generalization_gap']['accuracy_drop_percent']} pp ({gen_data['generalization_gap']['severity']})",
 )
 
@@ -180,7 +179,7 @@ jobs_src = (
 ).read_text(encoding="utf-8")
 audio_ui = REPO_ROOT / "frontend" / "src" / "app" / "audio-detection" / "page.tsx"
 check(
-    "Gateway /audio/direct, /jobs/{id} result/artifact & /audio-detection UI wired honestly",
+    "Gateway /audio/direct, /jobs/{id} result/artifact & /audio-detection UI connected",
     "/audio/direct" in detect_src
     and "/{job_id}/artifact" in jobs_src
     and audio_ui.is_file()
@@ -240,6 +239,6 @@ check(
 passed = sum(1 for _, s, _ in results if s == PASS)
 failed = sum(1 for _, s, _ in results if s == FAIL)
 print("\n" + "=" * 74)
-print(f"FINAL AUDIT SUMMARY: {passed}/{len(results)} checks PASSED, {failed} FAILED")
+print(f"SUMMARY: {passed}/{len(results)} checks PASSED, {failed} FAILED")
 print("=" * 74)
 sys.exit(0 if failed == 0 else 1)

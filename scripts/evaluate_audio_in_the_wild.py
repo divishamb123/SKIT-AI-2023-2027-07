@@ -1,32 +1,20 @@
 #!/usr/bin/env python3
 """
-evaluate_audio_in_the_wild.py — Cross-Generator & Acoustic-Channel Generalization Study
-=======================================================================================
-Dev Khandelwal (23ESKCA035) — Sprint 3 audio generalization & In-the-Wild stress benchmark.
+evaluate_audio_in_the_wild.py — Audio detector per attack type and on altered recordings
 
-Mirrors the cross-generator generalization methodology in the repository
-(docs/generalization_results.md & results/generalization_evaluation.json) for the
-ASVspoof2019 Logical Access audio model (AASIST-L):
+Sprint 3 (Accuracy Optimisation) — audio module, Member: Dev Khandelwal (23ESKCA035)
 
-  1. Pure-Python domain-classification and generalization-gap helpers usable in CI
-     without PyTorch or NumPy (`classify_audio_domain`, `compute_generalization_gap`,
-     `evaluate_unseen_attack_families`).
-  2. Exhaustive per-generator analysis across all 13 unseen ASVspoof 2019 LA evaluation
-     attack algorithms (`A07`–`A19`, N = 71,237 full eval utterances) using real saved
-     model scores in `results/asvspoof_baseline_scores.csv`.
-  3. Real `AASIST-L.pth` PyTorch acoustic-channel degradation stress evaluation on
-     deterministic stratified subsets of `LA_dev` (seen attacks `A01`–`A06`) and
-     `LA_eval` (unseen attacks `A07`–`A19`) `.flac` files across real In-the-Wild
-     channel distortions:
-       - clean_studio_16khz
-       - telephony_8khz_narrowband
-       - mp3_lossy_compression
-       - ogg_vorbis_compression
-       - ambient_noise_snr_15db
-       - consumer_gain_clipping
-  4. Optional external dataset evaluation via `--in_the_wild_dir` (expects Müller et al.
-     Release-in-the-Wild `meta.csv` + `.wav` files). If not mounted locally, the report
-     transparently marks external samples as not mounted without fabricating numbers.
+Uses ASVspoof 2019 LA only:
+
+1. Results for each evaluation attack, A07 to A19, from the stored scores of all 71,237
+   clips. Eleven of these attacks are new. A16 and A19 use the same algorithms as the
+   training attacks A04 and A06 (Todisco et al., 2019).
+2. AASIST-L on a small sample of clips after simulated changes: 8 kHz phone quality, MP3,
+   OGG, added noise and low volume.
+
+Recordings from other sources are tested by scripts/evaluate_audio_independent.py.
+
+    python scripts/evaluate_audio_in_the_wild.py --la_root <ASVspoof2019 LA folder>
 """
 
 from __future__ import annotations
@@ -78,31 +66,27 @@ ASVSPOOF_SYSTEM_CATALOG: dict[str, dict[str, str]] = {
     "A14": {"split": "unseen_eval", "type": "TTS_VC", "waveform": "vocoder"},
     "A15": {"split": "unseen_eval", "type": "TTS_VC", "waveform": "neural waveform"},
     "A16": {
-        "split": "unseen_eval",
+        "split": "known_eval",
         "type": "TTS",
         "waveform": "waveform concatenation",
     },
     "A17": {"split": "unseen_eval", "type": "VC", "waveform": "waveform filtering"},
     "A18": {"split": "unseen_eval", "type": "VC", "waveform": "vocoder"},
-    "A19": {"split": "unseen_eval", "type": "VC", "waveform": "spectral filtering"},
+    "A19": {"split": "known_eval", "type": "VC", "waveform": "spectral filtering"},
 }
 
 SEEN_ATTACK_IDS = tuple(f"A{i:02d}" for i in range(1, 7))
-UNSEEN_ATTACK_IDS = tuple(f"A{i:02d}" for i in range(7, 20))
+EVAL_ATTACK_IDS = tuple(f"A{i:02d}" for i in range(7, 20))
+# Evaluation attacks made with the algorithms of training attacks A04 and A06
+KNOWN_EVAL_ATTACK_IDS = ("A16", "A19")
 
 
 def classify_audio_domain(system_id: str, channel: str = "clean_studio_16khz") -> str:
-    """
-    Classify an utterance into 'in_domain' vs 'out_of_domain'.
-
-    ASVspoof2019 training/dev protocols expose A01–A06 under clean 16 kHz FLAC.
-    Any unseen spoofing attack (A07–A19) or degraded/wild acoustic channel is treated
-    as 'out_of_domain'. Genuine bonafide speech in clean studio 16 kHz is 'in_domain'.
-    """
+    """'in_domain' for real speech and known attacks in clean audio, else 'out_of_domain'."""
     if channel != "clean_studio_16khz":
         return "out_of_domain"
     normalized = (system_id or "-").strip().upper()
-    if normalized in {"-", "BONAFIDE"} or normalized in SEEN_ATTACK_IDS:
+    if normalized in {"-", "BONAFIDE", *SEEN_ATTACK_IDS, *KNOWN_EVAL_ATTACK_IDS}:
         return "in_domain"
     return "out_of_domain"
 
@@ -174,20 +158,20 @@ def load_asvspoof_protocol(protocol_path: Path) -> dict[str, dict[str, str]]:
     return entries
 
 
-def evaluate_unseen_attack_families(
+def evaluate_attack_families(
     scores_csv: Path,
     eval_protocol: Path,
     balanced_threshold: float = 1.7633,
     high_security_threshold: float = 2.4,
 ) -> dict[str, Any]:
     """
-    Evaluate all 13 unseen ASVspoof 2019 LA eval attack generators (A07–A19) against
-    the full 7,355 bonafide evaluation set using saved real model logits.
+    Evaluate the 13 ASVspoof 2019 LA eval attacks (A07–A19) against
+    the full 7,355 bonafide evaluation set using the stored model scores.
     """
     proto = load_asvspoof_protocol(eval_protocol)
 
     bonafide_scores: list[float] = []
-    by_system: dict[str, list[float]] = {sys_id: [] for sys_id in UNSEEN_ATTACK_IDS}
+    by_system: dict[str, list[float]] = {sys_id: [] for sys_id in EVAL_ATTACK_IDS}
 
     with scores_csv.open("r", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
@@ -210,7 +194,7 @@ def evaluate_unseen_attack_families(
     per_generator: dict[str, Any] = {}
     family_scores: dict[str, list[float]] = {"TTS": [], "VC": [], "TTS_VC": []}
 
-    for sys_id in UNSEEN_ATTACK_IDS:
+    for sys_id in EVAL_ATTACK_IDS:
         spoof_scores = by_system[sys_id]
         if not spoof_scores:
             continue
@@ -281,7 +265,7 @@ def evaluate_unseen_attack_families(
             "high_security_frr_percent": hs_metrics["frr_percent"],
         }
 
-    # Find hardest and easiest unseen attack generators at balanced threshold
+    # Find hardest and easiest attacks at balanced threshold
     ranked = sorted(
         per_generator.values(),
         key=lambda item: item["spoof_far_balanced_percent"],
@@ -289,14 +273,13 @@ def evaluate_unseen_attack_families(
     )
 
     return {
-        "total_unseen_samples": len(bonafide_scores)
-        + sum(len(v) for v in by_system.values()),
+        "total_samples": len(bonafide_scores) + sum(len(v) for v in by_system.values()),
         "bonafide_samples": len(bonafide_scores),
-        "unseen_spoof_samples": sum(len(v) for v in by_system.values()),
+        "spoof_samples": sum(len(v) for v in by_system.values()),
         "per_generator": per_generator,
         "per_attack_family": per_attack_family,
-        "hardest_unseen_system": ranked[0]["system_id"] if ranked else None,
-        "easiest_unseen_system": ranked[-1]["system_id"] if ranked else None,
+        "hardest_attack": ranked[0]["system_id"] if ranked else None,
+        "easiest_attack": ranked[-1]["system_id"] if ranked else None,
     }
 
 
@@ -329,7 +312,7 @@ def _find_checkpoint_and_data_paths(
 
 
 def _load_audio_service_modules() -> tuple[Any, Any, Any, Any]:
-    """Load real AudioPreprocessor, AASISTDetector, and ThresholdCalibrator."""
+    """Load AudioPreprocessor, AASISTDetector, and ThresholdCalibrator."""
     audio_svc = REPO_ROOT / "services" / "audio-service"
     if str(audio_svc) not in sys.path:
         sys.path.insert(0, str(audio_svc))
@@ -356,7 +339,7 @@ def _apply_acoustic_channel(
     rng_seed: int,
 ) -> tuple[bytes, str]:
     """
-    Transform clean studio 16 kHz audio bytes into real degraded acoustic channels.
+    Transform clean studio 16 kHz audio bytes into a simulated recording channel.
 
     Returns (encoded_audio_bytes, description).
     """
@@ -364,7 +347,7 @@ def _apply_acoustic_channel(
     import soundfile as sf
 
     if condition == "clean_studio_16khz":
-        return raw_flac_bytes, "Unmodified 16 kHz lossless studio FLAC"
+        return raw_flac_bytes, "Unmodified 16 kHz FLAC"
 
     samples, sr = sf.read(io.BytesIO(raw_flac_bytes), dtype="float32", always_2d=False)
     if getattr(samples, "ndim", 1) > 1:
@@ -467,8 +450,7 @@ def run_acoustic_channel_stress_eval(
     eval_per_attack: int = 5,
 ) -> dict[str, Any]:
     """
-    Execute real AASIST-L PyTorch inference across seen LA_dev and unseen LA_eval
-    samples subjected to real consumer acoustic degradations.
+    Run AASIST-L on LA_dev clips and on LA_eval clips after simulated changes.
     """
     os.environ["AASIST_WEIGHTS_PATH"] = str(weights_path)
     os.environ["AASIST_CONFIG_PATH"] = str(config_path)
@@ -501,9 +483,9 @@ def run_acoustic_channel_stress_eval(
     eval_samples = _sample_stratified_utterances(
         eval_proto,
         eval_flac,
-        UNSEEN_ATTACK_IDS,
+        EVAL_ATTACK_IDS,
         per_system_count=eval_per_attack,
-        bonafide_count=eval_per_attack * len(UNSEEN_ATTACK_IDS),
+        bonafide_count=eval_per_attack * len(EVAL_ATTACK_IDS),
         seed=seed + 1,
     )
 
@@ -602,13 +584,13 @@ def run_acoustic_channel_stress_eval(
 
     return {
         "seen_dev_clean": dev_clean,
-        "unseen_eval_by_channel": per_channel_condition,
+        "eval_by_channel": per_channel_condition,
         "in_domain_clean_eval": {
             "cohort": "ASVspoof2019 LA Eval clean studio 16 kHz (A07–A19 + bonafide)",
             **clean_eval_bal,
         },
         "out_of_domain_degraded_eval": {
-            "cohort": "Pooled In-the-Wild Channel Stress (8 kHz, MP3, OGG, SNR 15 dB, Gain/Clip)",
+            "cohort": "Pooled simulated changes (8 kHz, MP3, OGG, SNR 15 dB, Gain/Clip)",
             **degraded_pooled_bal,
             "ranking_metrics": degraded_ranking,
             "high_security_profile": degraded_pooled_hs,
@@ -617,75 +599,9 @@ def run_acoustic_channel_stress_eval(
         "channel_generalization_gap": compute_generalization_gap(
             clean_eval_bal, degraded_pooled_bal
         ),
-        "seen_vs_unseen_gap": compute_generalization_gap(
+        "dev_vs_eval_gap": compute_generalization_gap(
             dev_clean["balanced"], clean_eval_bal
         ),
-    }
-
-
-def evaluate_external_in_the_wild(
-    external_dir: Path | None,
-    weights_path: Path | None,
-    config_path: Path | None,
-    limit: int = 400,
-    seed: int = 42,
-) -> dict[str, Any]:
-    """
-    Optionally evaluate Müller et al. Release-in-the-Wild dataset if mounted locally.
-    Expects `meta.csv` with columns (`file`, `speaker`, `label` where label is bona-fide/spoof).
-    """
-    if external_dir is None or not (external_dir / "meta.csv").is_file():
-        return {
-            "available": False,
-            "status": "not_mounted",
-            "expected_format": "Release-in-the-Wild directory containing meta.csv + audio files",
-            "cli_flag": "--in_the_wild_dir <path>",
-        }
-    if weights_path is None or config_path is None:
-        return {
-            "available": False,
-            "status": "checkpoint_missing",
-        }
-
-    os.environ["AASIST_WEIGHTS_PATH"] = str(weights_path)
-    os.environ["AASIST_CONFIG_PATH"] = str(config_path)
-    AudioPreprocessor, AASISTDetector, ThresholdCalibrator, ThresholdMode = (
-        _load_audio_service_modules()
-    )
-    detector = AASISTDetector()
-    detector.load()
-
-    rows: list[dict[str, str]] = []
-    with (external_dir / "meta.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            rows.append(row)
-
-    rng = random.Random(seed)
-    rng.shuffle(rows)
-    rows = rows[:limit]
-
-    labels: list[int] = []
-    scores: list[float] = []
-    for row in rows:
-        fpath = external_dir / row["file"]
-        if not fpath.is_file():
-            continue
-        waveform = AudioPreprocessor.process_bytes(fpath.read_bytes())
-        res = detector.predict_sync(waveform, threshold_mode="balanced")
-        lbl_str = row["label"].strip().lower()
-        labels.append(1 if lbl_str in {"bona-fide", "bonafide", "1"} else 0)
-        scores.append(float(res["raw_score"]))
-
-    bal_t = ThresholdCalibrator(ThresholdMode.BALANCED).active_threshold
-    hs_t = ThresholdCalibrator(ThresholdMode.HIGH_SECURITY).active_threshold
-    return {
-        "available": True,
-        "status": "evaluated",
-        "directory": str(external_dir),
-        "samples_evaluated": len(labels),
-        "ranking_metrics": compute_ranking_and_eer(labels, scores),
-        "balanced": compute_confusion_metrics(labels, scores, threshold=bal_t),
-        "high_security": compute_confusion_metrics(labels, scores, threshold=hs_t),
     }
 
 
@@ -700,12 +616,12 @@ def generate_generalization_figure(report: dict[str, Any], out_path: Path) -> bo
     import matplotlib.pyplot as plt
 
     per_gen = report["per_generator"]
-    channels = report["acoustic_stress"]["unseen_eval_by_channel"]
+    channels = report["acoustic_stress"]["eval_by_channel"]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.4), dpi=180)
 
-    # Panel 1: Per-Generator Unseen Attack Spoof FAR (%) on N=63,882 eval spoofs
+    # Panel 1: share of missed fakes per attack, 63,882 fake clips
     sys_ids = list(per_gen.keys())
     far_bal = [per_gen[k]["spoof_far_balanced_percent"] for k in sys_ids]
     far_hs = [per_gen[k]["spoof_far_high_security_percent"] for k in sys_ids]
@@ -726,17 +642,21 @@ def generate_generalization_figure(report: dict[str, Any], out_path: Path) -> bo
         color="#dc2626",
         label="High Security (t=2.4000)",
     )
-    ax1.axhline(
-        1.0, color="#64748b", linestyle=":", linewidth=1.1, label="1.0% EER Target"
-    )
+    ax1.axhline(1.0, color="#64748b", linestyle=":", linewidth=1.1, label="1.0%")
     ax1.set_xticks(x1)
-    ax1.set_xticklabels(sys_ids, fontsize=8.5, rotation=20)
+    ax1.set_xticklabels(
+        [f"{k}*" if k in KNOWN_EVAL_ATTACK_IDS else k for k in sys_ids],
+        fontsize=8.5,
+        rotation=20,
+    )
     ax1.set_ylabel("Spoof Miss Rate / FAR (%)", fontsize=10)
-    ax1.set_title("Unseen Attack Spoof FAR across A07–A19 (N = 63,882)", fontsize=11)
+    ax1.set_title(
+        "Fakes missed per attack (N = 63,882; * = known algorithm)", fontsize=11
+    )
     ax1.grid(axis="y", alpha=0.25)
     ax1.legend(fontsize=8.5, loc="upper left")
 
-    # Panel 2: Real AASIST-L Acoustic Channel Stress (Clean vs Degraded Channels)
+    # Panel 2: simulated changes to the recording
     cond_order = [
         ("clean_studio_16khz", "Clean\n16 kHz"),
         ("mp3_lossy_compression", "MP3\nLossy"),
@@ -790,7 +710,7 @@ def generate_generalization_figure(report: dict[str, Any], out_path: Path) -> bo
         0, max(max(far_cond, default=5.0), max(frr_cond, default=5.0), 10.0) * 1.25
     )
     ax2.set_title(
-        "Acoustic Channel Domain Shift (Real AASIST-L Inference)", fontsize=11
+        "Simulated changes to the recording (65 real, 65 fake clips)", fontsize=11
     )
     ax2.grid(axis="y", alpha=0.25)
 
@@ -799,7 +719,7 @@ def generate_generalization_figure(report: dict[str, Any], out_path: Path) -> bo
     ax2.legend(lines1 + lines2, labels1 + labels2, fontsize=8.0, loc="lower left")
 
     fig.suptitle(
-        "Audio Deepfake Generalization Study — Unseen Generators (A07–A19) & Acoustic Channels",
+        "AASIST-L on ASVspoof 2019: attack types and altered recordings",
         fontsize=12.5,
         fontweight="bold",
         y=1.01,
@@ -829,7 +749,6 @@ def main() -> None:
     parser.add_argument("--weights", default=None)
     parser.add_argument("--config", default=None)
     parser.add_argument("--la_root", default=None)
-    parser.add_argument("--in_the_wild_dir", default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--skip_figure", action="store_true")
     args = parser.parse_args()
@@ -843,7 +762,7 @@ def main() -> None:
     eval_protocol = (
         la_root / "ASVspoof2019_LA_cm_protocols" / "ASVspoof2019.LA.cm.eval.trl.txt"
     )
-    unseen_summary = evaluate_unseen_attack_families(
+    attack_summary = evaluate_attack_families(
         scores_csv=Path(args.scores_csv),
         eval_protocol=eval_protocol,
         balanced_threshold=1.7633,
@@ -861,12 +780,6 @@ def main() -> None:
         la_root=la_root,
         seed=args.seed,
     )
-    external_eval = evaluate_external_in_the_wild(
-        external_dir=Path(args.in_the_wild_dir) if args.in_the_wild_dir else None,
-        weights_path=weights,
-        config_path=config,
-        seed=args.seed,
-    )
 
     report: dict[str, Any] = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -877,21 +790,20 @@ def main() -> None:
         "high_security_threshold": 2.4,
         "forensic_threshold": 0.8,
         "seed": args.seed,
-        "full_eval_unseen_summary": {
-            "total_unseen_samples": unseen_summary["total_unseen_samples"],
-            "bonafide_samples": unseen_summary["bonafide_samples"],
-            "unseen_spoof_samples": unseen_summary["unseen_spoof_samples"],
-            "hardest_unseen_system": unseen_summary["hardest_unseen_system"],
-            "easiest_unseen_system": unseen_summary["easiest_unseen_system"],
+        "full_eval_summary": {
+            "total_samples": attack_summary["total_samples"],
+            "bonafide_samples": attack_summary["bonafide_samples"],
+            "spoof_samples": attack_summary["spoof_samples"],
+            "hardest_attack": attack_summary["hardest_attack"],
+            "easiest_attack": attack_summary["easiest_attack"],
         },
-        "per_generator": unseen_summary["per_generator"],
-        "per_attack_family": unseen_summary["per_attack_family"],
+        "per_generator": attack_summary["per_generator"],
+        "per_attack_family": attack_summary["per_attack_family"],
         "acoustic_stress": acoustic_stress,
         "in_domain": acoustic_stress["in_domain_clean_eval"],
         "out_of_domain": acoustic_stress["out_of_domain_degraded_eval"],
         "generalization_gap": acoustic_stress["channel_generalization_gap"],
-        "seen_vs_unseen_gap": acoustic_stress["seen_vs_unseen_gap"],
-        "external_in_the_wild": external_eval,
+        "dev_vs_eval_gap": acoustic_stress["dev_vs_eval_gap"],
     }
 
     out_json = Path(args.output_json)

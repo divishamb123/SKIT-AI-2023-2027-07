@@ -2,7 +2,8 @@ import asyncio
 import os
 import sys
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "services", "api-gateway"))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.join(REPO_ROOT, "services", "api-gateway"))
 
 from app.core.queue import queue_service
 from app.core.storage import storage
@@ -27,7 +28,7 @@ async def main():
     test_message = {"job_id": "test-1234", "object_key": uploaded_name, "type": "image"}
 
     print("Publishing message to queue...")
-    await queue_service.publish_message("image-detection-queue", test_message)
+    await queue_service.publish_message("phase-a-check", test_message)
     print("Message Published Successfully!")
 
     await queue_service.close()
