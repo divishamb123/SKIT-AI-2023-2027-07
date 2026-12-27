@@ -2,11 +2,11 @@
 
 **Model:** `microsoft/deberta-v3-base` with a two-class layer (0 = human, 1 = AI)
 **Data:** RAID benchmark, built by [`scripts/build_text_finetune_dataset.py`](../scripts/build_text_finetune_dataset.py)
-**Trained:** 26 December 2026 on an Apple M4 laptop (11,708 texts, 2 passes, 91 minutes). Form-2 planned a cloud GPU; the [Colab notebook](../notebooks/text_finetune_colab.ipynb) runs the same steps on one but has not been run.
+**Trained:** 26 December 2026 on an Apple M4 laptop (11,708 texts, 2 passes, 91 minutes). Form-2 planned a cloud GPU; it was not needed.
 
 ## Results
 
-All numbers come from [`results/text_finetuned_evaluation.json`](../results/text_finetuned_evaluation.json); every single score is in [`results/text_finetuned_scores.csv`](../results/text_finetuned_scores.csv). A text is marked as AI when its score is 0.8977 or more. That threshold gave the best accuracy on the validation part, and the test parts were not used to choose anything.
+All numbers come from [`results/text/text_finetuned_evaluation.json`](../results/text/text_finetuned_evaluation.json); every single score is in [`results/text/text_finetuned_scores.csv`](../results/text/text_finetuned_scores.csv). A text is marked as AI when its score is 0.8977 or more. That threshold gave the best accuracy on the validation part, and the test parts were not used to choose anything.
 
 | Texts | Human / AI | Accuracy | AUROC | Human texts marked as AI | AI texts missed |
 |---|---|---|---|---|---|
@@ -73,7 +73,7 @@ python services/text-service/training/finetune.py \
     --output-dir services/text-service/outputs/deberta-v3-base-finetuned \
     --epochs 2 --batch-size 8 --max-length 256 \
     --warmup-ratio 0.1 --crop-prob 0.3 --freeze-layers 4
-rm results/text_finetuned_scores.csv   # otherwise the stored scores are used
+rm results/text/text_finetuned_scores.csv   # otherwise the stored scores are used
 python scripts/evaluate_text_finetuned.py
 ```
 

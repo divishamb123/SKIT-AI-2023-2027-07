@@ -1,17 +1,19 @@
 """
-ensemble.py — Image forensic ensemble: CNNDetection + Grag2021 latent diffusion
+ensemble.py — Image forensic ensemble of three published detectors
 
 Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 
-Two published detectors are used with their released weights; neither is trained here:
+The detectors are used with their released weights; none is trained here:
 
 * ``cnndetection``: ResNet-50 trained on ProGAN images (Wang et al., CVPR 2020).
   Looks for GAN artefacts.
 * ``grag2021_ldm``: ResNet-50 without down-sampling in its first layers, trained on
   latent-diffusion images (Gragnaniello et al. 2021; Corvi et al., ICASSP 2023).
   Looks for diffusion artefacts.
+* ``community_forensics``: ViT-S/16 at 384 px trained on images from 4,803 generators
+  (Park and Owens, CVPR 2025). Covers many newer generators.
 
-Both return one logit where a higher value means "more likely synthetic".
+Each returns one logit where a higher value means "more likely synthetic".
 ``scripts/download_image_weights.py`` fetches the weights and
 ``scripts/tune_image_ensemble.py`` writes ``config/image_ensemble.json``.
 """
@@ -25,11 +27,12 @@ from typing import Dict, List, Optional, Sequence, Union
 from PIL import Image
 import torch
 import torch.nn as nn
-from torchvision.models import resnet50
+from torchvision.models import VisionTransformer, resnet50
 import torchvision.transforms as T
 
 from src.image_detector.config import (
     CNNDETECTION_CHECKPOINT,
+    COMMUNITY_FORENSICS_CHECKPOINT,
     GRAG2021_CHECKPOINT,
     IMAGENET_MEAN,
     IMAGENET_STD,
@@ -40,24 +43,32 @@ from src.image_detector.model import get_optimal_device
 
 GAN_MEMBER = "cnndetection"
 DIFFUSION_MEMBER = "grag2021_ldm"
+GENERAL_MEMBER = "community_forensics"
 INPUT_SIZE = 256
+GENERAL_RESIZE, GENERAL_INPUT_SIZE = 440, 384
 DISAGREEMENT_CONFIDENCE_CAP = 0.35
 # Images per forward pass. The diffusion member keeps full resolution in its early
 # layers, so 32 images at once would need about 16 GB.
 GAN_FORWARD_SIZE = 32
+GENERAL_FORWARD_SIZE = 16
 DIFFUSION_FORWARD_SIZE = 2
 
 _NORMALISE = T.Compose([T.ToTensor(), T.Normalize(IMAGENET_MEAN, IMAGENET_STD)])
+_GENERAL_RESIZE = T.Compose(
+    [T.Resize(GENERAL_RESIZE), T.CenterCrop(GENERAL_INPUT_SIZE)]
+)
 
 
 @dataclass(frozen=True)
 class MemberLogits:
-    """Raw output of both members for one image."""
+    """Raw output of every member for one image."""
 
     gan: float
     diffusion: float
+    general: float
     gan_ms: float = 0.0
     diffusion_ms: float = 0.0
+    general_ms: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -68,6 +79,8 @@ class FusedScore:
     confidence: float
     p_gan: float
     p_diffusion: float
+    p_general: float
+    member_gap: float  # largest difference between two members
     members_disagree: bool
 
 
@@ -88,6 +101,19 @@ def build_grag2021() -> nn.Module:
     model.conv1.stride = (1, 1)
     model.maxpool.stride = 1
     return model
+
+
+def build_community_forensics() -> nn.Module:
+    """ViT-S/16 for 384 px images with a single-logit head (Community Forensics)."""
+    return VisionTransformer(
+        image_size=GENERAL_INPUT_SIZE,
+        patch_size=16,
+        num_layers=12,
+        num_heads=6,
+        hidden_dim=384,
+        mlp_dim=1536,
+        num_classes=1,
+    )
 
 
 def load_member(model: nn.Module, checkpoint: Union[str, Path]) -> nn.Module:
@@ -127,38 +153,64 @@ def prepare_diffusion_input(image: Image.Image) -> torch.Tensor:
     return _NORMALISE(centre_crop(image))
 
 
+def prepare_general_input(image: Image.Image) -> torch.Tensor:
+    """Same steps as the released test code: short side 440 px, centre 384 px."""
+    return _NORMALISE(_GENERAL_RESIZE(image))
+
+
 def _sigmoid(x: float) -> float:
     return 1.0 / (1.0 + math.exp(-x)) if x >= 0 else math.exp(x) / (1.0 + math.exp(x))
 
 
+def _softplus(x: float) -> float:
+    return max(x, 0.0) + math.log1p(math.exp(-abs(x)))
+
+
 def fuse(logits: MemberLogits, config: Dict) -> FusedScore:
     """
-    Blueprint section 3.4: weighted average, pulled towards 0.5 on disagreement.
+    An image is suspicious when at least one member recognises it ("noisy-OR").
 
-    Each logit is first calibrated as ``sigmoid(scale * logit + bias)``, because the
-    released models are badly calibrated on images they were not trained on.
+    Each member knows other generators, so a low score from one says little when another
+    is sure; averaging would hide that. Three steps:
+
+    1. Calibrate each logit: ``p_i = sigmoid(scale_i * logit_i + bias_i)``.
+    2. Combine: ``q = 1 - (1 - p_1)(1 - p_2)(1 - p_3)``, computed in log space.
+    3. Calibrate again: ``P(AI) = sigmoid(scale * logit(q) + bias)``. This keeps the
+       order of the images and makes the score readable as a probability.
+
+    If the members differ by more than ``disagreement_gap``, the result is marked and
+    its confidence is capped, as blueprint section 3.4 asks for unclear cases.
     """
-    gan, diff = config["members"][GAN_MEMBER], config["members"][DIFFUSION_MEMBER]
-    p_gan = _sigmoid(gan["scale"] * logits.gan + gan["bias"])
-    p_diff = _sigmoid(diff["scale"] * logits.diffusion + diff["bias"])
-    p = gan["weight"] * p_gan + diff["weight"] * p_diff
-    difference = abs(p_gan - p_diff)
-    confidence = abs(2.0 * p - 1.0) * (1.0 - difference)
-    disagree = difference > config["disagreement_gap"]
+    members = config["members"]
+    z = [
+        members[name]["scale"] * value + members[name]["bias"]
+        for name, value in (
+            (GAN_MEMBER, logits.gan),
+            (DIFFUSION_MEMBER, logits.diffusion),
+            (GENERAL_MEMBER, logits.general),
+        )
+    ]
+    surprise = max(sum(_softplus(v) for v in z), 1e-300)  # -log(1 - q)
+    logit_q = surprise + math.log(-math.expm1(-surprise))
+    p = _sigmoid(config["fusion"]["scale"] * logit_q + config["fusion"]["bias"])
+    calibrated = [_sigmoid(v) for v in z]
+    gap = max(calibrated) - min(calibrated)
+    confidence = abs(2.0 * p - 1.0)
+    disagree = gap > config["disagreement_gap"]
     if disagree:
-        p = (p + 0.5) / 2.0
         confidence = min(confidence, DISAGREEMENT_CONFIDENCE_CAP)
-    return FusedScore(p, confidence, p_gan, p_diff, disagree)
+    return FusedScore(p, confidence, *calibrated, gap, disagree)
 
 
 class ImageEnsembleDetector:
-    """Runs both members and fuses their outputs."""
+    """Runs every member and fuses their outputs."""
 
     def __init__(
         self,
         device: Optional[Union[str, torch.device]] = None,
         gan_checkpoint: Union[str, Path] = CNNDETECTION_CHECKPOINT,
         diffusion_checkpoint: Union[str, Path] = GRAG2021_CHECKPOINT,
+        general_checkpoint: Union[str, Path] = COMMUNITY_FORENSICS_CHECKPOINT,
         config: Optional[Dict] = None,
     ):
         self.device = (
@@ -171,10 +223,9 @@ class ImageEnsembleDetector:
         self.diffusion = load_member(build_grag2021(), diffusion_checkpoint).to(
             self.device
         )
-
-    @property
-    def weights(self) -> Dict[str, float]:
-        return {k: v["weight"] for k, v in self.config["members"].items()}
+        self.general = load_member(build_community_forensics(), general_checkpoint).to(
+            self.device
+        )
 
     def _run(
         self, model: nn.Module, inputs: List[torch.Tensor], forward_size: int
@@ -208,9 +259,14 @@ class ImageEnsembleDetector:
             DIFFUSION_FORWARD_SIZE,
         )
         t2 = time.perf_counter()
-        gan_ms = (t1 - t0) * 1000.0 / len(images)
-        diff_ms = (t2 - t1) * 1000.0 / len(images)
-        return [MemberLogits(g, d, gan_ms, diff_ms) for g, d in zip(gan, diff)]
+        general = self._run(
+            self.general,
+            [prepare_general_input(i) for i in images],
+            GENERAL_FORWARD_SIZE,
+        )
+        t3 = time.perf_counter()
+        ms = [1000.0 * t / len(images) for t in (t1 - t0, t2 - t1, t3 - t2)]
+        return [MemberLogits(*z, *ms) for z in zip(gan, diff, general)]
 
     def fuse(self, logits: MemberLogits) -> FusedScore:
         return fuse(logits, self.config)

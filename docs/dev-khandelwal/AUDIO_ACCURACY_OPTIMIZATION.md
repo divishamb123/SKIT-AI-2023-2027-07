@@ -3,7 +3,7 @@
 **Author:** Dev Khandelwal (23ESKCA035)  
 **Model:** AASIST-L with the published weights; it was not trained in this project  
 **Data:** ASVspoof 2019 LA evaluation set, 71,237 clips (7,355 real, 63,882 fake)  
-**Numbers:** [`results/audio_threshold_tuning_metrics.json`](../../results/audio_threshold_tuning_metrics.json)
+**Numbers:** [`results/audio/audio_threshold_tuning_metrics.json`](../../results/audio/audio_threshold_tuning_metrics.json)
 
 > **These numbers hold for ASVspoof 2019 only.** On two independent datasets the equal error rate is 44.8% and 36.3% ([study, section 4](AUDIO_GENERALIZATION_STUDY.md#4-independent-datasets)).
 >

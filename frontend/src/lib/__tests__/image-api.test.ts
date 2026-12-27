@@ -29,7 +29,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
       image_metadata: { width: 512, height: 512, channels: 3, format: 'PNG' },
       latency_ms: 14.5,
       device: 'mps',
-      model_version: 'ensemble-cnndetection-grag2021-v2.0',
+      model_version: 'ensemble-cnndetection-grag2021-commfor-v3.0',
       request_id: 'test-req-001',
     };
 
@@ -51,7 +51,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
     expect(result).toEqual(mockResponse);
     expect(result.verdict).toBe('AI_GENERATED');
     expect(result.confidence).toBe(0.9942);
-    expect(result.model_version).toBe('ensemble-cnndetection-grag2021-v2.0');
+    expect(result.model_version).toBe('ensemble-cnndetection-grag2021-commfor-v3.0');
     expect(result.request_id).toBe('test-req-001');
   });
 
@@ -65,7 +65,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
       image_metadata: { width: 256, height: 256, channels: 3, format: 'JPEG' },
       latency_ms: 8.2,
       device: 'mps',
-      model_version: 'ensemble-cnndetection-grag2021-v2.0',
+      model_version: 'ensemble-cnndetection-grag2021-commfor-v3.0',
       request_id: 'test-req-002',
     };
 
@@ -181,7 +181,7 @@ describe('Image Detection API client (Member 1: Divisha Manak Bohra)', () => {
         image_metadata: { width: 224, height: 224, channels: 3, format: 'PNG' },
         latency_ms: 12.1,
         device: 'mps',
-        model_version: 'ensemble-cnndetection-grag2021-v2.0',
+        model_version: 'ensemble-cnndetection-grag2021-commfor-v3.0',
         request_id: 'req-w5',
       },
     });

@@ -12,12 +12,12 @@
 
 | Question | Document |
 |---|---|
-| What was built, and how to run and test it | [`README.md`](README.md#team-lead-dev-khandelwal-23eskca035) |
-| Audio error rates and thresholds | [`AUDIO_ACCURACY_OPTIMIZATION.md`](docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md) |
-| Audio results per attack, on altered recordings and on other datasets | [`AUDIO_GENERALIZATION_STUDY.md`](docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) |
-| Audio API | [`AUDIO_API_CONTRACT.md`](docs/dev-khandelwal/AUDIO_API_CONTRACT.md) |
-| Getting the audio model | [`MODEL_SETUP.md`](docs/dev-khandelwal/MODEL_SETUP.md) |
-| Database tables | [`sprint1_db_schema.md`](docs/sprint1_db_schema.md) |
+| What was built, and how to run and test it | [`README.md`](../../README.md#team-lead-dev-khandelwal-23eskca035) |
+| Audio error rates and thresholds | [`AUDIO_ACCURACY_OPTIMIZATION.md`](../dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md) |
+| Audio results per attack, on altered recordings and on other datasets | [`AUDIO_GENERALIZATION_STUDY.md`](../dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) |
+| Audio API | [`AUDIO_API_CONTRACT.md`](../dev-khandelwal/AUDIO_API_CONTRACT.md) |
+| Getting the audio model | [`MODEL_SETUP.md`](../dev-khandelwal/MODEL_SETUP.md) |
+| Database tables | [`database.md`](../database.md) |
 
 ---
 

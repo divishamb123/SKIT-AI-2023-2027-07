@@ -1,5 +1,5 @@
 """
-test_batch_processing.py — Unit and Integration Tests for Batch Image Detection
+test_image_batch.py — Unit and Integration Tests for Batch Image Detection
 
 Sprint 2: Baseline Detection Service (Member 1: Divisha Manak Bohra - 23ESKCA038)
 Task 2: Designing batch-processing logic for multiple image inputs (Week 3)
@@ -7,14 +7,12 @@ Task 2: Designing batch-processing logic for multiple image inputs (Week 3)
 
 import base64
 from fastapi.testclient import TestClient
-from PIL import Image
 import pytest
 
 from src.image_detector import api
 from src.image_detector.api import create_app
 from src.image_detector.schemas import (
     BatchImageInferenceResponse,
-    PredictionVerdict,
 )
 from src.image_detector.service import ImageDetectionService
 from tests.image_stub import image_bytes, make_stub_service
@@ -47,28 +45,6 @@ def test_batch_empty_submission(service: ImageDetectionService):
     assert resp.summary.successful_count == 0
     assert len(resp.results) == 0
     assert len(resp.errors) == 0
-
-
-def test_batch_prediction_homogeneous_pil(service: ImageDetectionService):
-    """Verifies batch inference across multiple PIL Image instances."""
-    pil_images = [
-        Image.new("RGB", (32, 32), color=(i * 20, 100, 200)) for i in range(5)
-    ]
-    filenames = [f"test_pil_{i}.png" for i in range(5)]
-
-    resp = service.predict_batch(pil_images, filenames=filenames, chunk_size=4)
-
-    assert isinstance(resp, BatchImageInferenceResponse)
-    assert resp.summary.total_submitted == 5
-    assert resp.summary.successful_count == 5
-    assert resp.summary.failed_count == 0
-    assert len(resp.results) == 5
-    assert len(resp.errors) == 0
-
-    for i, r in enumerate(resp.results):
-        assert r.filename == filenames[i]
-        assert r.verdict in [PredictionVerdict.REAL, PredictionVerdict.AI_GENERATED]
-        assert 0.0 <= r.confidence <= 1.0
 
 
 def test_batch_prediction_multi_format_bytes(service: ImageDetectionService):

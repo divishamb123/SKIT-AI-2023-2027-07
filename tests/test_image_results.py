@@ -1,5 +1,5 @@
 """
-test_generalization_unseen.py — Per-generator evaluation and the published numbers
+test_image_results.py — Per-generator evaluation and the published numbers
 
 Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 """
@@ -47,26 +47,28 @@ def test_tuning_and_test_images_do_not_overlap():
     assert set(roles.values()) == {"tune", "test"}
 
 
-def test_published_numbers_can_be_recomputed():
+@pytest.mark.parametrize("name", ["genimage_equalised", "openfake"])
+def test_published_numbers_can_be_recomputed(name):
     """evaluation.json must follow from the stored test scores and settings."""
     from scripts.evaluate_image_ensemble import TEST_FILES, evaluate
     from scripts.tune_image_ensemble import load_scores
 
     config = json.loads(ENSEMBLE_CONFIG_PATH.read_text(encoding="utf-8"))
     report = json.loads((RESULTS / "evaluation.json").read_text(encoding="utf-8"))
-    filename, dataset = TEST_FILES["genimage_equalised"]
+    filename, dataset = TEST_FILES[name]
     rows = load_scores(RESULTS / filename, role="test", dataset=dataset)
-    assert evaluate(rows, config) == report["genimage_equalised"]
+    assert evaluate(rows, config) == report[name]
 
 
 def test_settings_come_from_the_tuning_scores():
     from scripts.tune_image_ensemble import SCORES, load_scores, tune
 
     config = json.loads(ENSEMBLE_CONFIG_PATH.read_text(encoding="utf-8"))
-    tuned = tune(load_scores(SCORES, role="tune"))["config"]
+    tuned = tune(load_scores(SCORES, role="tune"))
     assert tuned["disagreement_gap"] == config["disagreement_gap"]
     for name, member in tuned["members"].items():
         assert member == pytest.approx(config["members"][name], rel=1e-3)
+    assert tuned["fusion"] == pytest.approx(config["fusion"], rel=1e-3)
 
 
 def test_tuning_refuses_test_rows(tmp_path):
@@ -74,8 +76,9 @@ def test_tuning_refuses_test_rows(tmp_path):
 
     path = tmp_path / "scores.csv"
     path.write_text(
-        "path,dataset,generator,label,role,logit_cnndetection,logit_grag2021_ldm\n"
-        "a.png,genimage,real,0,test,0.0,0.0\n"
+        "path,dataset,generator,label,role,logit_cnndetection,"
+        "logit_grag2021_ldm,logit_community_forensics\n"
+        "a.png,genimage,real,0,test,0.0,0.0,0.0\n"
     )
     with pytest.raises(SystemExit):
         load_scores(path, role="tune")

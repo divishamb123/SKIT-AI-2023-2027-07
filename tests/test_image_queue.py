@@ -1,5 +1,5 @@
 """
-test_sprint3_week6_pipeline.py — An image job from upload to result
+test_image_queue.py — An image job from upload to result
 
 Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 
@@ -174,7 +174,7 @@ def test_upload_becomes_a_readable_result(pipeline, content, verdict):
     assert done["completed_at"]
     assert done["error_message"] is None
     assert done["result"]["verdict"] == verdict
-    assert len(done["result"]["ensemble_metadata"]["submodels"]) == 2
+    assert len(done["result"]["ensemble_metadata"]["submodels"]) == 3
 
 
 @pytest.mark.parametrize(

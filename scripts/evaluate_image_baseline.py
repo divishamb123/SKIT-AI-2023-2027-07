@@ -55,7 +55,7 @@ def main():
     parser.add_argument(
         "--output_json",
         type=str,
-        default=str(PROJECT_ROOT / "results" / "image_baseline_evaluation.json"),
+        default=str(PROJECT_ROOT / "results" / "image" / "baseline_evaluation.json"),
         help="Path to output json report",
     )
     args = parser.parse_args()

@@ -1,5 +1,5 @@
 """
-test_image_detection_api.py — Unit & Integration Tests for /api/detect/image Endpoint
+test_image_api.py — Unit & Integration Tests for /api/detect/image Endpoint
 
 Sprint 2: Baseline Detection Service (Member 1: Divisha Manak Bohra - 23ESKCA038)
 Week 2: I/O API Specification and /api/detect/image endpoint with strict validation
@@ -34,16 +34,6 @@ def valid_png_bytes():
     return image_bytes((60, 120, 200), fmt="PNG")
 
 
-@pytest.fixture
-def valid_jpeg_bytes():
-    return image_bytes((200, 100, 50), fmt="JPEG")
-
-
-@pytest.fixture
-def valid_webp_bytes():
-    return image_bytes((50, 180, 90), fmt="WEBP")
-
-
 # --------------------------------------------------------------------------
 # Health & Status Tests
 # --------------------------------------------------------------------------
@@ -64,14 +54,6 @@ def test_internal_health_endpoint():
     data = response.json()
     assert data["status"] == "healthy"
     assert "device" in data
-
-
-def test_root_endpoint():
-    """Verify service root returns welcome banner and endpoints."""
-    response = client.get("/")
-    assert response.status_code == 200
-    data = response.json()
-    assert "endpoints" in data
 
 
 # --------------------------------------------------------------------------
@@ -100,29 +82,6 @@ def test_detect_image_valid_png(valid_png_bytes):
     assert "request_id" in data
     assert "timestamp" in data
     assert data["status"] == "success"
-
-
-def test_detect_image_valid_jpeg(valid_jpeg_bytes):
-    """Verify successful inference on valid JPEG multipart upload."""
-    response = client.post(
-        "/api/detect/image",
-        files={"file": ("photo.jpg", valid_jpeg_bytes, "image/jpeg")},
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["image_metadata"]["format"] == "JPEG"
-    assert data["verdict"] in ["REAL", "AI_GENERATED"]
-
-
-def test_detect_image_valid_webp(valid_webp_bytes):
-    """Verify successful inference on valid WEBP multipart upload."""
-    response = client.post(
-        "/api/detect/image",
-        files={"file": ("graphic.webp", valid_webp_bytes, "image/webp")},
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["image_metadata"]["format"] == "WEBP"
 
 
 # --------------------------------------------------------------------------

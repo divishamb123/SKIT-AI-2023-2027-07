@@ -16,7 +16,7 @@ A short guide to the parts of the system for readers who are new to it.
 
 - **API gateway (port 8000).** The website sends every request here. The gateway checks who is signed in, how large the file is and what type it has, then passes the work on.
 - **Login service (port 8006).** Passwords are stored only as bcrypt hashes. After sign-in the browser keeps two cookies that page scripts cannot read: a short-lived access token and a refresh token. Redis remembers valid refresh tokens, so signing out cancels them.
-- **Database.** Holds users, jobs and reports. The tables are described in [`sprint1_db_schema.md`](sprint1_db_schema.md).
+- **Database.** Holds users, jobs and reports. The tables are described in [`database.md`](database.md).
 - **File storage.** Uploaded files and spectrogram images go into one MinIO bucket, `forensics-uploads`. The database keeps only the name of the file.
 - **Job queue.** Image jobs wait in `image-detection-queue` and audio jobs in `forensics.audio.detect`. The audio worker retries a failing job up to three times and then moves it to `forensics.audio.dlx`.
 - **Detectors.** Image runs on port 8004, audio on 8003 and text on 8007. Without its model files a detector answers `503` and gives no result.
@@ -33,4 +33,4 @@ There are two routes:
 
 ## What a Result Means
 
-Every detector gives a score, not a proof. How often each one is wrong is written in the [image](generalization_results.md), [text](text_finetuning.md) and [audio](dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) results.
+Every detector gives a score, not a proof. How often each one is wrong is written in the [image](image_results.md), [text](text_finetuning.md) and [audio](dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md) results.

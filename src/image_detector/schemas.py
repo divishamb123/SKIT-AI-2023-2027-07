@@ -106,10 +106,7 @@ class SubModelPrediction(BaseModel):
 
     model_name: str = Field(
         ...,
-        description="Identifier of the constituent model (cnndetection, grag2021_ldm)",
-    )
-    weight: float = Field(
-        ..., ge=0.0, le=1.0, description="Normalized weight assigned to this submodel"
+        description="Identifier of the constituent model (cnndetection, grag2021_ldm, community_forensics)",
     )
     verdict: PredictionVerdict = Field(..., description="Constituent model verdict")
     confidence: float = Field(
@@ -146,7 +143,7 @@ class EnsembleMetadata(BaseModel):
     )
     members_disagree: bool = Field(
         default=False,
-        description="True when the members differ by more than the tuned gap; the score is then pulled towards 0.5 and confidence is capped at 0.35",
+        description="True when the members differ by more than the tuned gap; confidence is then capped at 0.35",
     )
 
 

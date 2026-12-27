@@ -6,14 +6,14 @@ Dev Khandelwal (23ESKCA035) — Sprint 3 audio accuracy optimisation
 
 Evaluates AASIST-L operating profiles (forensic, balanced, high_security) and the
 uncalibrated softmax argmax baseline across the 71,237 ASVspoof 2019 LA evaluation
-utterances stored in results/asvspoof_baseline_scores.csv.
+utterances stored in results/audio/asvspoof_baseline_scores.csv.
 
 Outputs:
   - EER, compared with the <= 1.0% Form-2 target
   - Exact ROC-AUC, PR-AUC (spoof & bonafide), DET/ROC curve operating points
   - Per-profile confusion matrices, FAR, FRR, HTER, precision, recall, F1, accuracy
   - Calibration quality metrics (Brier score, ECE, confidence-tier accuracy)
-  - Saves structured results to results/audio_threshold_tuning_metrics.json
+  - Saves structured results to results/audio/audio_threshold_tuning_metrics.json
 
 The thresholds are chosen and measured on the same clips; scripts/evaluate_audio_independent.py
 checks them on held-out clips and on other datasets. Needs only the standard library.
@@ -574,17 +574,17 @@ def main() -> None:
     parser.add_argument(
         "--scores_csv",
         type=Path,
-        default=REPO_ROOT / "results" / "asvspoof_baseline_scores.csv",
+        default=REPO_ROOT / "results" / "audio" / "asvspoof_baseline_scores.csv",
     )
     parser.add_argument(
         "--baseline_json",
         type=Path,
-        default=REPO_ROOT / "results" / "asvspoof_baseline_metrics.json",
+        default=REPO_ROOT / "results" / "audio" / "asvspoof_baseline_metrics.json",
     )
     parser.add_argument(
         "--output_json",
         type=Path,
-        default=REPO_ROOT / "results" / "audio_threshold_tuning_metrics.json",
+        default=REPO_ROOT / "results" / "audio" / "audio_threshold_tuning_metrics.json",
     )
     parser.add_argument(
         "--figures_dir",

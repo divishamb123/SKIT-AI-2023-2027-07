@@ -98,7 +98,7 @@ check(
 # Stage 2: ASVspoof 2019 LA EER <= 1.0% & Visualizations
 # ---------------------------------------------------------------------------
 print("\n[Stage 2/4] Form-2 Deliverable 2 — ASVspoof 2019 LA EER <= 1.0% & Plots")
-tuning_path = REPO_ROOT / "results" / "audio_threshold_tuning_metrics.json"
+tuning_path = REPO_ROOT / "results" / "audio" / "audio_threshold_tuning_metrics.json"
 tuning = json.loads(tuning_path.read_text(encoding="utf-8"))
 check(
     "Stored EER = 0.9917% <= 1.0% on 71,237 ASVspoof 2019 clips, ROC-AUC >= 0.999",
@@ -128,7 +128,7 @@ check(
 # Stage 3: Attack types and altered recordings
 # ---------------------------------------------------------------------------
 print("\n[Stage 3/4] Form-2 Deliverable 3 — Attack types and altered recordings")
-gen_json_path = REPO_ROOT / "results" / "audio_in_the_wild_metrics.json"
+gen_json_path = REPO_ROOT / "results" / "audio" / "audio_in_the_wild_metrics.json"
 gen_fig_path = REPO_ROOT / "docs" / "figures" / "audio_generalization_gap.png"
 gen_doc_path = REPO_ROOT / "docs" / "dev-khandelwal" / "AUDIO_GENERALIZATION_STUDY.md"
 gen_data = json.loads(gen_json_path.read_text(encoding="utf-8"))

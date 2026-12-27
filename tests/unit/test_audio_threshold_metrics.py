@@ -5,7 +5,7 @@ Verifies:
   - Confusion matrix counts, FAR, FRR, HTER, precision, recall, and F1 math
   - Ranking metric math (ROC-AUC, PR-AUC, EER) including tie handling and exact
     parity with scikit-learn when available
-  - Generated results/audio_threshold_tuning_metrics.json schema, invariants,
+  - Generated results/audio/audio_threshold_tuning_metrics.json schema, invariants,
     and EER <= 1.0% Form-2 target satisfaction
 """
 
@@ -94,7 +94,7 @@ class TestAsvspoofBenchmarkArtifacts(unittest.TestCase):
 
     def setUp(self):
         self.metrics_path = (
-            REPO_ROOT / "results" / "audio_threshold_tuning_metrics.json"
+            REPO_ROOT / "results" / "audio" / "audio_threshold_tuning_metrics.json"
         )
         self.assertTrue(
             self.metrics_path.is_file(),

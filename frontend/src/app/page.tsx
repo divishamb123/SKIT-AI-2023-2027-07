@@ -42,7 +42,7 @@ export default function HomePage() {
               <div className="bg-white p-6 rounded-lg shadow-sm h-full border-2 border-blue-500/20">
                 <div className="text-blue-500 text-4xl mb-4">🖼️</div>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">Image Analysis</h3>
-                <p className="text-gray-500">Scores images for signs of GAN or diffusion generation with two published detectors.</p>
+                <p className="text-gray-500">Scores images for signs of AI generation with three published detectors.</p>
               </div>
             </Link>
             <Link href="/audio-detection" className="block hover:shadow-md transition-shadow">

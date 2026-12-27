@@ -524,7 +524,7 @@ def create_app() -> FastAPI:
 
     app_instance = FastAPI(
         title="Image Detection Service",
-        description="Scores images for signs of AI generation with two published detectors.",
+        description="Scores images for signs of AI generation with three published detectors.",
         version="1.0.0",
         docs_url="/docs",
         redoc_url="/redoc",

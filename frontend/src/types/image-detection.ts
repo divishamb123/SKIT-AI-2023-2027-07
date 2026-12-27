@@ -25,7 +25,6 @@ export interface ImageProbabilities {
 
 export interface SubModelPrediction {
   model_name: string;
-  weight: number;
   verdict: 'REAL' | 'AI_GENERATED';
   confidence: number;
   probabilities: ImageProbabilities;
@@ -37,7 +36,7 @@ export interface EnsembleMetadata {
   submodels: SubModelPrediction[];
   consensus_score: number;
   disagreement_variance: number;
-  /** True when the two detectors differ too much; the score is then pulled to 0.5. */
+  /** True when the detectors differ too much; the certainty is then capped. */
   members_disagree: boolean;
 }
 

@@ -38,7 +38,9 @@ def test_sprint3_form2_deliverable1_threshold_tuning_and_profiles():
 
 def test_sprint3_form2_deliverable2_asvspoof_eer_under_one_percent():
     """Verify ASVspoof 2019 LA benchmark meets EER <= 1.0% with visualizations."""
-    metrics_path = REPO_ROOT / "results" / "audio_threshold_tuning_metrics.json"
+    metrics_path = (
+        REPO_ROOT / "results" / "audio" / "audio_threshold_tuning_metrics.json"
+    )
     det_fig = REPO_ROOT / "docs" / "figures" / "audio_det_roc_curves.png"
     cm_fig = REPO_ROOT / "docs" / "figures" / "audio_confusion_matrices.png"
     opt_doc = REPO_ROOT / "docs" / "dev-khandelwal" / "AUDIO_ACCURACY_OPTIMIZATION.md"
@@ -55,7 +57,7 @@ def test_sprint3_form2_deliverable2_asvspoof_eer_under_one_percent():
 
 def test_sprint3_form2_deliverable3_in_the_wild_generalisation_artifacts():
     """The stored study covers attacks A07 to A19 and 6 recording conditions."""
-    gen_json = REPO_ROOT / "results" / "audio_in_the_wild_metrics.json"
+    gen_json = REPO_ROOT / "results" / "audio" / "audio_in_the_wild_metrics.json"
     gen_fig = REPO_ROOT / "docs" / "figures" / "audio_generalization_gap.png"
     gen_doc = REPO_ROOT / "docs" / "dev-khandelwal" / "AUDIO_GENERALIZATION_STUDY.md"
     gen_script = REPO_ROOT / "scripts" / "evaluate_audio_in_the_wild.py"

@@ -28,6 +28,10 @@ const MODEL_LABELS: Record<string, { title: string; subtitle: string }> = {
     title: 'Grag2021 (latent diffusion)',
     subtitle: 'ResNet-50 trained on latent-diffusion images',
   },
+  community_forensics: {
+    title: 'Community Forensics',
+    subtitle: 'Vision transformer trained on images from 4,803 generators',
+  },
 };
 
 function getTierBadgeClasses(tier?: 'HIGH' | 'MEDIUM' | 'LOW'): string {
@@ -61,7 +65,7 @@ export function EnsembleCalibrationCard({
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
             {ensemble
-              ? 'Weighted average of two published detectors.'
+              ? 'Three published detectors; one that is sure is enough to raise the score.'
               : 'Single-model result.'}
           </p>
         </div>
@@ -141,8 +145,8 @@ export function EnsembleCalibrationCard({
 
           {ensemble.members_disagree && (
             <p className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-              The two detectors disagree on this image. The score was pulled towards 50% and the
-              certainty was capped, so treat the verdict as inconclusive.
+              The detectors disagree on this image, so the certainty was capped. Treat the verdict
+              as inconclusive.
             </p>
           )}
 
@@ -166,9 +170,6 @@ export function EnsembleCalibrationCard({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-gray-900">
                           {info.title}
-                        </span>
-                        <span className="text-[10px] font-mono text-gray-600 bg-white px-1.5 py-0.5 rounded border border-gray-200">
-                          w = {sub.weight.toFixed(2)}
                         </span>
                       </div>
                       <p className="text-[10px] text-gray-500">{info.subtitle}</p>

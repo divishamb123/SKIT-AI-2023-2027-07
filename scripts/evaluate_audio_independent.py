@@ -17,8 +17,8 @@ Needs the audio-service requirements, pyarrow, huggingface_hub and the AASIST-L 
 (docs/dev-khandelwal/MODEL_SETUP.md). Downloads about 400 MB.
 
 Outputs:
-  results/audio_independent_scores.csv
-  results/audio_independent_evaluation.json
+  results/audio/audio_independent_scores.csv
+  results/audio/audio_independent_evaluation.json
 """
 
 import csv
@@ -43,7 +43,7 @@ from scripts.evaluate_audio_thresholds import (  # noqa: E402
     compute_ranking_and_eer,
 )
 
-RESULTS = PROJECT_ROOT / "results"
+RESULTS = PROJECT_ROOT / "results" / "audio"
 SCORES = RESULTS / "audio_independent_scores.csv"
 OUTPUT = RESULTS / "audio_independent_evaluation.json"
 SEED = 42

@@ -30,7 +30,12 @@ from src.image_detector.ensemble import ImageEnsembleDetector, MemberLogits
 from src.image_detector.preprocessing import decode_image
 
 COPIED = ["dataset", "generator", "label", "role"]
-SCORES = ["logit_cnndetection", "logit_grag2021_ldm"]
+SCORES = ["logit_cnndetection", "logit_grag2021_ldm", "logit_community_forensics"]
+
+
+def row_logits(row: Dict[str, str]) -> MemberLogits:
+    """Member logits of one stored CSV row."""
+    return MemberLogits(*(float(row[name]) for name in SCORES))
 
 
 def equalise_format(image: Image.Image, key: str) -> Image.Image:
@@ -47,13 +52,16 @@ def score_rows(
     equalise: bool = False,
     root: Path = PROJECT_ROOT,
 ) -> List[Dict[str, str]]:
-    """Add both member logits to each row. An unreadable image stops the run."""
+    """Add the member logits to each row. An unreadable image stops the run."""
     images = []
     for r in rows:
         image, _ = decode_image(root / r["path"])
         images.append(equalise_format(image, r["path"]) if equalise else image)
     return [
-        {**r, SCORES[0]: f"{s.gan:.5f}", SCORES[1]: f"{s.diffusion:.5f}"}
+        {
+            **r,
+            **{n: f"{v:.5f}" for n, v in zip(SCORES, (s.gan, s.diffusion, s.general))},
+        }
         for r, s in zip(rows, detector.score(images))
     ]
 
@@ -96,8 +104,7 @@ def main() -> None:
             chunk = rows[i : i + args.batch_size]
             for r in score_rows(detector, chunk, args.equalise_format):
                 if not args.logits_only:
-                    logits = MemberLogits(float(r[SCORES[0]]), float(r[SCORES[1]]))
-                    r["p_ai"] = f"{detector.fuse(logits).p_ai:.6f}"
+                    r["p_ai"] = f"{detector.fuse(row_logits(r)).p_ai:.6f}"
                 writer.writerow(r)
             done = i + len(chunk)
             if (i // args.batch_size) % 5 == 0 or done == len(rows):

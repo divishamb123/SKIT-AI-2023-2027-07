@@ -1,8 +1,8 @@
 """
 image_stub.py — Stand-in image detector for tests that must run without the weights
 
-The fusion, calibration, thresholds and API are the real code. Only the two neural
-networks are replaced: both members return a logit that grows with how red the image is.
+The fusion, calibration, thresholds and API are the real code. Only the neural
+networks are replaced: every member returns a logit that grows with how red the image is.
 """
 
 import io
@@ -17,9 +17,11 @@ from src.image_detector.service import ImageDetectionService
 STUB_CONFIG = {
     "fitted_on": "test fixture",
     "members": {
-        "cnndetection": {"scale": 1.0, "bias": 0.0, "weight": 0.5},
-        "grag2021_ldm": {"scale": 1.0, "bias": 0.0, "weight": 0.5},
+        "cnndetection": {"scale": 1.0, "bias": 0.0},
+        "grag2021_ldm": {"scale": 1.0, "bias": 0.0},
+        "community_forensics": {"scale": 1.0, "bias": 0.0},
     },
+    "fusion": {"scale": 1.0, "bias": 0.0},
     "disagreement_gap": 0.4,
     "profiles": {
         key: {
@@ -53,7 +55,7 @@ class StubDetector(ImageEnsembleDetector):
         for image in images:
             red, _, blue = ImageStat.Stat(image.convert("RGB")).mean
             logit = (red - blue) / 50.0
-            out.append(MemberLogits(logit, logit, 1.0, 2.0))
+            out.append(MemberLogits(logit, logit, logit, 1.0, 2.0, 3.0))
         return out
 
 

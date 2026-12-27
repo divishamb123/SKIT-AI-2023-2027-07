@@ -14,7 +14,7 @@ Training images whose pixels also appear in val or test are dropped first.
 Outputs:
     checkpoints/resnet18_cifake_baseline.pth
     config/image_baseline.json                 (temperature and threshold from val)
-    results/image_training_evaluation.json     (measured learning curve and test scores)
+    results/image/training_evaluation.json     (measured learning curve and test scores)
 """
 
 import argparse
@@ -40,7 +40,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = PROJECT_ROOT / "datasets" / "splits" / "manifest.csv"
 CHECKPOINT = PROJECT_ROOT / "checkpoints" / "resnet18_cifake_baseline.pth"
 CONFIG = PROJECT_ROOT / "config" / "image_baseline.json"
-RESULTS = PROJECT_ROOT / "results" / "image_training_evaluation.json"
+RESULTS = PROJECT_ROOT / "results" / "image" / "training_evaluation.json"
 
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 RESIZE = T.Resize((224, 224), interpolation=T.InterpolationMode.BICUBIC, antialias=True)

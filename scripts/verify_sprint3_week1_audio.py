@@ -89,7 +89,9 @@ print("\n" + "=" * 70)
 print("Check 3 - EER threshold matches asvspoof_baseline_metrics.json")
 print("=" * 70)
 
-metrics_path = os.path.join(REPO_ROOT, "results", "asvspoof_baseline_metrics.json")
+metrics_path = os.path.join(
+    REPO_ROOT, "results", "audio", "asvspoof_baseline_metrics.json"
+)
 
 if not os.path.isfile(metrics_path):
     check(

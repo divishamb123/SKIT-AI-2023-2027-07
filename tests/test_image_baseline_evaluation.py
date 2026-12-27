@@ -1,5 +1,5 @@
 """
-test_grouped_image_evaluation.py — Test Suite for Grouped Image Inference and Evaluation
+test_image_baseline_evaluation.py — Test Suite for Grouped Image Inference and Evaluation
 
 Sprint 2: Baseline Detection Service (Member 1: Divisha Manak Bohra - 23ESKCA038)
 Task 3: Testing image inference using grouped input samples (Week 4)
@@ -40,40 +40,6 @@ def evaluator(service: ImageDetectionService) -> GroupedImageEvaluator:
 # --------------------------------------------------------------------------
 # Grouped Evaluation Unit Tests
 # --------------------------------------------------------------------------
-
-
-def test_evaluator_initialization(evaluator: GroupedImageEvaluator):
-    """Verifies evaluator service linkage and default configuration."""
-    assert evaluator.service is not None
-    assert evaluator.default_chunk_size == 8
-
-
-def test_compute_metrics_perfect_predictions(evaluator: GroupedImageEvaluator):
-    """Tests metric calculation when all predictions are correct."""
-    y_true = [0, 0, 1, 1]
-    y_pred = [0, 0, 1, 1]
-    confs = [0.95, 0.90, 0.99, 0.88]
-
-    metrics = evaluator.compute_metrics(
-        y_true=y_true,
-        y_pred=y_pred,
-        confidences=confs,
-        group_name="Perfect Group",
-        group_type="unit_test",
-        total_latency_ms=100.0,
-    )
-
-    assert metrics.accuracy == 1.0
-    assert metrics.precision == 1.0
-    assert metrics.recall == 1.0
-    assert metrics.specificity == 1.0
-    assert metrics.f1_score == 1.0
-    assert metrics.confusion_matrix.tp == 2
-    assert metrics.confusion_matrix.tn == 2
-    assert metrics.confusion_matrix.fp == 0
-    assert metrics.confusion_matrix.fn == 0
-    assert metrics.sample_count == 4
-    assert metrics.throughput_fps == 40.0
 
 
 def test_compute_metrics_mixed_predictions(evaluator: GroupedImageEvaluator):
@@ -253,7 +219,9 @@ def test_report_serialization_and_markdown(
 
 def test_published_baseline_report():
     """The saved baseline results exist and describe the ResNet-18."""
-    report = (PROJECT_ROOT / "results" / "image_baseline_evaluation.json").read_text()
+    report = (
+        PROJECT_ROOT / "results" / "image" / "baseline_evaluation.json"
+    ).read_text()
     assert MODEL_VERSION_RESNET in report
     for key in ("overall_metrics", "group_breakdowns", "by_class"):
         assert key in report

@@ -3,12 +3,13 @@ service.py — Image detection service: decode, score, fuse, apply threshold
 
 Member: Divisha Manak Bohra (23ESKCA038)
 
-The default model is the two-detector ensemble in ensemble.py. ``enable_ensemble=False``
+The default model is the three-detector ensemble in ensemble.py. ``enable_ensemble=False``
 selects the ResNet-18 CIFAKE baseline from Sprint 2. Missing weights raise
 ``ModelNotReadyError``: the service never answers with an untrained network.
 """
 
 from pathlib import Path
+import statistics
 import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
@@ -27,6 +28,7 @@ from src.image_detector.config import (
 from src.image_detector.ensemble import (
     DIFFUSION_MEMBER,
     GAN_MEMBER,
+    GENERAL_MEMBER,
     FusedScore,
     ImageEnsembleDetector,
     MemberLogits,
@@ -133,9 +135,7 @@ class ImageDetectionService:
             tier = "HIGH"
         return CalibrationMetadata(
             method=(
-                "per-member logistic calibration"
-                if self.is_ensemble
-                else "temperature scaling"
+                "logistic calibration" if self.is_ensemble else "temperature scaling"
             ),
             temperature=self.temperature,
             profile=profile,
@@ -150,19 +150,16 @@ class ImageDetectionService:
     def _ensemble_metadata(
         self, logits: MemberLogits, fused: FusedScore, tau: float
     ) -> EnsembleMetadata:
-        assert self.detector is not None
-        weights = self.detector.weights
         members = [
             (GAN_MEMBER, fused.p_gan, logits.gan_ms),
             (DIFFUSION_MEMBER, fused.p_diffusion, logits.diffusion_ms),
+            (GENERAL_MEMBER, fused.p_general, logits.general_ms),
         ]
-        mean = (fused.p_gan + fused.p_diffusion) / 2.0
         return EnsembleMetadata(
-            ensemble_strategy="weighted_average_with_disagreement_rule",
+            ensemble_strategy="noisy_or_with_disagreement_rule",
             submodels=[
                 SubModelPrediction(
                     model_name=name,
-                    weight=weights[name],
                     verdict=_verdict(p, tau),
                     confidence=round(abs(2.0 * p - 1.0), 4),
                     probabilities=_probabilities(p),
@@ -170,8 +167,10 @@ class ImageDetectionService:
                 )
                 for name, p, ms in members
             ],
-            consensus_score=round(1.0 - abs(fused.p_gan - fused.p_diffusion), 4),
-            disagreement_variance=round((fused.p_gan - mean) ** 2, 6),
+            consensus_score=round(1.0 - fused.member_gap, 4),
+            disagreement_variance=round(
+                statistics.pvariance([p for _, p, _ in members]), 6
+            ),
             members_disagree=fused.members_disagree,
         )
 
@@ -313,7 +312,8 @@ class ImageDetectionService:
         return ServiceInfo(
             service_name="Image Detection Service",
             model_name=(
-                "CNNDetection ResNet-50 + Grag2021 latent-diffusion ResNet-50"
+                "CNNDetection ResNet-50 + Grag2021 latent-diffusion ResNet-50 "
+                "+ Community Forensics ViT-S/16"
                 if self.is_ensemble
                 else "ResNet-18 CIFAKE baseline"
             ),

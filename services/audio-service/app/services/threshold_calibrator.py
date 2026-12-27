@@ -25,7 +25,7 @@ Operating profiles (thresholds tuned from EER evaluation, Sprint 3):
 
 Sprint 3 — Accuracy Optimisation
 Dev Khandelwal (23ESKCA035)
-Source: results/asvspoof_baseline_metrics.json
+Source: results/audio/asvspoof_baseline_metrics.json
 
 The thresholds fit ASVspoof 2019 only. On two other datasets most real voices were marked
 as fake with every profile (docs/dev-khandelwal/AUDIO_GENERALIZATION_STUDY.md).
@@ -114,7 +114,7 @@ class ThresholdCalibrator:
     """
 
     # EER operating threshold — from actual ASVspoof 2019 LA EVAL run.
-    # Source: results/asvspoof_baseline_metrics.json
+    # Source: results/audio/asvspoof_baseline_metrics.json
     # 71,237 utterances, published AASIST-L weights.
     EER_THRESHOLD: float = 1.7633
     EER_PERCENT: float = 0.992

@@ -6,7 +6,7 @@ Dev Khandelwal (23ESKCA035) — Sprint 3 audio accuracy optimisation
 
 Validates:
   1. scripts/evaluate_audio_thresholds.py exists and computes clean metrics
-  2. results/audio_threshold_tuning_metrics.json exists with all 71,237 samples
+  2. results/audio/audio_threshold_tuning_metrics.json exists with all 71,237 samples
   3. Verified EER <= 1.0% target (actual: 0.9917%) and ROC-AUC >= 0.999
   4. ThresholdCalibrator PROFILES carry measured ASVspoof metrics (no placeholders)
   5. docs/dev-khandelwal/AUDIO_ACCURACY_OPTIMIZATION.md is complete
@@ -45,7 +45,9 @@ print("SPRINT 3 WEEK 3 VERIFIER — ASVspoof 2019 LA DET/ROC Benchmark Suite")
 print("=" * 72)
 
 eval_script = os.path.join(REPO_ROOT, "scripts", "evaluate_audio_thresholds.py")
-metrics_json = os.path.join(REPO_ROOT, "results", "audio_threshold_tuning_metrics.json")
+metrics_json = os.path.join(
+    REPO_ROOT, "results", "audio", "audio_threshold_tuning_metrics.json"
+)
 report_doc = os.path.join(
     REPO_ROOT, "docs", "dev-khandelwal", "AUDIO_ACCURACY_OPTIMIZATION.md"
 )

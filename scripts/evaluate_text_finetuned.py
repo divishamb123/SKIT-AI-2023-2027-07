@@ -15,8 +15,8 @@ part. The test parts are only measured:
     python scripts/evaluate_text_finetuned.py
 
 Outputs:
-  results/text_finetuned_scores.csv       one score per text
-  results/text_finetuned_evaluation.json
+  results/text/text_finetuned_scores.csv       one score per text
+  results/text/text_finetuned_evaluation.json
   <model folder>/decision.json            the threshold used by the service
 """
 
@@ -33,8 +33,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "services" / "text-service"))
 
 TEXTS = PROJECT_ROOT / "datasets" / "raid" / "text_finetune.csv"
-SCORES = PROJECT_ROOT / "results" / "text_finetuned_scores.csv"
-OUTPUT = PROJECT_ROOT / "results" / "text_finetuned_evaluation.json"
+SCORES = PROJECT_ROOT / "results" / "text" / "text_finetuned_scores.csv"
+OUTPUT = PROJECT_ROOT / "results" / "text" / "text_finetuned_evaluation.json"
 COLUMNS = [
     "id",
     "split",

@@ -1,5 +1,5 @@
 """
-test_threshold_tuning.py — Threshold selection on scores with known answers
+test_image_thresholds.py — Threshold selection on scores with known answers
 
 Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 

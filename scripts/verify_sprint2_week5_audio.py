@@ -206,8 +206,12 @@ print("\n" + "=" * 70)
 print("Deliverable 4 — Recorded baseline EER")
 print("=" * 70)
 
-metrics_path = os.path.join(REPO_ROOT, "results", "asvspoof_baseline_metrics.json")
-scores_path = os.path.join(REPO_ROOT, "results", "asvspoof_baseline_scores.csv")
+metrics_path = os.path.join(
+    REPO_ROOT, "results", "audio", "asvspoof_baseline_metrics.json"
+)
+scores_path = os.path.join(
+    REPO_ROOT, "results", "audio", "asvspoof_baseline_scores.csv"
+)
 
 if not os.path.isfile(metrics_path):
     check("asvspoof_baseline_metrics.json exists", FAIL, f"Not found: {metrics_path}")

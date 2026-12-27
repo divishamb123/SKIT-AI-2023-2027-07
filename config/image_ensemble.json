@@ -1,60 +1,66 @@
 {
-  "model_version": "ensemble-cnndetection-grag2021-v2.0",
+  "model_version": "ensemble-cnndetection-grag2021-commfor-v3.0",
   "fitted_on": "GenImage tuning split (2,400 images, JPEG-equalised)",
-  "scores_sha256": "e7996bf7447d4efa25b165bd0adc1521b3ae9d22e752177ba045511bd751a52e",
+  "scores_sha256": "8b59dc314e3ddf82cd7ece2f715ce95ff2e92b8dae4febabf2b70d335e44d3cb",
   "members": {
     "cnndetection": {
       "scale": 0.280832,
-      "bias": 3.203783,
-      "weight": 0.4
+      "bias": 3.203783
     },
     "grag2021_ldm": {
       "scale": 0.854039,
-      "bias": 1.479528,
-      "weight": 0.6
+      "bias": 1.479528
+    },
+    "community_forensics": {
+      "scale": 0.493396,
+      "bias": 3.327076
     }
+  },
+  "fusion": {
+    "scale": 1.144969,
+    "bias": -2.709514
   },
   "disagreement_gap": 0.3,
   "profiles": {
     "balanced": {
-      "threshold": 0.42,
+      "threshold": 0.44,
       "name": "Balanced",
       "target": "min |FPR - FNR| (EER)",
       "description": "False alarms and misses kept equal",
-      "tuning_fpr": 0.0775,
-      "tuning_fnr": 0.09
+      "tuning_fpr": 0.0617,
+      "tuning_fnr": 0.0667
     },
     "high_precision": {
-      "threshold": 0.58,
+      "threshold": 0.92,
       "name": "High precision",
       "target": "max Recall subject to FPR <= 0.01",
       "description": "Fewest real photos wrongly flagged",
-      "tuning_fpr": 0.0092,
-      "tuning_fnr": 0.655
+      "tuning_fpr": 0.01,
+      "tuning_fnr": 0.2067
     },
     "high_recall": {
-      "threshold": 0.38,
+      "threshold": 0.39,
       "name": "High recall",
       "target": "Recall >= 0.95 with lowest FPR",
       "description": "Fewest AI images missed",
-      "tuning_fpr": 0.1258,
-      "tuning_fnr": 0.0433
+      "tuning_fpr": 0.07,
+      "tuning_fnr": 0.05
     },
     "max_f1": {
-      "threshold": 0.4,
+      "threshold": 0.41,
       "name": "Maximum F1",
       "target": "max F1-score",
       "description": "Best balance of precision and recall",
-      "tuning_fpr": 0.1008,
-      "tuning_fnr": 0.06
+      "tuning_fpr": 0.0658,
+      "tuning_fnr": 0.0533
     },
     "youden_j": {
-      "threshold": 0.4,
+      "threshold": 0.41,
       "name": "Youden's J",
       "target": "max Youden's J-statistic",
       "description": "Largest recall minus false-alarm rate",
-      "tuning_fpr": 0.1008,
-      "tuning_fnr": 0.06
+      "tuning_fpr": 0.0658,
+      "tuning_fnr": 0.0533
     }
   }
 }

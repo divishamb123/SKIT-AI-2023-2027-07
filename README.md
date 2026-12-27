@@ -5,292 +5,115 @@
 **Institution:** Swami Keshvanand Institute of Technology, Management & Gramothan (SKIT), Jaipur  
 **Academic Year:** 2026–27 (Phase-II, 7th Semester)  
 
-### 👥 Team Members & Roles (Form – 2)
-- **Team Lead:** Dev Khandelwal (`23ESKCA035`) — Backend Infrastructure & Audio Detection Module
-- **Member 1:** Divisha Manak Bohra (`23ESKCA038`) — Image Detection Modality & Image Interface
-- **Member 2:** Aryansh Agarwal (`23ESKCA021`) — Frontend Architecture & Text Detection Module
+| Team member | Work |
+|---|---|
+| Dev Khandelwal (`23ESKCA035`), Team Lead | [Backend and audio detection](#team-lead-dev-khandelwal-23eskca035) |
+| Divisha Manak Bohra (`23ESKCA038`) | [Image detection, image page and login screens](#member-1-divisha-manak-bohra-23eskca038) |
+| Aryansh Agarwal (`23ESKCA021`) | [Website and text detection](#member-2-aryansh-agarwal-23eskca021) |
+
+The website takes a text, an image or a sound file and shows how likely it is to be AI-generated. A result is a hint, never proof. How the parts work together: [`docs/architecture.md`](docs/architecture.md).
+
+## Where Everything Is Stored
+
+| Folder | Contents |
+|---|---|
+| [`frontend/`](frontend/) | Website: pages in `src/app/`, shared parts in `src/components/`, API client in `src/lib/` |
+| [`services/`](services/) | One folder per service: `api-gateway`, `auth-service`, `text-service`, `image-service`, `audio-service`, and `stub-consumer` (image job worker) |
+| [`src/image_detector/`](src/image_detector/) | Image detection code used by `image-service` |
+| [`shared/`](shared/) | Database tables and data formats used by several services |
+| [`config/`](config/) | Tuned settings of the image detectors |
+| [`scripts/`](scripts/) | Scripts that prepare data, train, tune, test and check. The name says which: text, image or audio |
+| [`datasets/splits/`](datasets/splits/) | Lists of the training, tuning and test items. The images and texts themselves are not in Git |
+| [`results/`](results/) | Measured scores in `text/`, `image/` and `audio/` |
+| [`docs/`](docs/) | Results and guides, figures in `figures/`, one work report per member in `work-reports/` |
+| [`tests/`](tests/) | Image, data and text tests; gateway, audio and database tests in `unit/`; checks of the running system in `e2e/` |
+| [`weekly_reports/`](weekly_reports/) | Form-3 reports, written automatically every week by `generate_report.py` |
+| `checkpoints/`, `models/` | Model weights, not in Git |
+
+## Run the Project
+
+**1. Install**
+```bash
+pip install -r requirements.txt
+pip install -r services/image-service/requirements.txt
+cd frontend && npm install && cd ..
+```
+
+**2. Get the models.** Without its model a detector answers `503` and gives no result.
+
+| Detector | How to get it |
+|---|---|
+| Image | `python3 scripts/download_image_weights.py` (about 620 MB, checked by SHA-256) |
+| Audio | commands in [`MODEL_SETUP.md`](docs/dev-khandelwal/MODEL_SETUP.md) (0.4 MB) |
+| Text | trained with the commands in [`text_finetuning.md`](docs/text_finetuning.md) |
+
+**3. Start the image service and the website,** each in its own terminal:
+```bash
+python3 services/image-service/app/main.py
+```
+```bash
+cd frontend && npm run dev
+```
+Open [localhost:3000/image-detection](http://localhost:3000/image-detection) and upload a PNG, JPEG or WEBP image of at least 64×64 pixels and at most 15 MB. The API can be tried at [127.0.0.1:8004/docs](http://127.0.0.1:8004/docs). The full system starts with `docker compose up`, after `.env.example` is copied to `.env` and the passwords are set. The containers have not been built and started together yet.
+
+**4. Test**
+```bash
+python3 -m pytest
+python3 scripts/verify_image_module.py
+cd frontend && npm test && npm run build && cd ..
+ruff check .
+```
 
 ---
 
 # Member 1: Divisha Manak Bohra (`23ESKCA038`)
 
-## 📌 Form – 2 Sprint Progress & Milestone Tracker
+Official role and timeline: [work report](docs/work-reports/divisha_manak_bohra.md).
 
-### Sprint 1 — Data Preparation & Interface (03-Aug-2026 to 20-Sep-2026)
-*User Story: Preparing image data and authentication interface*
+## Sprint 1 — Data Preparation & Interface (03-Aug-2026 to 20-Sep-2026)
 
-| S.No. | Form-2 Sprint 1 Task | Implementation | Status |
-|---|---|---|---|
-| 1 | **Collecting and organising image datasets for real/AI-generated classification** | 132,000 real and AI-generated images from the public CIFAKE and GenImage datasets. | Completed (Week 1) |
-| 2 | **Creating balanced train, validation and test splits** | Generated 90k train, 10k val, 20k test, and 12k holdout splits, each half real and half AI (`seed=42`). | Completed (Week 2) |
-| 3 | **Designing login and registration interface components** | Reusable UI primitives (`Input`, `Button`, `AuthCard`, `PasswordRequirements`, `FormAlert`). | Completed (Week 3) |
-| 4 | **Building responsive authentication screens and handling representative form states** | Responsive `/login` and `/register` pages with form checks, a password strength meter and session handling. | Completed (Week 4) |
-
----
-
-### Sprint 2 — Baseline Detection Service (21-Sep-2026 to 08-Nov-2026)
-*User Story: Building the image detection module*
-
-| S.No. | Form-2 Sprint 2 Task | Implementation | Status |
-|---|---|---|---|
-| 1 | **Developing an image inference service with a defined input/output interface** | **Week 1:** `ImageDetectionService` (ResNet-18 baseline, MPS/CUDA/CPU).<br/>**Week 2:** `/api/detect/image` with input checks, and the `services/image-service` microservice. | Completed |
-| 2 | **Designing batch-processing logic for multiple image inputs** | **Week 3:** Up to 32 images per request, errors reported per image, and `/api/detect/image/batch` endpoints. | Completed |
-| 3 | **Testing image inference using grouped input samples** | **Week 4:** `GroupedImageEvaluator` reports results by class, split, generator and batch size. Results: [`docs/image_baseline_results.md`](docs/image_baseline_results.md). | Completed |
-| 4 | **Designing image upload and result interaction components** | **Week 5:** Uploader, verdict gauge, metadata card, batch gallery and the `/image-detection` page.<br/>**Week 6:** Threshold slider, channel viewer (RGB, luminance, high-pass) and a printable analysis report.<br/>**Week 7:** Gateway routes and website client tests. | Completed |
-
----
-
-### Sprint 3 — Accuracy Optimisation (09-Nov-2026 to 31-Dec-2026)
-*User Story: Refining the image detection module*
-
-| S.No. | Form-2 Sprint 3 Task | Implementation | Status |
-|---|---|---|---|
-| 1 | **Building and tuning a model ensemble for improved reliability** | CNNDetection (GAN images) and Grag2021-LDM (diffusion images) are combined with a weighted average of calibrated scores. When the two disagree strongly, the score is pulled towards 0.5 and the result is marked `members_disagree`. Code: [`src/image_detector/ensemble.py`](src/image_detector/ensemble.py), [`scripts/tune_image_ensemble.py`](scripts/tune_image_ensemble.py). | Completed |
-| 2 | **Testing generalisation on unseen image generators** | Tested on 9,600 held-out GenImage images. AUROC: Stable Diffusion 0.989, Midjourney 0.981, BigGAN 0.942. Details: [`docs/generalization_results.md`](docs/generalization_results.md). | Completed |
-| 3 | **Tuning classification thresholds using sample test sets** | Five threshold profiles chosen on 2,400 tuning images that are never used for testing. Settings: [`config/image_ensemble.json`](config/image_ensemble.json). | Completed |
-
----
-
-## 📖 Plain-English Guide: What We Have Done in Sprint 1
-
-In Sprint 1, we focused on two major goals: getting the image data ready and building the frontend authentication interface.
-
-### Step 1: Image Dataset Collection (Task 1)
-- We gathered a total of **132,000 images** to train and test our detector.
-- The dataset combines two primary sources:
-  1. **CIFAKE:** Real images from CIFAR-10 versus synthetic images generated by Stable Diffusion v1.4.
-  2. **GenImage:** Real images and AI images from Stable Diffusion, Midjourney and BigGAN, kept out of training.
-- All paths, labels (`0` for real, `1` for AI-generated), and generator names are stored in [`datasets/splits/manifest.csv`](datasets/splits/manifest.csv).
-
-### Step 2: Balanced Dataset Splits (Task 2)
-- The 132,000 images are divided into four parts:
-  - **Train split:** 90,000 images (45,000 real, 45,000 AI)
-  - **Validation split:** 10,000 images (5,000 real, 5,000 AI)
-  - **In-domain Test split:** 20,000 images (10,000 real, 10,000 AI)
-  - **Out-of-domain Holdout split:** 12,000 images (6,000 real, 6,000 AI)
-- **Leakage:** No file appears in two partitions. CIFAKE itself does contain repeated pictures: 513 training images have the same pixels as a validation or test image. `scripts/train_image_model.py` drops them before training. The split uses a fixed random seed (`42`).
-- **Verification:** Run `pytest tests/test_dataset_splits.py`.
-
-### Step 3: Reusable Authentication Components (Task 3)
-- We created modular React/TypeScript UI primitives located in `frontend/src/components/`:
-  - [`Input.tsx`](frontend/src/components/ui/Input.tsx): Clean text/password input with validation feedback.
-  - [`Button.tsx`](frontend/src/components/ui/Button.tsx): Interactive buttons with loading spinners.
-  - [`AuthCard.tsx`](frontend/src/components/auth/AuthCard.tsx): Styled card container for auth screens.
-  - [`PasswordRequirements.tsx`](frontend/src/components/auth/PasswordRequirements.tsx): Password strength checker (length, uppercase letters, numbers, special characters).
-  - [`FormAlert.tsx`](frontend/src/components/ui/FormAlert.tsx): Error and success messages.
-
-### Step 4: Responsive Login & Registration Pages (Task 4)
-- Pages built in Next.js:
-  - [`/login`](frontend/src/app/(auth)/login/page.tsx): Sign-in form with live field validation. The password is checked by the login service.
-  - [`/register`](frontend/src/app/(auth)/register/page.tsx): Sign-up form with password confirmation and strength indicators.
-  - [`AuthContext.tsx`](frontend/src/context/AuthContext.tsx): Asks the backend who is signed in. The session is kept in cookies that page scripts cannot read, and [`api.ts`](frontend/src/lib/api.ts) renews it when it expires.
-- **Verification:** Run `cd frontend && npm test` ([`validation.test.ts`](frontend/src/lib/__tests__/validation.test.ts) checks the password, email and name rules).
-
----
-
-## 📖 Plain-English Guide: What We Have Done in Sprint 2
-
-In Sprint 2, we built the image detection baseline, wrapped it into an API, and added batch processing. Since Sprint 3 the service uses the two-detector ensemble described below; the ResNet-18 stays as the baseline for comparison.
-
-### Week 1: Core Image Detection Inference Engine (Task 1)
-- **Model Choice:** A **ResNet-18** (`BaselineImageClassifier` in [`src/image_detector/model.py`](src/image_detector/model.py)) trained on the CIFAKE training split with [`scripts/train_image_model.py`](scripts/train_image_model.py).
-- **Hardware Acceleration:** The code uses the Mac GPU (`mps`), an NVIDIA GPU (`cuda`) or the CPU, whichever is present.
-- **Image Preprocessing:** In [`src/image_detector/preprocessing.py`](src/image_detector/preprocessing.py), incoming images can be uploaded as raw file bytes, Base64 strings, or file paths. It converts images to standard 3-channel RGB. The baseline then resizes them to 224x224 pixels; the Sprint 3 detectors use 256x256 pixels from the centre instead.
-- **Standardized Output Contract:** Every prediction returns these fields:
-  - `verdict`: `"REAL"` or `"AI_GENERATED"`
-  - `confidence`: How certain the detectors are, from 0.0 to 1.0. It is lower when the two detectors disagree
-  - `probabilities`: Individual probabilities for `real` and `ai_generated`
-  - `image_metadata`: Width, height, channels, and format
-  - `latency_ms`: Processing time in milliseconds
-  - `device`: Hardware device used (`mps`, `cuda`, or `cpu`)
-- **Verification:** Run `pytest tests/test_image_inference_service.py`.
-
-### Week 2: REST API & Input Checks (Task 1)
-- **FastAPI Endpoints:** Created in [`src/image_detector/api.py`](src/image_detector/api.py) and hosted as a standalone service in [`services/image-service/app/main.py`](services/image-service/app/main.py) on port `8004`:
-  - `POST /api/detect/image`: Direct multipart file upload.
-  - `POST /api/detect/image/base64`: Ingests Base64 image payloads.
-  - `GET /internal/health`: State of the service and the hardware in use.
-  - `/docs`: Interactive Swagger UI in the browser.
-- **Input Checks:** The API checks every request and returns clear HTTP status codes:
-  1. *Valid Upload:* Returns `200 OK` with the prediction.
-  2. *Empty File:* Returns `400 Bad Request` if file has 0 bytes.
-  3. *File Too Large:* Returns `413 Payload Too Large` if file exceeds 15 MB.
-  4. *Unsupported Extension:* Returns `415 Unsupported Media Type` if not `.png`, `.jpg`, `.jpeg`, or `.webp`.
-  5. *Spoofed Extension:* Returns `415 Unsupported Media Type` by checking actual magic byte file signatures (e.g., preventing an `.exe` file renamed to `.png`).
-  6. *Corrupted File / Out-of-bounds Dimensions:* Returns `422 Unprocessable Entity` if the image cannot be decoded or is smaller than 64x64 or larger than 8192x8192.
-  7. *Model Files Missing:* Returns `503 Service Unavailable`.
-- **Verification:** Run `pytest tests/test_image_detection_api.py`.
-
-### Week 3: Batch Processing (Task 2)
-- **The Problem:** Sending one request per image is slow, and one broken file should not stop the rest.
-- **Our Batch Solution (`predict_batch()` in [`src/image_detector/service.py`](src/image_detector/service.py)):**
-  1. **Tensor Collation:** The images of a batch are stacked into one tensor, `(B, 3, 224, 224)` for the baseline.
-  2. **Batched Forward Pass:** A batch is about 1.3x faster than single images with the ResNet-18 baseline and 1.1x with the Sprint 3 ensemble. The measured times are in [`results/image/speed.json`](results/image/speed.json).
-  3. **Chunking ($B \le 32$):** Larger lists are split into groups of at most 32, and the diffusion detector runs two images at a time to keep memory use low.
-  4. **Fault-Isolated Partial Failure:** If a user submits 5 images and image #3 is corrupted or empty, the entire request does **not** fail. Images #1, #2, #4, and #5 are processed successfully, and image #3 is listed in `errors` with the reason.
-- **Batch API Endpoints:**
-  - `POST /api/detect/image/batch` (Upload multiple image files at once)
-  - `POST /api/detect/image/batch/base64` (Submit a JSON array of Base64 images)
-- **Verification:** Run `pytest tests/test_batch_processing.py`.
-
-### Week 4: Grouped Input Sample Testing & Baseline Evaluation (Task 3)
-- **The Problem:** One accuracy number hides a lot. Detection quality varies widely depending on the generative architecture (e.g. Diffusion models vs GANs) and the domain distribution (in-domain vs unseen holdouts).
-- **Our Grouped Evaluation Solution (`GroupedImageEvaluator` in [`src/image_detector/evaluator.py`](src/image_detector/evaluator.py)):**
-  1. **Groups:** Results are split by:
-     - *Ground Truth Class:* Real (`0`) vs AI-Generated (`1`).
-     - *Dataset Split:* In-domain test (`cifake`) vs out-of-domain holdout (`genimage`).
-     - *Generator Architecture:* CIFAR-10 real, ImageNet real, Stable Diffusion v1.4, Stable Diffusion (GenImage), Midjourney, and BigGAN.
-     - *Batch Size Scaling:* Throughput and latency profiling across group sizes $1, 4, 8, 16, 32$.
-  2. **Metrics:** For every group, calculates Accuracy, Precision, Recall, Specificity, F1-Score, Mean Confidence, Confusion Matrix ($TP, FP, TN, FN$), Total Latency, and Throughput (FPS).
-  3. **Speed:** Uses the Week 3 `predict_batch()` function and records the time for each group.
-  4. **Baseline results:** 98.4% accuracy on the 20,000 CIFAKE test images, but 92% of 500 real GenImage photos are wrongly flagged as AI. This is why Sprint 3 uses other detectors. Tables are in [`docs/image_baseline_results.md`](docs/image_baseline_results.md) and [`results/image_baseline_evaluation.json`](results/image_baseline_evaluation.json).
-- **Verification:** Run `python3 scripts/evaluate_image_baseline.py` or `pytest tests/test_grouped_image_evaluation.py`.
-
-### Week 5: Image Upload and Result Interaction Components (Task 4)
-- **The Problem:** Up to Week 4, images could only be scored through the API or Python scripts. This week added a web page for them.
-- **Our Frontend Solution (`/image-detection` in [`frontend/src/app/image-detection/page.tsx`](frontend/src/app/image-detection/page.tsx)):**
-  1. **Multi-File Drag-and-Drop Uploader ([`ImageUploadDropzone.tsx`](frontend/src/components/image-detection/ImageUploadDropzone.tsx)):**
-     - Supports dragging or browsing single images or batches up to 32 images.
-     - Checks the format (`.png`, `.jpg`, `.jpeg`, `.webp`) and the 15 MB limit. The service checks the resolution ($64 \le W,H \le 8192$).
-     - Live thumbnail preview queue with file size, dimensions, and remove buttons.
-  2. **Verdict Gauge ([`VerdictGauge.tsx`](frontend/src/components/image-detection/VerdictGauge.tsx)):**
-     - 270-degree SVG circular dial with dynamic `stroke-dashoffset` animated arc.
-     - Colours: Emerald Green (`#10b981`) when no signs of AI generation were found vs Rose/Ruby (`#f43f5e`) for AI-Generated.
-     - AI score, certainty, and a bar showing `P(Real)` against `P(AI)`.
-  3. **Image Details Card ([`ImageMetadataCard.tsx`](frontend/src/components/image-detection/ImageMetadataCard.tsx)):**
-     - Inspects image resolution ($W \times H$), color channels (RGB), format, inference latency ($ms$), and hardware target (`mps`/`cuda`/`cpu`).
-     - Includes the raw JSON response with a copy button.
-  4. **Batch Results Gallery ([`BatchResultsGallery.tsx`](frontend/src/components/image-detection/BatchResultsGallery.tsx)):**
-     - Cards for total images, images flagged as AI, images not flagged, and speed.
-     - Filter tabs (`All Items`, `Flagged as AI`, `Not flagged`, `Errors`).
-     - Responsive thumbnail card grid with expandable item inspection modal.
-     - `Export CSV` and `Export JSON` buttons.
-  5. **API Client & Platform Navigation Integration:**
-     - Strongly typed contracts in [`frontend/src/types/image-detection.ts`](frontend/src/types/image-detection.ts).
-     - Standardized async client functions (`detectImage`, `detectImageBase64`, `detectImageBatch`) in [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts).
-     - Added `/image-detection` link to primary [`Navbar.tsx`](frontend/src/components/layout/Navbar.tsx), home page card, and a link on the dashboard.
-- **Verification:** Run `pytest tests/test_image_interaction_components.py`. It also covers Week 6.
-
-### Week 6: Threshold Slider, Channel Viewer and Analysis Report (Task 4)
-- **The Problem:** A single "AI" or "Real" label hides how close the score was to the threshold. Users need to see the score, try other thresholds, look at the colour channels and keep a copy of the result.
-- **What was built:**
-  1. **Threshold Slider ([`DecisionBoundaryController.tsx`](frontend/src/components/image-detection/DecisionBoundaryController.tsx)):**
-     - Threshold slider from 0.01 to 0.99, with buttons for the tuned profiles that the service returns.
-     - Shows the distance between the score and the threshold. Scores within 0.05 of the threshold are labelled "inconclusive".
-  2. **Channel Viewer ([`ForensicEvidenceViewer.tsx`](frontend/src/components/image-detection/ForensicEvidenceViewer.tsx)):**
-     - Six views of the image, computed in the browser:
-       - *Full RGB Color Domain* with zoom levels (100%, 150%, 200%).
-       - *Luminance (Y)* channel ($Y = 0.299R + 0.587G + 0.114B$), which shows brightness only.
-       - *Spatial High-Pass Filter* revealing fine texture and compression blocks. The viewer is a visual aid; its output is not used by the detector.
-       - *Red, Green and Blue* channels, shown one at a time.
-     - Shows the position and RGB values of the pixel under the cursor.
-  3. **Printable Analysis Report ([`ForensicReportModal.tsx`](frontend/src/components/image-detection/ForensicReportModal.tsx)):**
-     - Shows the SHA-256 of the uploaded file, computed in the browser.
-     - Lists the verdict, AI score, certainty, threshold and model version. It is not a legal certificate.
-     - Print or save as PDF (`window.print()`) and export as JSON.
-  4. **Batch Results ([`BatchResultsGallery.tsx`](frontend/src/components/image-detection/BatchResultsGallery.tsx)):**
-     - Search by file name, and a threshold slider that applies to the whole batch.
-     - Sorting by certainty or input order.
-
-### Week 7: API Gateway Routes and Final Checks
-- **The Problem:** The API gateway routes and the tests for the website client were still missing.
-- **Our Final Sprint 2 Deliverables:**
-  1. **API Gateway Synchronous Proxy Integration:**
-     - Configured `IMAGE_SERVICE_URL` in [`services/api-gateway/app/core/config.py`](services/api-gateway/app/core/config.py) and linked container dependencies in [`docker-compose.yml`](docker-compose.yml).
-     - Added direct proxy routes in [`services/api-gateway/app/api/detect.py`](services/api-gateway/app/api/detect.py):
-       - `POST /api/v1/detect/image/direct`: Proxies multipart image upload to `image-service:8004`.
-       - `POST /api/v1/detect/image/direct-batch`: Forwards a batch of files.
-       - `POST /api/v1/detect/image/direct-base64`: Proxies Base64 JSON payloads.
-  2. **Frontend API Client Test Suite ([`frontend/src/lib/__tests__/image-api.test.ts`](frontend/src/lib/__tests__/image-api.test.ts)):**
-     - Tests for file upload, Base64 requests, batches and the response fields. The backend is replaced by a stand-in.
-- **Verification:** Run `cd frontend && npm test` and `pytest tests/test_sprint3_week5_fullstack.py`.
-
----
-
-## 📖 Plain-English Guide: What We Have Done in Sprint 3 (Weeks 1 to 7)
-
-### The Ensemble
-- The service combines two published detectors: **CNNDetection**, which looks for traces left by GANs, and **Grag2021-LDM**, which looks for traces left by diffusion models. Each one is weak on the other's images.
-- Their scores are calibrated and averaged (0.4 and 0.6). If they disagree strongly, the score moves towards 0.5 and the result is shown as uncertain.
-- We did not train these two detectors. We chose the calibration, weights and thresholds on 2,400 tuning images.
-
-### Results on 9,600 Images Not Used for Tuning
-
-| Generator | AUROC | Found at the balanced threshold |
+| Form-2 task | What was built | Status |
 |---|---|---|
-| Stable Diffusion | 0.989 | 100.0% (one of 4,000 missed) |
-| Midjourney | 0.981 | 96.0% |
-| BigGAN | 0.942 | 78.3% |
+| Collecting and organising image datasets for real/AI-generated classification | 132,000 images from CIFAKE and GenImage, listed in [`manifest.csv`](datasets/splits/manifest.csv) | Completed |
+| Creating balanced train, validation and test splits | 90,000 training, 10,000 validation, 20,000 test and 12,000 holdout images, each half real and half AI | Completed |
+| Designing login and registration interface components | Input fields, buttons, cards, password rules and messages in [`components/ui`](frontend/src/components/ui) and [`components/auth`](frontend/src/components/auth) | Completed |
+| Building responsive authentication screens and handling representative form states | [`/login`](frontend/src/app/(auth)/login/page.tsx) and [`/register`](frontend/src/app/(auth)/register/page.tsx). The session is kept in cookies that page scripts cannot read | Completed |
 
-6.9% of real photos are flagged by mistake at this threshold.
+No file is in two parts. CIFAKE itself repeats some pictures: 513 training images match a validation or test image, so they are dropped before training.
 
-### Known Limits
-A low score does not prove that an image is a real photo, and many correct AI verdicts are shown with low certainty. All tables, figures, limits and the commands to repeat the tests are in [`docs/generalization_results.md`](docs/generalization_results.md).
+## Sprint 2 — Baseline Detection Service (21-Sep-2026 to 08-Nov-2026)
 
-### Weeks 4 and 5: Connecting Everything
-- The API, the API gateway, the queue consumer and the `/image-detection` page all get their results from the ensemble. Each of them can pass on a threshold or a profile; without one, the balanced profile is used.
-- If the service is not running, the page says so and shows no result.
+| Form-2 task | What was built | Status |
+|---|---|---|
+| Developing an image inference service with a defined input/output interface | A ResNet-18 baseline ([`model.py`](src/image_detector/model.py)), the service ([`service.py`](src/image_detector/service.py)) and its API ([`api.py`](src/image_detector/api.py)) on port 8004 | Completed |
+| Designing batch-processing logic for multiple image inputs | Up to 32 images per request. A broken image is reported and the others are still scored | Completed |
+| Testing image inference using grouped input samples | Results by class, split and generator: [`image_baseline_results.md`](docs/image_baseline_results.md) | Completed |
+| Designing image upload and result interaction components | [`/image-detection`](frontend/src/app/image-detection/page.tsx): upload, result, threshold slider, channel viewer, batch gallery and printable report | Completed |
 
-### Week 6: Image Jobs from Upload to Result
-Week 6 checked the queued route: upload to the gateway, wait in the queue, get scored, read the result. Several faults were found and fixed:
-- **Result:** `GET /api/v1/jobs/{id}` returns the finished verdict in a `result` field (added by Dev Khandelwal); the Week 6 tests check it for image jobs.
-- **Settings:** `POST /api/v1/detect/image` now accepts `threshold` and `profile`. Before, only the direct routes did. An unknown profile or a file above 15 MB is refused at upload.
-- **Queue:** the gateway creates the image queue when it starts, so an upload made before the consumer first starts is not lost.
-- **Docker settings:** `docker-compose.yml` did not give the gateway its login key and database address, the migration step its database host, or the login service its Redis address under the right name.
-- **Website:** the `/health` page shows the live state of the image service instead of a fixed "Not Connected".
+The baseline is right on 98.4% of 20,000 CIFAKE test images, but it flags 92% of 500 real GenImage photos as AI. Sprint 3 therefore uses other detectors.
 
-**What was tested:** [`tests/test_sprint3_week6_pipeline.py`](tests/test_sprint3_week6_pipeline.py) runs the real gateway routes, consumer and image API in one process, with stand-ins for RabbitMQ, MinIO and the two neural networks, and SQLite in place of PostgreSQL. The website and the image service were also run together with the real weights.
+## Sprint 3 — Accuracy Optimisation (09-Nov-2026 to 31-Dec-2026)
 
-### Week 7: Final Checks (26 December 2026)
-- **Fix:** the queued route accepted an empty image file and the job failed later. It now answers `400` at upload, like the direct route.
-- **Stored scores:** 240 tuning and test images were scored again with the real weights. Every detector output matched the stored one.
-- **Running service:** 64 test images (16 real, 16 per generator) were sent over HTTP. The scores matched the stored ones, and wrong files got the right error codes.
-- **Website:** a single image and a batch were analysed on `/image-detection` with the real weights.
+| Form-2 task | What was built | Status |
+|---|---|---|
+| Building and tuning a model ensemble for improved reliability | Three published detectors joined into one score ([`ensemble.py`](src/image_detector/ensemble.py)) and tuned on 2,400 images ([`tune_image_ensemble.py`](scripts/tune_image_ensemble.py)) | Completed |
+| Testing generalisation on unseen image generators | 9,600 GenImage images and 2,498 newer images from another source ([results](docs/image_results.md)) | Completed |
+| Tuning classification thresholds using sample test sets | Five threshold profiles in [`image_ensemble.json`](config/image_ensemble.json) | Completed |
 
-**Full system:** the queued route was also run with real PostgreSQL, Redis, RabbitMQ and MinIO, all services and the website, without Docker. The live checks in [`tests/e2e/`](tests/e2e/README.md) passed for sign-in, image, audio and the browser. They uncovered faults that are now fixed, such as queued audio jobs that always failed on PostgreSQL.
+**Results at the default threshold**
 
-**Not tested yet:** the Docker containers have not been built or started together. The MinIO image named before no longer exists on Docker Hub, so [`docker/minio/Dockerfile`](docker/minio/Dockerfile) builds MinIO from its official source.
+| Test images | Mean AUROC | Real photos flagged as AI | AI images found |
+|---|---|---|---|
+| GenImage: Stable Diffusion, Midjourney, BigGAN | 0.986 | 5.4% | 100.0%, 97.5%, 80.0% |
+| OpenFakeTiny: newer generators and Reddit | 0.809 | **22.6%** | 63.4% overall; only 8.5% for FLUX.2 |
 
-**Verification:** Run `python3 scripts/verify_image_module.py`.
+A third detector was added on 27 December 2026. Before it, these images gave 0.971 with 6.9% flagged and 0.679 with 26.1% flagged.
 
-**Correction (December 2026):** earlier versions of this repository reported 98.8% accuracy from a ResNet-18 and MobileNetV3 ensemble. That figure was measured on training images and has been withdrawn. On GenImage images that ensemble did no better than guessing, so it was replaced by the two detectors described above.
+**Known limits:** the detector is much weaker on new generators and on photos from Reddit, and it cannot judge very small images. Many correct answers are shown with low certainty because the three detectors disagree. All limits are in the [results](docs/image_results.md).
 
----
+**The queued route** (upload, wait in the queue, get scored, read the result) was run with real PostgreSQL, Redis, RabbitMQ and MinIO, without Docker, on 26 December 2026 with the earlier two detectors.
 
-## 📁 Other Image Detection Files
-
-The files linked in the guide above are not repeated here.
-
-| File | Description |
-|---|---|
-| [`src/image_detector/schemas.py`](src/image_detector/schemas.py) | Pydantic data models for single, batch, and grouped evaluation requests, metrics, and reports. |
-| [`src/image_detector/__init__.py`](src/image_detector/__init__.py) | The main names of the image detection package. |
-| [`services/image-service/Dockerfile`](services/image-service/Dockerfile) | Docker container configuration. |
-| [`scripts/evaluate_image_baseline.py`](scripts/evaluate_image_baseline.py) | Standalone script evaluating grouped manifest samples across generators and splits. |
-| [`tests/test_dataset_splits.py`](tests/test_dataset_splits.py) | Tests that the splits are balanced and share no file. |
-| [`tests/test_image_inference_service.py`](tests/test_image_inference_service.py) | Tests for the inference service and the ResNet-18 baseline. |
-| [`tests/test_image_detection_api.py`](tests/test_image_detection_api.py) | Tests verifying all API responses and HTTP error codes. |
-| [`tests/test_batch_processing.py`](tests/test_batch_processing.py) | Tests for batching, chunking and broken files in a batch. |
-| [`tests/test_grouped_image_evaluation.py`](tests/test_grouped_image_evaluation.py) | Tests verifying grouped evaluation, generator stratification, and scaling. |
-| [`tests/test_image_interaction_components.py`](tests/test_image_interaction_components.py) | Checks on the components of the `/image-detection` page. |
-| [`DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md`](DIVISHA_MANAK_BOHRA_INDIVIDUAL_WORK_AUDIT.md) | Official role, responsibilities and timeline. |
-| [`tests/test_image_ensemble.py`](tests/test_image_ensemble.py) | Tests for the fusion rule, preprocessing and the real detector weights. |
-| [`src/image_detector/batch.py`](src/image_detector/batch.py) | Scores a list of images to a CSV file. |
-| [`scripts/prepare_image_datasets.py`](scripts/prepare_image_datasets.py) | Builds the dataset splits and `manifest.csv`. |
-| [`scripts/download_image_weights.py`](scripts/download_image_weights.py) | Downloads both detectors and checks their SHA-256. |
-| [`scripts/build_image_eval_splits.py`](scripts/build_image_eval_splits.py) | Splits GenImage into separate tuning and test images. |
-| [`scripts/evaluate_image_ensemble.py`](scripts/evaluate_image_ensemble.py) | Computes every published test number from the stored scores. |
-| [`scripts/measure_image_speed.py`](scripts/measure_image_speed.py) | Measures the time per image on GPU and CPU. |
-| [`scripts/check_image_size_effect.py`](scripts/check_image_size_effect.py) | Checks whether BigGAN is detected for its content or its size. |
-| [`src/image_detector/generalization.py`](src/image_detector/generalization.py) | AUROC and detection rate per generator. |
-| [`src/image_detector/threshold_tuner.py`](src/image_detector/threshold_tuner.py) | Chooses the threshold profiles. |
-| [`scripts/plot_image_results.py`](scripts/plot_image_results.py) | Draws the figures from the stored scores. |
-| [`scripts/verify_image_module.py`](scripts/verify_image_module.py) | Checks the weights, the published numbers and the running service against each other. |
-| [`tests/test_sprint3_week4_integration.py`](tests/test_sprint3_week4_integration.py) | Tests for the profiles and errors of the API. |
-| [`tests/test_sprint3_week5_fullstack.py`](tests/test_sprint3_week5_fullstack.py) | Tests for the gateway, the queue consumer, the container layout and the pages. |
-| [`tests/test_sprint3_week6_pipeline.py`](tests/test_sprint3_week6_pipeline.py) | Tests for an image job from upload to result, and for the Docker settings. |
-| [`tests/test_generalization_unseen.py`](tests/test_generalization_unseen.py) | Recomputes the published numbers from the stored scores. |
-| [`tests/test_threshold_tuning.py`](tests/test_threshold_tuning.py) | Tests for choosing the thresholds. |
+**Correction (December 2026):** earlier versions of this repository reported 98.8% accuracy from a ResNet-18 and MobileNetV3 ensemble. That figure was measured on training images and has been withdrawn.
 
 ---
 
@@ -318,7 +141,7 @@ The Sprint 1 manifest has 10,000 human texts and 10,000 AI texts from 11 models,
 | **Text page** | [`text-detection/page.tsx`](frontend/src/app/text-detection/page.tsx) | Sends the text to the gateway and shows the score, the model version and a message for each kind of error. |
 | **Tests** | [`test_predict.py`](services/text-service/tests/test_predict.py), [`test_api_gateway_text.py`](tests/unit/test_api_gateway_text.py), [`api.test.ts`](frontend/src/lib/__tests__/api.test.ts) | Service, gateway and website client. They use a stand-in for the neural network. |
 
-In Sprint 2 the model was untrained, so its answers were guesses ([baseline](docs/text_baseline_results.md)). It was trained in Sprint 3, Part 3.
+In Sprint 2 the model was untrained, so its answers were guesses. It was trained in Sprint 3, Part 3.
 
 ---
 
@@ -327,7 +150,6 @@ In Sprint 2 the model was untrained, so its answers were guesses ([baseline](doc
 | Part | Where | Description |
 |---|---|---|
 | **Training** | [`finetune.py`](services/text-service/training/finetune.py) | Trains DeBERTa-v3-base on a GPU or CPU and writes accuracy and macro F1 to `metrics.json`. |
-| **Colab notebook** | [`text_finetune_colab.ipynb`](notebooks/text_finetune_colab.ipynb) | The same steps on a cloud GPU. It has not been run. |
 | **Loading the model** | [`model.py`](services/text-service/app/core/model.py) | Loads the trained weights and their threshold. Without them the service answers `503`. |
 
 ---
@@ -362,7 +184,7 @@ The model was trained on 11,708 RAID texts on an Apple M4 laptop. The threshold 
 |---|---|
 | **Results, limits and commands** | [`docs/text_finetuning.md`](docs/text_finetuning.md) |
 | **Data set and split** | [`scripts/build_text_finetune_dataset.py`](scripts/build_text_finetune_dataset.py), [`datasets/splits/text_finetune_split.csv`](datasets/splits/text_finetune_split.csv) |
-| **Threshold and tests** | [`scripts/evaluate_text_finetuned.py`](scripts/evaluate_text_finetuned.py), [`results/text_finetuned_evaluation.json`](results/text_finetuned_evaluation.json) |
+| **Threshold and tests** | [`scripts/evaluate_text_finetuned.py`](scripts/evaluate_text_finetuned.py), [`results/text/text_finetuned_evaluation.json`](results/text/text_finetuned_evaluation.json) |
 
 The weights (738 MB) are not in Git. After a fresh clone the text page shows "no trained model" until the training commands in the guide have been run.
 
@@ -370,7 +192,7 @@ The weights (738 MB) are not in Git. After a fresh clone the text page shows "no
 
 # Team Lead: Dev Khandelwal (`23ESKCA035`)
 
-Tasks, commits and corrections: [`DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md`](DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md). A short introduction to the whole system: [`docs/TECH_HELPER.md`](docs/TECH_HELPER.md).
+Tasks, commits and corrections: [work report](docs/work-reports/dev_khandelwal.md).
 
 ## Sprint 1 — Backend
 
@@ -379,7 +201,7 @@ Tasks, commits and corrections: [`DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md`](DEV_
 | **API gateway** | [`services/api-gateway/`](services/api-gateway/) | Uploads, jobs, and the routes to the detectors. |
 | **Login service** | [`services/auth-service/`](services/auth-service/) | bcrypt passwords, JWT in cookies, refresh tokens in Redis, request limits. |
 | **Image job worker** | [`services/stub-consumer/`](services/stub-consumer/) | Takes image jobs from the queue and sends them to the image service. |
-| **Database** | [`shared/db/`](shared/db/) | Users, jobs and reports ([tables](docs/sprint1_db_schema.md)). |
+| **Database** | [`shared/db/`](shared/db/) | Users, jobs and reports ([tables](docs/database.md)). |
 | **Containers** | [`docker-compose.yml`](docker-compose.yml) | PostgreSQL, RabbitMQ, Redis, MinIO and all services. Not built and started together yet. |
 
 ## Sprint 2 — Audio Detection
@@ -389,7 +211,7 @@ Tasks, commits and corrections: [`DEV_KHANDELWAL_INDIVIDUAL_WORK_AUDIT.md`](DEV_
 | **Preprocessing** | [`audio_preprocessor.py`](services/audio-service/app/services/audio_preprocessor.py) | Converts to 16 kHz mono and to 64,600 samples (about 4 seconds). Only the first 4 seconds of a longer clip are scored. |
 | **Model** | [`audio_detector.py`](services/audio-service/app/services/audio_detector.py) | AASIST-L with the published weights. It was not trained in this project. |
 | **Worker** | [`queue_consumer.py`](services/audio-service/app/services/queue_consumer.py) | Takes audio jobs from the queue, with timeouts and up to three retries. |
-| **Baseline** | [`asvspoof_baseline_metrics.json`](results/asvspoof_baseline_metrics.json) | Equal error rate 0.992% on 71,237 ASVspoof 2019 LA clips. |
+| **Baseline** | [`asvspoof_baseline_metrics.json`](results/audio/asvspoof_baseline_metrics.json) | Equal error rate 0.992% on 71,237 ASVspoof 2019 LA clips. |
 
 ## Sprint 3 — Thresholds and Tests on Other Recordings
 
@@ -420,55 +242,3 @@ Noise is also a problem: with 15 dB of added noise, 83% of 65 real ASVspoof 2019
    python scripts/verify_sprint3_final_audio.py
    python tests/e2e/verify_audio_pipeline.py --in-process
    ```
-
----
-
-## 🚀 Execution & Verification Instructions
-
-### 1. Install Dependencies
-```bash
-# Core & Deep Learning dependencies
-pip install -r requirements.txt
-pip install -r services/image-service/requirements.txt
-
-# Node dependencies (Frontend & Auth UI)
-cd frontend && npm install && cd ..
-```
-
-### 2. Get the Image Models
-The weights are not in Git. The service answers 503 until both detectors are in `checkpoints/`.
-```bash
-# Both image detectors (about 530 MB to download; checked by SHA-256)
-python3 scripts/download_image_weights.py
-
-# Optional: train the ResNet-18 baseline (needs the CIFAKE images in datasets/)
-python3 scripts/train_image_model.py --epochs 3
-
-# Check the weights, the published numbers and the service against each other
-python3 scripts/verify_image_module.py
-```
-
-### 3. Run the Image and Website Tests
-```bash
-python3 -m pytest
-cd frontend && npm test && npm run build && cd ..
-```
-The guide above names the test file for each week.
-
-### 4. Run the Image Detector and the Website
-Start the image service first:
-```bash
-python3 services/image-service/app/main.py
-```
-Open **[http://127.0.0.1:8004/docs](http://127.0.0.1:8004/docs)** in your browser to try the API directly.
-
-Then start the website in a second terminal:
-```bash
-cd frontend && npm run dev
-```
-Open **[http://localhost:3000/image-detection](http://localhost:3000/image-detection)** and upload a PNG, JPEG or WEBP image of at least 64×64 pixels and at most 15 MB.
-
-### 5. Code Quality & Formatting
-```bash
-ruff check src/ scripts/ tests/ services/image-service/
-```

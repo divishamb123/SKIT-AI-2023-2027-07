@@ -1,7 +1,7 @@
 """
 Tests for the audio study per attack type and on altered recordings.
 
-Dev Khandelwal (23ESKCA035) — Mirrors tests/test_generalization_unseen.py for the
+Dev Khandelwal (23ESKCA035) — Mirrors tests/test_image_results.py for the
 audio modality. Pure Python so it runs directly inside CI without PyTorch/NumPy.
 """
 
@@ -150,7 +150,7 @@ def test_evaluate_attack_families_synthetic(tmp_path: Path):
 
 
 def test_committed_audio_in_the_wild_metrics_invariants():
-    metrics_path = REPO_ROOT / "results" / "audio_in_the_wild_metrics.json"
+    metrics_path = REPO_ROOT / "results" / "audio" / "audio_in_the_wild_metrics.json"
     fig_path = REPO_ROOT / "docs" / "figures" / "audio_generalization_gap.png"
 
     assert metrics_path.is_file(), f"Missing generalization metrics: {metrics_path}"

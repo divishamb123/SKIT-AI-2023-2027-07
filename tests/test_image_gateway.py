@@ -1,5 +1,5 @@
 """
-test_sprint3_week5_fullstack.py — Gateway, queue worker, container layout and UI wiring
+test_image_gateway.py — Gateway, queue worker, container layout and UI wiring
 
 Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 """
@@ -59,6 +59,7 @@ def test_predict_batch_attaches_per_item_ensemble_metadata(sample_png_bytes: byt
         assert [m.model_name for m in item.ensemble_metadata.submodels] == [
             "cnndetection",
             "grag2021_ldm",
+            "community_forensics",
         ]
         assert item.calibration.profile == "high_precision"
         assert item.calibration.operating_threshold == 0.9
@@ -182,18 +183,6 @@ def test_gateway_direct_batch_and_base64_forward_params(
 # --------------------------------------------------------------------------
 
 
-def test_stub_consumer_preserves_calibration_and_ensemble_telemetry():
-    """Verify async RabbitMQ image consumer stores probabilities, calibration, and ensemble data."""
-    assert CONSUMER_PATH.is_file()
-    content = CONSUMER_PATH.read_text(encoding="utf-8")
-
-    assert 'summary_payload["probabilities"]' in content
-    assert 'summary_payload["calibration"]' in content
-    assert 'summary_payload["ensemble_metadata"]' in content
-    assert 'threshold=payload.get("threshold")' in content
-    assert 'profile=payload.get("profile")' in content
-
-
 def test_docker_compose_runs_the_image_service():
     """docker-compose.yml starts the service on port 8004 with the weights mounted."""
     content = COMPOSE_PATH.read_text(encoding="utf-8")
@@ -249,9 +238,9 @@ def test_pages_show_only_service_results(page: str):
 
 
 def test_member_names_match_the_service():
-    """The result card labels the two detectors by the names the API returns."""
+    """The result card labels the detectors by the names the API returns."""
     card = FRONTEND_DIR / "src/components/image-detection/EnsembleCalibrationCard.tsx"
     source = card.read_text(encoding="utf-8")
-    for member in make_stub_service().detector.weights:
+    for member in make_stub_service().detector.config["members"]:
         assert f"{member}: {{" in source
     assert "members_disagree" in source

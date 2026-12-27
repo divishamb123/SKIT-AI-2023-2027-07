@@ -1,5 +1,5 @@
 """
-test_sprint3_week4_integration.py — Ensemble, thresholds and API working together
+test_image_profiles.py — Ensemble, thresholds and API working together
 
 Sprint 3 (Accuracy Optimisation) — Member: Divisha Manak Bohra (23ESKCA038)
 
@@ -25,12 +25,12 @@ def client(monkeypatch):
     return TestClient(api.create_app())
 
 
-def test_service_reports_both_members():
+def test_service_reports_every_member():
     result = make_stub_service().predict(RED)
     assert result.model_version == MODEL_VERSION_ENSEMBLE
     assert result.is_ai
     names = [m.model_name for m in result.ensemble_metadata.submodels]
-    assert names == ["cnndetection", "grag2021_ldm"]
+    assert names == ["cnndetection", "grag2021_ldm", "community_forensics"]
     total = result.probabilities.real + result.probabilities.ai_generated
     assert total == pytest.approx(1.0, abs=1e-3)
 

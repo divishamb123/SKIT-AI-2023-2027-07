@@ -12,6 +12,7 @@ import torch
 
 from src.image_detector.config import (
     CNNDETECTION_CHECKPOINT,
+    COMMUNITY_FORENSICS_CHECKPOINT,
     GRAG2021_CHECKPOINT,
     ModelNotReadyError,
 )
@@ -23,11 +24,19 @@ from src.image_detector.ensemble import (
     load_member,
     prepare_diffusion_input,
     prepare_gan_input,
+    prepare_general_input,
 )
 from tests.image_stub import STUB_CONFIG, StubDetector
 
 needs_weights = pytest.mark.skipif(
-    not (CNNDETECTION_CHECKPOINT.is_file() and GRAG2021_CHECKPOINT.is_file()),
+    not all(
+        path.is_file()
+        for path in (
+            CNNDETECTION_CHECKPOINT,
+            GRAG2021_CHECKPOINT,
+            COMMUNITY_FORENSICS_CHECKPOINT,
+        )
+    ),
     reason="needs the detector weights (python scripts/download_image_weights.py)",
 )
 
@@ -36,47 +45,64 @@ def logit(p: float) -> float:
     return math.log(p / (1.0 - p))
 
 
-def fused(p_gan: float, p_diff: float, w_gan: float = 0.5):
-    members = {
-        "cnndetection": {"scale": 1.0, "bias": 0.0, "weight": w_gan},
-        "grag2021_ldm": {"scale": 1.0, "bias": 0.0, "weight": 1.0 - w_gan},
-    }
-    config = {**STUB_CONFIG, "members": members}
-    return fuse(MemberLogits(logit(p_gan), logit(p_diff)), config)
+def fused(p_gan: float, p_diff: float, p_general: float, **changes):
+    logits = MemberLogits(logit(p_gan), logit(p_diff), logit(p_general))
+    return fuse(logits, {**STUB_CONFIG, **changes})
 
 
-def test_blueprint_disagreement_example():
-    """Blueprint: p_gan=0.95 and p_diff=0.10 must give an uncertain result."""
-    result = fused(0.95, 0.10)
+def test_one_sure_member_is_enough_but_marked_as_unclear():
+    """Blueprint: strong disagreement must be shown as an uncertain result."""
+    result = fused(0.95, 0.10, 0.10)
+    assert result.p_ai == pytest.approx(1 - 0.05 * 0.9 * 0.9)
     assert result.members_disagree
-    assert 0.4 < result.p_ai < 0.6
+    assert result.member_gap == pytest.approx(0.85)
     assert result.confidence <= 0.35
 
 
-def test_agreement_is_a_plain_weighted_average():
-    result = fused(0.9, 0.8, w_gan=0.6)
+def test_agreement_keeps_full_confidence():
+    result = fused(0.9, 0.8, 0.7)
     assert not result.members_disagree
-    assert result.p_ai == pytest.approx(0.6 * 0.9 + 0.4 * 0.8)
-    assert result.confidence == pytest.approx(abs(2 * 0.86 - 1) * (1 - 0.1))
+    assert result.p_ai == pytest.approx(1 - 0.1 * 0.2 * 0.3)
+    assert result.confidence == pytest.approx(2 * result.p_ai - 1)
 
 
 def test_calibration_uses_scale_and_bias():
     members = {
-        "cnndetection": {"scale": 0.5, "bias": 5.0, "weight": 0.5},
-        "grag2021_ldm": {"scale": 1.0, "bias": 0.0, "weight": 0.5},
+        "cnndetection": {"scale": 0.5, "bias": 5.0},
+        "grag2021_ldm": {"scale": 1.0, "bias": 0.0},
+        "community_forensics": {"scale": 2.0, "bias": -4.0},
     }
-    result = fuse(MemberLogits(-10.0, 0.0), {**STUB_CONFIG, "members": members})
+    config = {**STUB_CONFIG, "members": members}
+    result = fuse(MemberLogits(-10.0, 0.0, 2.0), config)
     assert result.p_gan == pytest.approx(0.5)
     assert result.p_diffusion == pytest.approx(0.5)
+    assert result.p_general == pytest.approx(0.5)
+
+
+def test_final_calibration_keeps_the_order_of_images():
+    plain = [fused(p, 0.2, 0.2) for p in (0.1, 0.5, 0.9)]
+    shifted = [
+        fused(p, 0.2, 0.2, fusion={"scale": 1.1, "bias": -2.7}) for p in (0.1, 0.5, 0.9)
+    ]
+    assert [r.p_ai for r in shifted] == sorted(r.p_ai for r in shifted)
+    assert all(s.p_ai < p.p_ai for s, p in zip(shifted, plain))
+
+
+@pytest.mark.parametrize("value,expected", [(-5000.0, 0.0), (5000.0, 1.0)])
+def test_extreme_logits_do_not_overflow(value, expected):
+    result = fuse(MemberLogits(value, value, value), STUB_CONFIG)
+    assert result.p_ai == pytest.approx(expected)
 
 
 def test_member_inputs():
-    """The GAN member enlarges small images; the diffusion member never resamples."""
+    """Only the diffusion member never resamples; small sides stay as they are."""
     small, large = Image.new("RGB", (128, 200)), Image.new("RGB", (500, 300))
     assert prepare_gan_input(small).shape == (3, 256, 256)
     assert prepare_diffusion_input(small).shape == (3, 200, 128)
     assert prepare_gan_input(large).shape == (3, 256, 256)
     assert prepare_diffusion_input(large).shape == (3, 256, 256)
+    for image in (small, large):
+        assert prepare_general_input(image).shape == (3, 384, 384)
 
 
 def test_mixed_sizes_keep_input_order():
@@ -109,3 +135,4 @@ def test_released_weights_single_and_batch_agree():
         alone = detector.score([image])[0]
         assert alone.gan == pytest.approx(expected.gan, abs=1e-3)
         assert alone.diffusion == pytest.approx(expected.diffusion, abs=1e-3)
+        assert alone.general == pytest.approx(expected.general, abs=1e-3)

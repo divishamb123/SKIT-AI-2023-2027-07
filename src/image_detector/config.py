@@ -20,6 +20,7 @@ class ModelNotReadyError(Exception):
 CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
 CNNDETECTION_CHECKPOINT = CHECKPOINTS_DIR / "cnndetection_blur_jpg_prob0.5.pth"
 GRAG2021_CHECKPOINT = CHECKPOINTS_DIR / "grag2021_latent.pth"
+COMMUNITY_FORENSICS_CHECKPOINT = CHECKPOINTS_DIR / "community_forensics_384.pth"
 DEFAULT_RESNET_CHECKPOINT = CHECKPOINTS_DIR / "resnet18_cifake_baseline.pth"
 
 # Tuned parameters (in git)
@@ -28,7 +29,7 @@ ENSEMBLE_CONFIG_PATH = CONFIG_DIR / "image_ensemble.json"
 BASELINE_CONFIG_PATH = CONFIG_DIR / "image_baseline.json"
 
 MODEL_VERSION_RESNET = "baseline-resnet18-cifake-v2.0"
-MODEL_VERSION_ENSEMBLE = "ensemble-cnndetection-grag2021-v2.0"
+MODEL_VERSION_ENSEMBLE = "ensemble-cnndetection-grag2021-commfor-v3.0"
 
 # Image processing constants
 DEFAULT_IMAGE_SIZE: Tuple[int, int] = (224, 224)  # ResNet-18 baseline only
@@ -52,7 +53,7 @@ def _load_json(path: Path, producer: str) -> Dict[str, Any]:
 
 
 def load_ensemble_config(path: Path = ENSEMBLE_CONFIG_PATH) -> Dict[str, Any]:
-    """Member weights, calibration, disagreement gap and threshold profiles."""
+    """Member and fusion calibration, disagreement gap and threshold profiles."""
     return _load_json(path, "scripts/tune_image_ensemble.py")
 
 

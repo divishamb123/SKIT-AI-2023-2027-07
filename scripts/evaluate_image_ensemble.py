@@ -8,15 +8,12 @@ datasets/splits/image_eval_split.csv and the settings in config/image_ensemble.j
 Nothing is fitted on test images here: the settings must already exist, and they must
 come from the tuning scores in results/image/scores_tune.csv.
 
-Outputs in results/image/:
-  evaluation.json                 every number used in the reports
-  val_scores_for_fusion.csv       item_id, label, p_ai, logit (tuning split)
+Output: results/image/evaluation.json, every number used in the reports
 
 ``leave_one_generator_out`` repeats the whole tuning without one generator and then
 tests on that generator, which is the check for generators the ensemble never saw.
 """
 
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -31,18 +28,14 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.tune_image_ensemble import (  # noqa: E402
+    MEMBERS,
     SCORES as TUNE_SCORES,
+    fused,
     fused_scores,
     load_scores,
     tune,
 )
 from src.image_detector.config import load_ensemble_config  # noqa: E402
-from src.image_detector.ensemble import (  # noqa: E402
-    DIFFUSION_MEMBER,
-    GAN_MEMBER,
-    MemberLogits,
-    fuse,
-)
 from src.image_detector.generalization import evaluate_generators  # noqa: E402
 
 RESULTS = PROJECT_ROOT / "results" / "image"
@@ -50,6 +43,7 @@ TEST_FILES = {
     "genimage_equalised": ("scores_test_equalised.csv", "genimage"),
     "genimage_raw": ("scores_test_raw.csv", "genimage"),
     "cifake_raw": ("scores_test_cifake.csv", "cifake"),
+    "openfake": ("scores_test_openfake.csv", "openfake"),
 }
 
 
@@ -78,25 +72,24 @@ def operating_point(p: np.ndarray, y: np.ndarray, tau: float) -> Dict[str, float
 
 def evaluate(rows: List[Dict], config: Dict) -> Dict:
     """All test metrics for one scored file."""
-    p = fused_scores(rows, config)
+    scores = fused(rows, config)
+    p = np.array([s.p_ai for s in scores])
     y = np.array([r["label"] for r in rows])
     generators = [r["generator"] for r in rows]
     datasets = [r["dataset"] for r in rows]
     tau = config["profiles"]["balanced"]["threshold"]
     table = evaluate_generators(datasets, generators, p, tau)
     members = {}
-    for m in (GAN_MEMBER, DIFFUSION_MEMBER):
+    for m in MEMBERS:
         raw = [r[m] for r in rows]
         members[m] = {
             t.generator: t.auroc
             for t in evaluate_generators(datasets, generators, raw, 0.0, 1)
         }
     per_generator = [t.auroc for t in table if t.generator != "all generators"]
-    fused = [
-        fuse(MemberLogits(r[GAN_MEMBER], r[DIFFUSION_MEMBER]), config) for r in rows
-    ]
-    disagree = np.array([f.members_disagree for f in fused])
+    disagree = np.array([s.members_disagree for s in scores])
     gen = np.array(generators)
+    source = np.array([Path(r["path"]).parent.name for r in rows])
     return {
         "images": len(rows),
         "auroc_all": round(float(roc_auc_score(y, p)), 4),
@@ -114,6 +107,10 @@ def evaluate(rows: List[Dict], config: Dict) -> Dict:
             }
             for k, v in config["profiles"].items()
         },
+        "real_photos_flagged_by_source": {
+            s: round(float((p[(source == s) & (y == 0)] >= tau).mean()), 4)
+            for s in sorted(set(source[y == 0]))
+        },
         "members_disagree_rate": {
             g: round(float(disagree[gen == g].mean()), 4) for g in sorted(set(gen))
         },
@@ -127,26 +124,10 @@ def leave_one_generator_out(tune_rows: List[Dict], test_rows: List[Dict]) -> Dic
     for g in sorted({r["generator"] for r in tune_rows if r["label"] == 1}):
         settings = tune([r for r in tune_rows if r["generator"] != g])
         rows = [r for r in test_rows if r["label"] == 0 or r["generator"] == g]
-        p = fused_scores(rows, settings["config"])
+        p = fused_scores(rows, settings)
         y = np.array([r["label"] for r in rows])
-        out[g] = {
-            "auroc": round(float(roc_auc_score(y, p)), 4),
-            "w_gan": settings["best"]["w_gan"],
-            "disagreement_gap": settings["best"]["disagreement_gap"],
-        }
+        out[g] = {"auroc": round(float(roc_auc_score(y, p)), 4)}
     return out
-
-
-def write_fusion_scores(path: Path, rows: List[Dict], config: Dict) -> None:
-    """Score file for the fusion work (Sprint 5): item_id, label, p_ai, logit."""
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["item_id", "label", "p_ai", "logit"])
-        for r, p in zip(rows, fused_scores(rows, config)):
-            q = min(max(float(p), 1e-6), 1.0 - 1e-6)
-            writer.writerow(
-                [r["path"], r["label"], f"{p:.6f}", f"{np.log(q / (1.0 - q)):.6f}"]
-            )
 
 
 def main() -> None:
@@ -170,7 +151,6 @@ def main() -> None:
         report[name] = evaluate(rows, config)
         if name == "genimage_equalised":
             report["leave_one_generator_out"] = leave_one_generator_out(tune_rows, rows)
-    write_fusion_scores(RESULTS / "val_scores_for_fusion.csv", tune_rows, config)
 
     out = RESULTS / "evaluation.json"
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

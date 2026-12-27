@@ -153,8 +153,9 @@ export default function ImageDetectionPage() {
             Image Detection
           </h1>
           <p className="text-sm text-gray-500 mt-1 max-w-2xl">
-            Two published detectors score each image: CNNDetection looks for GAN artefacts and
-            Grag2021 looks for diffusion artefacts. The result is an estimate, not proof.
+            Three published detectors score each image: CNNDetection looks for GAN artefacts,
+            Grag2021 looks for diffusion artefacts, and Community Forensics was trained on images
+            from thousands of generators. The result is an estimate, not proof.
           </p>
           <p className="text-xs text-gray-600 mt-1">
             Member: <strong className="text-gray-700">Divisha Manak Bohra (23ESKCA038)</strong>

@@ -227,7 +227,7 @@ def main() -> None:
     # -------------------------------------------------------------------
     # Prepare output directories
     # -------------------------------------------------------------------
-    results_dir = _PROJECT_ROOT / "results"
+    results_dir = _PROJECT_ROOT / "results" / "audio"
     evidence_dir = _PROJECT_ROOT / "evidence" / "baseline"
     results_dir.mkdir(parents=True, exist_ok=True)
     evidence_dir.mkdir(parents=True, exist_ok=True)

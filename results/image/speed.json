@@ -3,18 +3,18 @@
   "images": 32,
   "rounds": 3,
   "baseline_mps": {
-    "single_ms_per_image": 7.7,
-    "single_ms_slowest": 21.6,
-    "batch_ms_per_image": 6.0
+    "single_ms_per_image": 8.2,
+    "single_ms_slowest": 24.3,
+    "batch_ms_per_image": 5.8
   },
   "ensemble_mps": {
-    "single_ms_per_image": 132.6,
-    "single_ms_slowest": 153.2,
-    "batch_ms_per_image": 121.1
+    "single_ms_per_image": 217.0,
+    "single_ms_slowest": 237.2,
+    "batch_ms_per_image": 146.2
   },
   "ensemble_cpu": {
-    "single_ms_per_image": 391.8,
-    "single_ms_slowest": 482.0,
-    "batch_ms_per_image": 542.6
+    "single_ms_per_image": 457.9,
+    "single_ms_slowest": 684.1,
+    "batch_ms_per_image": 598.4
   }
 }

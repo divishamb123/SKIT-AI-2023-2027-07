@@ -24,29 +24,35 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.image_detector.batch import row_logits  # noqa: E402
 from src.image_detector.config import (  # noqa: E402
     CNNDETECTION_CHECKPOINT,
+    COMMUNITY_FORENSICS_CHECKPOINT,
     GRAG2021_CHECKPOINT,
     load_ensemble_config,
 )
-from src.image_detector.ensemble import MemberLogits, fuse  # noqa: E402
+from src.image_detector.ensemble import fuse  # noqa: E402
 from src.image_detector.service import ImageDetectionService  # noqa: E402
 
 RAW_SCORES = PROJECT_ROOT / "results" / "image" / "scores_test_raw.csv"
 TESTS = [
     "tests/test_image_ensemble.py",
-    "tests/test_generalization_unseen.py",
-    "tests/test_threshold_tuning.py",
-    "tests/test_sprint3_week4_integration.py",
-    "tests/test_sprint3_week5_fullstack.py",
-    "tests/test_sprint3_week6_pipeline.py",
+    "tests/test_image_results.py",
+    "tests/test_image_thresholds.py",
+    "tests/test_image_profiles.py",
+    "tests/test_image_gateway.py",
+    "tests/test_image_queue.py",
 ]
 
 
 def check_weights() -> str:
-    for path in (CNNDETECTION_CHECKPOINT, GRAG2021_CHECKPOINT):
+    for path in (
+        CNNDETECTION_CHECKPOINT,
+        GRAG2021_CHECKPOINT,
+        COMMUNITY_FORENSICS_CHECKPOINT,
+    ):
         assert path.is_file(), f"missing {path}: run scripts/download_image_weights.py"
-    return "both detector weight files are present"
+    return "all three detector weight files are present"
 
 
 def check_service_matches_stored_scores(samples: int = 12) -> str:
@@ -59,10 +65,7 @@ def check_service_matches_stored_scores(samples: int = 12) -> str:
     for r in rows:
         content = (PROJECT_ROOT / r["path"]).read_bytes()
         live = service.predict(content).probabilities.ai_generated
-        logits = MemberLogits(
-            float(r["logit_cnndetection"]), float(r["logit_grag2021_ldm"])
-        )
-        worst = max(worst, abs(live - fuse(logits, config).p_ai))
+        worst = max(worst, abs(live - fuse(row_logits(r), config).p_ai))
     assert worst < 0.005, f"largest difference {worst:.4f}"
     return f"{len(rows)} test images, largest difference {worst:.4f}"
 
@@ -94,8 +97,12 @@ def main() -> int:
     report = json.loads(
         (PROJECT_ROOT / "results" / "image" / "evaluation.json").read_text("utf-8")
     )
-    for row in report["genimage_equalised"]["per_generator"]:
-        print(f"      GenImage test, {row['generator']}: AUROC {row['auroc']}")
+    for name, key in (
+        ("GenImage", "genimage_equalised"),
+        ("OpenFakeTiny", "openfake"),
+    ):
+        for row in report[key]["per_generator"]:
+            print(f"      {name} test, {row['generator']}: AUROC {row['auroc']}")
     return 1 if failed else 0
 
 

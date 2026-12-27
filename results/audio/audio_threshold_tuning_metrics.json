@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-12-03T06:23:26.296589+00:00",
   "dataset": "ASVspoof 2019 LA eval",
-  "source_csv": "results/asvspoof_baseline_scores.csv",
+  "source_csv": "results/audio/asvspoof_baseline_scores.csv",
   "total_samples": 71237,
   "bonafide_samples": 7355,
   "spoof_samples": 63882,

@@ -73,7 +73,7 @@ python scripts/evaluate_audio_in_the_wild.py --la_root <ASVspoof2019 LA folder> 
 python scripts/evaluate_audio_independent.py                                      # section 4
 ```
 
-Results: [`audio_in_the_wild_metrics.json`](../../results/audio_in_the_wild_metrics.json) (sections 1 and 2; despite its name it holds ASVspoof 2019 results) and [`audio_independent_evaluation.json`](../../results/audio_independent_evaluation.json) (section 4).
+Results: [`audio_in_the_wild_metrics.json`](../../results/audio/audio_in_the_wild_metrics.json) (sections 1 and 2; despite its name it holds ASVspoof 2019 results) and [`audio_independent_evaluation.json`](../../results/audio/audio_independent_evaluation.json) (section 4).
 
 ---
 

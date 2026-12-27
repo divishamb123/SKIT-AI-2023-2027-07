@@ -1,14 +1,15 @@
 """
-download_image_weights.py — Fetches the two released detectors used by the ensemble
+download_image_weights.py — Fetches the three released detectors used by the ensemble
 
 Member: Divisha Manak Bohra (23ESKCA038)
 
     CNNDetection  https://github.com/peterwang512/CNNDetection (CC BY-NC-SA 4.0,
                   non-commercial use only)
     Grag2021 LDM  https://github.com/grip-unina/DMimageDetection (Apache-2.0)
+    Community Forensics  https://huggingface.co/OwensLab/commfor-model-384 (MIT)
 
 The links are the ones published by those repositories. Each file is checked against a
-pinned SHA-256 before it is loaded, then stored without its optimiser state.
+pinned SHA-256 before it is loaded, then stored with only its network weights.
 """
 
 import argparse
@@ -16,10 +17,12 @@ import hashlib
 from pathlib import Path
 import sys
 import tempfile
+from typing import Dict
 import urllib.request
 import zipfile
 
 import certifi
+from safetensors.torch import load_file
 import ssl
 import torch
 
@@ -28,6 +31,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.image_detector.config import (  # noqa: E402
     CNNDETECTION_CHECKPOINT,
+    COMMUNITY_FORENSICS_CHECKPOINT,
     GRAG2021_CHECKPOINT,
 )
 
@@ -45,7 +49,30 @@ WEIGHTS = [
         "sha256": "0168451e84a2a35d0b141ad4f2e361a74efdd06eb8d11434087f8a0bb6e3abad",
         "target": GRAG2021_CHECKPOINT,
     },
+    {
+        "url": "https://huggingface.co/OwensLab/commfor-model-384/resolve/"
+        "6076002bf0d9dd37537f965ee2f06f826c333b61/model.safetensors",
+        "member": None,
+        "sha256": "b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387",
+        "target": COMMUNITY_FORENSICS_CHECKPOINT,
+    },
 ]
+
+# Community Forensics was saved with timm layer names; the service uses torchvision's ViT.
+VIT_NAMES = (
+    ("vit.cls_token", "class_token"),
+    ("vit.pos_embed", "encoder.pos_embedding"),
+    ("vit.patch_embed.proj.", "conv_proj."),
+    ("vit.blocks.", "encoder.layers.encoder_layer_"),
+    ("vit.norm.", "encoder.ln."),
+    ("vit.head.", "heads.head."),
+    (".norm1.", ".ln_1."),
+    (".norm2.", ".ln_2."),
+    (".attn.qkv.", ".self_attention.in_proj_"),
+    (".attn.proj.", ".self_attention.out_proj."),
+    (".mlp.fc1.", ".mlp.0."),
+    (".mlp.fc2.", ".mlp.3."),
+)
 
 
 def sha256(path: Path) -> str:
@@ -63,13 +90,25 @@ def download(url: str, target: Path) -> None:
             f.write(chunk)
 
 
+def read_weights(source: Path, target: Path) -> Dict[str, torch.Tensor]:
+    """Network weights under the names that the service's models use."""
+    if target != COMMUNITY_FORENSICS_CHECKPOINT:
+        state = torch.load(source, map_location="cpu", weights_only=True)["model"]
+        return {k.removeprefix("module."): v for k, v in state.items()}
+    renamed = {}
+    for name, value in load_file(source).items():
+        for old, new in VIT_NAMES:
+            name = name.replace(old, new)
+        renamed[name] = value
+    return renamed
+
+
 def install(source: Path, expected: str, target: Path) -> None:
     """Verify the original file, then keep only the network weights."""
     actual = sha256(source)
     if actual != expected:
         raise SystemExit(f"Checksum mismatch for {target.name}: {actual}")
-    state = torch.load(source, map_location="cpu", weights_only=True)["model"]
-    state = {k.removeprefix("module."): v for k, v in state.items()}
+    state = read_weights(source, target)
     target.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": state, "source_sha256": expected}, target)
     print(f"Installed {target} ({target.stat().st_size / 1e6:.0f} MB)")
@@ -85,7 +124,11 @@ def main() -> None:
     args = parser.parse_args()
     local = {}
     if args.from_dir:
-        local = {sha256(p): p for p in sorted(args.from_dir.rglob("*.pth"))}
+        local = {
+            sha256(p): p
+            for p in sorted(args.from_dir.rglob("*"))
+            if p.suffix in {".pth", ".safetensors"}
+        }
 
     for item in WEIGHTS:
         if item["target"].is_file():

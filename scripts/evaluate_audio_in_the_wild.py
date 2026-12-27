@@ -736,11 +736,11 @@ def main() -> None:
     )
     parser.add_argument(
         "--scores_csv",
-        default=str(REPO_ROOT / "results" / "asvspoof_baseline_scores.csv"),
+        default=str(REPO_ROOT / "results" / "audio" / "asvspoof_baseline_scores.csv"),
     )
     parser.add_argument(
         "--output_json",
-        default=str(REPO_ROOT / "results" / "audio_in_the_wild_metrics.json"),
+        default=str(REPO_ROOT / "results" / "audio" / "audio_in_the_wild_metrics.json"),
     )
     parser.add_argument(
         "--figure_out",
