@@ -85,12 +85,12 @@ Tests: `pytest services/text-service/tests/test_predict.py tests/test_text_finet
 
 Colab notebook: [`notebooks/text_finetune_colab.ipynb`](../notebooks/text_finetune_colab.ipynb) (runs `finetune.py` with the settings in [Reproduce](#reproduce), writing output to Google Drive with `--epochs 3` and `--save-total-limit 3`).
 
-- **GPU / runtime:** not run yet
-- **Total training time:** not run yet
-- **Epoch 1 time:** not run yet
-- **Epoch 2 time:** not run yet
-- **Epoch 3 time:** not run yet
-- **Best epoch validation macro F1 (`metrics.json`):** not run yet
+- **GPU:** T4 (Google Colab), 3 epochs
+- **Epoch 1 time:** 4.44 minutes (validation macro F1: 0.9445)
+- **Epoch 2 time:** 4.52 minutes (validation macro F1: 0.8980)
+- **Epoch 3 time:** 4.53 minutes (validation macro F1: 0.9103)
+- **Best epoch:** 1 (validation macro F1: 0.9445)
+- **Zip size:** 484.9 MB
 - **Chosen threshold (`decision.json`):** not run yet
 
 | Texts | Human / AI | Accuracy | AUROC | Human texts marked as AI | AI texts missed |
