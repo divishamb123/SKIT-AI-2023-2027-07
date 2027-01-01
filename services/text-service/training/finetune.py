@@ -21,7 +21,8 @@ import json
 import logging
 from pathlib import Path
 import re
-from typing import Any, Dict, Optional, Tuple
+import time
+from typing import Any, Dict, List, Optional, Tuple
 
 from datasets import Dataset
 import numpy as np
@@ -34,6 +35,7 @@ from transformers import (
     DataCollatorWithPadding,
     EvalPrediction,
     Trainer,
+    TrainerCallback,
     TrainingArguments,
     set_seed,
 )
@@ -49,7 +51,7 @@ ID2LABEL = {0: "human", 1: "ai"}
 LABEL2ID = {"human": 0, "ai": 1}
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Fine-tune DeBERTa-v3 for AI vs. Human text detection."
     )
@@ -156,7 +158,44 @@ def parse_args() -> argparse.Namespace:
         help="Freeze the word embeddings and this many lower layers, which lowers "
         "memory use enough to train on a 16 GB computer.",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--save-total-limit",
+        type=int,
+        default=1,
+        help="Maximum number of checkpoints to keep during training.",
+    )
+    return parser.parse_args(argv)
+
+
+class EpochTimerCallback(TrainerCallback):
+    """Logs and records wall-clock duration for each training epoch."""
+
+    def __init__(self) -> None:
+        self._epoch_start: Optional[float] = None
+        self.epoch_times: List[Dict[str, Any]] = []
+
+    def on_epoch_begin(self, args, state, control, **kwargs) -> None:
+        self._epoch_start = time.perf_counter()
+
+    def on_epoch_end(self, args, state, control, **kwargs) -> None:
+        if self._epoch_start is None:
+            return
+        elapsed = time.perf_counter() - self._epoch_start
+        self._epoch_start = None
+        epoch_num = (
+            int(round(state.epoch))
+            if state.epoch is not None
+            else len(self.epoch_times) + 1
+        )
+        self.epoch_times.append(
+            {"epoch": epoch_num, "duration_seconds": round(elapsed, 2)}
+        )
+        logger.info(
+            "Epoch %d completed in %.2fs (%.2f min)",
+            epoch_num,
+            elapsed,
+            elapsed / 60.0,
+        )
 
 
 def compute_metrics(eval_pred: EvalPrediction) -> Dict[str, float]:
@@ -359,7 +398,7 @@ def main():
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
         "warmup_ratio": args.warmup_ratio,
-        "save_total_limit": 1,
+        "save_total_limit": args.save_total_limit,
         "save_strategy": "epoch",
         "load_best_model_at_end": True,
         "metric_for_best_model": "macro_f1",
@@ -378,6 +417,7 @@ def main():
             evaluation_strategy="epoch", **training_kwargs
         )
 
+    epoch_timer = EpochTimerCallback()
     trainer = Trainer(
         model=model,
         args=training_args,
@@ -385,10 +425,22 @@ def main():
         eval_dataset=val_ds,
         data_collator=data_collator,
         compute_metrics=compute_metrics,
+        callbacks=[epoch_timer],
     )
 
     logger.info("Starting training loop (epochs=%d)...", args.epochs)
     train_result = trainer.train()
+
+    epoch_eval_metrics = [
+        {
+            "epoch": int(round(entry["epoch"])),
+            "eval_loss": float(entry["eval_loss"]),
+            "eval_accuracy": float(entry["eval_accuracy"]),
+            "eval_macro_f1": float(entry["eval_macro_f1"]),
+        }
+        for entry in trainer.state.log_history
+        if "eval_macro_f1" in entry and "epoch" in entry
+    ]
 
     logger.info("Running final evaluation on validation set...")
     eval_metrics = trainer.evaluate()
@@ -439,12 +491,15 @@ def main():
         "warmup_ratio": args.warmup_ratio,
         "crop_prob": args.crop_prob,
         "freeze_layers": args.freeze_layers,
+        "save_total_limit": args.save_total_limit,
         "seed": args.seed,
         "train_samples": len(train_df),
         "val_samples": len(val_df),
         "max_samples": args.max_samples,
         "max_length": args.max_length,
         "device": device,
+        "epoch_times": epoch_timer.epoch_times,
+        "epoch_eval_metrics": epoch_eval_metrics,
     }
 
     metrics_file = output_dir / "metrics.json"
@@ -458,6 +513,12 @@ def main():
     print(f"Eval Loss:         {metrics_payload['eval_loss']:.4f}")
     print(f"Eval Accuracy:     {metrics_payload['eval_accuracy']:.4f}")
     print(f"Eval Macro F1:     {metrics_payload['eval_macro_f1']:.4f}")
+    for entry in epoch_timer.epoch_times:
+        seconds = entry["duration_seconds"]
+        print(
+            f"Epoch {entry['epoch']} Time:      "
+            f"{seconds:.2f}s ({seconds / 60.0:.2f} min)"
+        )
     if holdout_metrics:
         print(f"Holdout Loss:      {holdout_metrics['holdout_loss']:.4f}")
         print(f"Holdout Accuracy:  {holdout_metrics['holdout_accuracy']:.4f}")
