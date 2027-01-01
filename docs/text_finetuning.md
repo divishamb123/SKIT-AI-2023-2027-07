@@ -80,3 +80,23 @@ python scripts/evaluate_text_finetuned.py
 The last step also writes `decision.json` with the threshold into the model folder. The service loads that folder by default; `MODEL_PATH` can name another one. Docker mounts `services/text-service/outputs`. A new training run gives slightly different numbers.
 
 Tests: `pytest services/text-service/tests/test_predict.py tests/test_text_finetune_split.py`
+
+## Cloud GPU run
+
+Colab notebook: [`notebooks/text_finetune_colab.ipynb`](../notebooks/text_finetune_colab.ipynb) (runs `finetune.py` with the settings in [Reproduce](#reproduce), writing output to Google Drive with `--epochs 3` and `--save-total-limit 3`).
+
+- **GPU / runtime:** not run yet
+- **Total training time:** not run yet
+- **Epoch 1 time:** not run yet
+- **Epoch 2 time:** not run yet
+- **Epoch 3 time:** not run yet
+- **Best epoch validation macro F1 (`metrics.json`):** not run yet
+- **Chosen threshold (`decision.json`):** not run yet
+
+| Texts | Human / AI | Accuracy | AUROC | Human texts marked as AI | AI texts missed |
+|---|---|---|---|---|---|
+| Validation (threshold chosen here) | not run yet | not run yet | not run yet | not run yet | not run yet |
+| Test: new documents | not run yet | not run yet | not run yet | not run yet | not run yet |
+| Unseen AI model: ChatGPT | not run yet | not run yet | not run yet | not run yet | not run yet |
+| Unseen topic: reviews | not run yet | not run yet | not run yet | not run yet | not run yet |
+| Test texts cut to 50 words | not run yet | not run yet | not run yet | not run yet | not run yet |
