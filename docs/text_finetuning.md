@@ -85,18 +85,21 @@ Tests: `pytest services/text-service/tests/test_predict.py tests/test_text_finet
 
 Colab notebook: [`notebooks/text_finetune_colab.ipynb`](../notebooks/text_finetune_colab.ipynb) (runs `finetune.py` with the settings in [Reproduce](#reproduce), writing output to Google Drive with `--epochs 3` and `--save-total-limit 3`).
 
-- **GPU:** T4 (Google Colab), 3 epochs
+- **GPU:** T4 (Google Colab), 3 epochs (trained 1 January 2027)
 - **Epoch 1 time:** 4.44 minutes (validation macro F1: 0.9445)
 - **Epoch 2 time:** 4.52 minutes (validation macro F1: 0.8980)
 - **Epoch 3 time:** 4.53 minutes (validation macro F1: 0.9103)
 - **Best epoch:** 1 (validation macro F1: 0.9445)
 - **Zip size:** 484.9 MB
-- **Chosen threshold (`decision.json`):** not run yet
+- **Evaluation:** 2 January 2027, 4.30 minutes on `cuda:0`
+- **Chosen threshold (`decision.json`):** 0.7544
 
 | Texts | Human / AI | Accuracy | AUROC | Human texts marked as AI | AI texts missed |
 |---|---|---|---|---|---|
-| Validation (threshold chosen here) | not run yet | not run yet | not run yet | not run yet | not run yet |
-| Test: new documents | not run yet | not run yet | not run yet | not run yet | not run yet |
-| Unseen AI model: ChatGPT | not run yet | not run yet | not run yet | not run yet | not run yet |
-| Unseen topic: reviews | not run yet | not run yet | not run yet | not run yet | not run yet |
-| Test texts cut to 50 words | not run yet | not run yet | not run yet | not run yet | not run yet |
+| Validation (threshold chosen here) | 712 / 712 | 95.4% | 0.986 | 3.5% | 5.6% |
+| Test: new documents | 737 / 737 | 94.4% | 0.988 | 4.3% | 6.9% |
+| Unseen AI model: ChatGPT | 737 / 255 | 96.7% | 0.997 | 4.3% | 0.4% |
+| Unseen topic: reviews | 678 / 678 | 62.8% | 0.921 | 71.5% | 2.8% |
+| Test texts cut to 50 words | 737 / 737 | 85.9% | 0.943 | 19.4% | 8.8% |
+
+This is a second training run, so the numbers differ slightly from the Apple M4 run in the main table above, and unseen `reviews` remain a known weakness.
